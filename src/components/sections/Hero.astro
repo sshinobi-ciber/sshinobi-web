@@ -1,0 +1,158 @@
+---
+/**
+ * Hero: titular, entradilla y dos llamadas a la acción.
+ */
+import Button from '../Button.astro';
+import Icono from '../Icono.astro';
+import { site } from '../../config/site';
+import { hero } from '../../content/home';
+---
+
+<section class="hero" aria-labelledby="hero-titulo">
+  <div class="contenedor hero__rejilla">
+    <div class="hero__texto">
+      <p class="hero__etiqueta mono">{hero.etiqueta}</p>
+      <h1 id="hero-titulo" class="hero__titulo">{site.titular}</h1>
+      <p class="hero__entradilla">{hero.entradilla}</p>
+      <div class="hero__acciones">
+        <Button href="#contacto">
+          {hero.ctaPrincipal}
+          <Icono nombre="flecha" tamano={20} />
+        </Button>
+        <Button href="#situaciones" variante="secundario">{hero.ctaSecundario}</Button>
+      </div>
+    </div>
+
+    <div class="hero__ficha" aria-hidden="true">
+      <p class="ficha__cabecera mono">
+        <span class="ficha__punto"></span>
+        {site.nombre.toLowerCase()}
+      </p>
+      <dl class="ficha__lista mono">
+        {
+          hero.ficha.map((fila) => (
+            <div class="ficha__fila">
+              <dt>{fila.clave}</dt>
+              <dd>{fila.valor}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(3.5rem, 2rem + 7vw, 8rem) var(--e-4);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Rejilla de puntos tenue + halo cian (detalle «consola sobria») */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 60% 50% at 75% 30%, rgb(76 212 227 / 0.1), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgb(236 239 242 / 0.07) 1px, transparent 0) 0 0 / 24px 24px;
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+
+  .hero__rejilla {
+    display: grid;
+    gap: var(--e-7);
+    align-items: center;
+  }
+
+  .hero__etiqueta {
+    font-size: var(--t-xs);
+    color: var(--c-acento);
+    letter-spacing: 0.04em;
+    margin-bottom: var(--e-4);
+  }
+
+  .hero__titulo {
+    font-size: var(--t-hero);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    max-width: 18ch;
+  }
+
+  .hero__entradilla {
+    margin-top: var(--e-5);
+    max-width: 38rem;
+    font-size: var(--t-lg);
+    color: var(--c-texto-2);
+  }
+
+  .hero__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-3);
+    margin-top: var(--e-6);
+  }
+
+  .hero__ficha {
+    display: none;
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+    overflow: hidden;
+  }
+
+  .ficha__cabecera {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    padding: var(--e-3) var(--e-4);
+    font-size: var(--t-xs);
+    color: var(--c-texto-2);
+    border-bottom: var(--linea);
+  }
+
+  .ficha__punto {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-acento);
+  }
+
+  .ficha__lista {
+    padding: var(--e-4);
+    font-size: var(--t-sm);
+  }
+
+  .ficha__fila {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: var(--e-3);
+    padding-block: var(--e-1);
+  }
+
+  .ficha__fila dt {
+    color: var(--c-texto-2);
+  }
+
+  .ficha__fila dt::after {
+    content: ':';
+  }
+
+  .ficha__fila dd {
+    margin: 0;
+    color: var(--c-texto);
+  }
+
+  @media (min-width: 60rem) {
+    .hero__rejilla {
+      grid-template-columns: 1.4fr 1fr;
+    }
+
+    .hero__ficha {
+      display: block;
+    }
+  }
+</style>

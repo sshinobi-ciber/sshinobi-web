@@ -39,6 +39,14 @@ export const hero = {
     'Ayudo a autónomos y pymes a entender qué riesgos tienen de verdad y a ponerles remedio, paso a paso y en persona. Sin jerga ni alarmismo: cuando algo va mal, sabes a quién llamar.',
   ctaPrincipal: 'Cuéntame tu caso',
   ctaSecundario: '¿Cuál es tu situación?',
+  /** Ficha técnica decorativa del hero (escritorio). [PROVISIONAL] */
+  ficha: [
+    { clave: 'para', valor: 'autónomos y pymes' },
+    { clave: 'zona', valor: 'Pamplona · Navarra' },
+    { clave: 'modo', valor: 'presencial' },
+    { clave: 'trato', valor: 'personal y directo' },
+    { clave: 'enfoque', valor: 'prevenir antes que curar' },
+  ],
 };
 
 export const situaciones = {
