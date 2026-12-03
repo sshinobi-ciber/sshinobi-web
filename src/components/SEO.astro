@@ -3,6 +3,7 @@
  * Etiquetas <head> de SEO y redes sociales (Open Graph y Twitter).
  */
 import { site } from '../config/site';
+import { rutaLimpia } from '../lib/ruta';
 
 export interface Props {
   /** Título de la página (sin el nombre de marca; se añade solo). */
@@ -17,9 +18,7 @@ export interface Props {
 const { titulo, descripcion = site.descripcion, noindex = false, imagen = '/og-image.png' } = Astro.props;
 
 const tituloCompleto = titulo ? `${titulo} · ${site.nombre}` : `${site.nombre} · ${site.titular}`;
-// URL limpia: /index.html → /, /aviso-legal.html → /aviso-legal
-const ruta = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1') || '/';
-const canonica = new URL(ruta, site.url).href;
+const canonica = new URL(rutaLimpia(Astro.url.pathname), site.url).href;
 const imagenAbsoluta = new URL(imagen, site.url).href;
 ---
 

@@ -5,6 +5,11 @@
  */
 import Logo from './Logo.astro';
 import { site } from '../config/site';
+import { rutaLimpia } from '../lib/ruta';
+
+// Ruta actual limpia, para marcar el enlace activo (aria-current).
+const rutaActual = rutaLimpia(Astro.url.pathname);
+const esActual = (href: string) => href === rutaActual;
 ---
 
 <header class="cabecera">
@@ -15,7 +20,7 @@ import { site } from '../config/site';
 
     <nav class="nav-escritorio" aria-label="Principal">
       <ul role="list">
-        {site.navegacion.map((enlace) => <li><a href={enlace.href}>{enlace.etiqueta}</a></li>)}
+        {site.navegacion.map((enlace) => <li><a href={enlace.href} aria-current={esActual(enlace.href) ? 'page' : undefined}>{enlace.etiqueta}</a></li>)}
       </ul>
     </nav>
 
@@ -26,7 +31,7 @@ import { site } from '../config/site';
       </summary>
       <nav aria-label="Principal (móvil)">
         <ul role="list">
-          {site.navegacion.map((enlace) => <li><a href={enlace.href}>{enlace.etiqueta}</a></li>)}
+          {site.navegacion.map((enlace) => <li><a href={enlace.href} aria-current={esActual(enlace.href) ? 'page' : undefined}>{enlace.etiqueta}</a></li>)}
         </ul>
       </nav>
     </details>
@@ -88,6 +93,11 @@ import { site } from '../config/site';
   nav a:hover {
     color: var(--c-texto);
     background: var(--c-superficie);
+  }
+
+  nav a[aria-current='page'] {
+    color: var(--c-texto);
+    box-shadow: inset 0 -2px 0 var(--c-acento);
   }
 
   /* Escritorio */
