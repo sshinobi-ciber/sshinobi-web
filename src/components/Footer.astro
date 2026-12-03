@@ -1,0 +1,80 @@
+---
+/**
+ * Pie de página con zona de trabajo y enlaces legales.
+ */
+import Logo from './Logo.astro';
+import { site } from '../config/site';
+
+const anio = new Date().getFullYear();
+---
+
+<footer class="pie">
+  <div class="contenedor pie__fila">
+    <div class="pie__marca">
+      <Logo />
+      <p class="pie__zona mono">{site.zona.ciudad} · {site.zona.region} · presencial</p>
+    </div>
+
+    <nav aria-label="Legal">
+      <ul role="list" class="pie__enlaces">
+        <li><a href="/aviso-legal">Aviso legal</a></li>
+        <li><a href="/privacidad">Privacidad</a></li>
+      </ul>
+    </nav>
+
+    <p class="pie__copy">© {anio} {site.nombre}. Sin cookies ni rastreadores.</p>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    margin-top: var(--e-seccion);
+    padding-block: var(--e-7);
+    border-top: var(--linea);
+    font-size: var(--t-sm);
+    color: var(--c-texto-2);
+  }
+
+  .pie__fila {
+    display: grid;
+    gap: var(--e-5);
+  }
+
+  .pie__marca {
+    display: grid;
+    gap: var(--e-2);
+  }
+
+  .pie__zona {
+    font-size: var(--t-xs);
+  }
+
+  .pie__enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2) var(--e-5);
+  }
+
+  .pie__enlaces a {
+    display: inline-block;
+    padding-block: var(--e-2);
+    color: var(--c-texto-2);
+  }
+
+  .pie__enlaces a:hover {
+    color: var(--c-texto);
+  }
+
+  @media (min-width: 48rem) {
+    .pie__fila {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+
+    .pie__copy {
+      grid-column: 1 / -1;
+      padding-top: var(--e-5);
+      border-top: var(--linea);
+    }
+  }
+</style>

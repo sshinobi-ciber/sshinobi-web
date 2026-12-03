@@ -1,0 +1,46 @@
+---
+/**
+ * Datos estructurados (schema.org) para buscadores: Person + Organization.
+ * Sin dirección postal: solo área de servicio (Pamplona y Navarra).
+ * Un <script type="application/ld+json"> no se ejecuta, así que no choca con la CSP.
+ */
+import { site } from '../config/site';
+
+const perfiles = [site.perfiles.github, site.perfiles.hackTheBox].filter(
+  (url): url is string => typeof url === 'string' && url.length > 0,
+);
+
+const areaServed = [
+  { '@type': 'City', name: site.zona.ciudad },
+  { '@type': 'AdministrativeArea', name: site.zona.region },
+];
+
+const datos = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${site.url}/#persona`,
+      name: site.persona,
+      alternateName: site.nombre,
+      url: site.url,
+      jobTitle: 'Estudiante de Ciberseguridad',
+      homeLocation: { '@type': 'City', name: site.zona.ciudad },
+      ...(perfiles.length > 0 ? { sameAs: perfiles } : {}),
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${site.url}/#organizacion`,
+      name: site.nombre,
+      url: site.url,
+      logo: `${site.url}/favicon.svg`,
+      description: site.descripcion,
+      founder: { '@id': `${site.url}/#persona` },
+      areaServed,
+      knowsAbout: ['Ciberseguridad', 'ISO/IEC 27001', 'SGSI', 'Protección de datos (RGPD)'],
+    },
+  ],
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(datos)} />

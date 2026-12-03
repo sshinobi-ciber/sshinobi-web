@@ -1,0 +1,41 @@
+---
+/**
+ * Logo de marca: isotipo (src/assets/logo.svg, sustituible) + nombre.
+ */
+import Isotipo from '../assets/logo.svg';
+import { site } from '../config/site';
+
+interface Props {
+  /** Muestra el nombre junto al isotipo. */
+  conNombre?: boolean;
+}
+
+const { conNombre = true } = Astro.props;
+---
+
+<span class="logo">
+  <Isotipo class="logo__isotipo" width={28} height={28} />
+  {conNombre && <span class="logo__nombre">{site.nombre}</span>}
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    color: var(--c-texto);
+  }
+
+  .logo__isotipo {
+    flex: none;
+    width: 28px;
+    height: 28px;
+  }
+
+  .logo__nombre {
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: var(--t-sm);
+    letter-spacing: 0.02em;
+  }
+</style>

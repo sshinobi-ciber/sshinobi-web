@@ -1,0 +1,186 @@
+---
+/**
+ * Cabecera fija con logo y navegación.
+ * En móvil, el menú es un <details>: funciona sin JavaScript.
+ */
+import Logo from './Logo.astro';
+import { site } from '../config/site';
+---
+
+<header class="cabecera">
+  <div class="contenedor cabecera__fila">
+    <a class="cabecera__logo" href="/" aria-label={`${site.nombre}, ir al inicio`}>
+      <Logo />
+    </a>
+
+    <nav class="nav-escritorio" aria-label="Principal">
+      <ul role="list">
+        {site.navegacion.map((enlace) => <li><a href={enlace.href}>{enlace.etiqueta}</a></li>)}
+      </ul>
+    </nav>
+
+    <details class="nav-movil" data-menu-movil>
+      <summary aria-label="Menú">
+        <span class="nav-movil__icono" aria-hidden="true"></span>
+        <span class="mono">menú</span>
+      </summary>
+      <nav aria-label="Principal (móvil)">
+        <ul role="list">
+          {site.navegacion.map((enlace) => <li><a href={enlace.href}>{enlace.etiqueta}</a></li>)}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  // Cierra el menú móvil al elegir un enlace (mejora progresiva: sin JS sigue funcionando).
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu-movil]');
+  menu?.addEventListener('click', (evento) => {
+    if (evento.target instanceof HTMLAnchorElement) menu.open = false;
+  });
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape' && menu?.open) {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+</script>
+
+<style>
+  .cabecera {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(14 16 19 / 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: var(--linea);
+  }
+
+  .cabecera__fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4rem;
+    gap: var(--e-4);
+  }
+
+  .cabecera__logo {
+    text-decoration: none;
+    padding-block: var(--e-2);
+  }
+
+  nav ul {
+    display: flex;
+    gap: var(--e-1);
+  }
+
+  nav a {
+    display: block;
+    padding: var(--e-2) var(--e-3);
+    color: var(--c-texto-2);
+    font-size: var(--t-sm);
+    text-decoration: none;
+    border-radius: var(--radio-sm);
+    transition: color var(--transicion), background-color var(--transicion);
+  }
+
+  nav a:hover {
+    color: var(--c-texto);
+    background: var(--c-superficie);
+  }
+
+  /* Escritorio */
+  .nav-escritorio {
+    display: none;
+  }
+
+  /* Móvil */
+  .nav-movil summary {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: 44px;
+    padding: var(--e-2) var(--e-3);
+    color: var(--c-texto);
+    font-size: var(--t-sm);
+    border: var(--linea);
+    border-radius: var(--radio-sm);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .nav-movil summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .nav-movil__icono,
+  .nav-movil__icono::before,
+  .nav-movil__icono::after {
+    display: block;
+    width: 16px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 1px;
+    transition: transform var(--transicion);
+  }
+
+  .nav-movil__icono {
+    position: relative;
+  }
+
+  .nav-movil__icono::before,
+  .nav-movil__icono::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+
+  .nav-movil__icono::before {
+    top: -5px;
+  }
+
+  .nav-movil__icono::after {
+    top: 5px;
+  }
+
+  .nav-movil[open] .nav-movil__icono {
+    background: transparent;
+  }
+
+  .nav-movil[open] .nav-movil__icono::before {
+    transform: translateY(5px) rotate(45deg);
+  }
+
+  .nav-movil[open] .nav-movil__icono::after {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+
+  .nav-movil nav {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    padding: var(--e-3) var(--margen-lateral) var(--e-5);
+    background: var(--c-fondo);
+    border-bottom: var(--linea);
+  }
+
+  .nav-movil ul {
+    flex-direction: column;
+  }
+
+  .nav-movil nav a {
+    padding: var(--e-3);
+    font-size: var(--t-base);
+  }
+
+  @media (min-width: 48rem) {
+    .nav-escritorio {
+      display: block;
+    }
+
+    .nav-movil {
+      display: none;
+    }
+  }
+</style>

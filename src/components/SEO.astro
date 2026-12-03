@@ -1,0 +1,41 @@
+---
+/**
+ * Etiquetas <head> de SEO y redes sociales (Open Graph y Twitter).
+ */
+import { site } from '../config/site';
+
+export interface Props {
+  /** Título de la página (sin el nombre de marca; se añade solo). */
+  titulo?: string;
+  descripcion?: string;
+  /** true = pedir a los buscadores que no indexen la página. */
+  noindex?: boolean;
+  /** Ruta de la imagen para redes (en public/). */
+  imagen?: string;
+}
+
+const { titulo, descripcion = site.descripcion, noindex = false, imagen = '/og-image.png' } = Astro.props;
+
+const tituloCompleto = titulo ? `${titulo} · ${site.nombre}` : `${site.nombre} · ${site.titular}`;
+// URL limpia: /index.html → /, /aviso-legal.html → /aviso-legal
+const ruta = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1') || '/';
+const canonica = new URL(ruta, site.url).href;
+const imagenAbsoluta = new URL(imagen, site.url).href;
+---
+
+<title>{tituloCompleto}</title>
+<meta name="description" content={descripcion} />
+<link rel="canonical" href={canonica} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<meta property="og:type" content="website" />
+<meta property="og:locale" content={site.locale} />
+<meta property="og:site_name" content={site.nombre} />
+<meta property="og:title" content={tituloCompleto} />
+<meta property="og:description" content={descripcion} />
+<meta property="og:url" content={canonica} />
+<meta property="og:image" content={imagenAbsoluta} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={`${site.nombre}: ${site.titular}`} />
+<meta name="twitter:card" content="summary_large_image" />
