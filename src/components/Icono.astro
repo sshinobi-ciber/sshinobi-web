@@ -1,0 +1,40 @@
+---
+/**
+ * Iconos de línea (decorativos, aria-hidden). Trazo en currentColor.
+ */
+export type NombreIcono = 'brote' | 'llave' | 'mapa' | 'alerta' | 'flecha' | 'check' | 'enlace';
+
+interface Props {
+  nombre: NombreIcono;
+  tamano?: number;
+  class?: string;
+}
+
+const { nombre, tamano = 24, class: clase } = Astro.props;
+
+const trazos: Record<NombreIcono, string[]> = {
+  brote: ['M12 20v-8', 'M12 12c0-4 3-6 7-6 0 4-3 6-7 6Z', 'M12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5Z', 'M7 20h10'],
+  llave: ['M14.5 9.5a4 4 0 1 1-1.1-2.7', 'M13.4 6.8 21 14.4', 'M17 10.5l2 2', 'M15 12.5l1.5 1.5', 'M3 21l7.5-7.5'],
+  mapa: ['M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z', 'M9 4v14', 'M15 6v14'],
+  alerta: ['M12 3 2 20h20L12 3Z', 'M12 10v4', 'M12 17h.01'],
+  flecha: ['M5 12h14', 'M13 6l6 6-6 6'],
+  check: ['M5 12.5l4.5 4.5L19 7.5'],
+  enlace: ['M14 4h6v6', 'M20 4l-9 9', 'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'],
+};
+---
+
+<svg
+  class={clase}
+  width={tamano}
+  height={tamano}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {trazos[nombre].map((d) => <path d={d} />)}
+</svg>

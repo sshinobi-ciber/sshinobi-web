@@ -1,0 +1,56 @@
+---
+/**
+ * Envoltorio común de sección: micro-etiqueta mono, título y entradilla.
+ */
+interface Props {
+  id: string;
+  /** Micro-etiqueta mono (p. ej. «01 · situación»). */
+  etiqueta?: string;
+  titulo: string;
+  entradilla?: string;
+  /** Variante con fondo de superficie. */
+  destacada?: boolean;
+}
+
+const { id, etiqueta, titulo, entradilla, destacada = false } = Astro.props;
+const idTitulo = `${id}-titulo`;
+---
+
+<section id={id} class:list={['seccion', { 'seccion--destacada': destacada }]} aria-labelledby={idTitulo}>
+  <div class="contenedor">
+    <header class="seccion__cabecera">
+      {etiqueta && <p class="seccion__etiqueta mono" aria-hidden="true">// {etiqueta}</p>}
+      <h2 id={idTitulo} class="seccion__titulo">{titulo}</h2>
+      {entradilla && <p class="seccion__entradilla">{entradilla}</p>}
+    </header>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .seccion {
+    padding-top: var(--e-seccion);
+  }
+
+  .seccion__cabecera {
+    max-width: var(--ancho-texto);
+    margin-bottom: var(--e-6);
+  }
+
+  .seccion__etiqueta {
+    margin-bottom: var(--e-3);
+    font-size: var(--t-xs);
+    color: var(--c-acento);
+    letter-spacing: 0.04em;
+  }
+
+  .seccion__titulo {
+    font-size: var(--t-2xl);
+  }
+
+  .seccion__entradilla {
+    margin-top: var(--e-3);
+    font-size: var(--t-lg);
+    color: var(--c-texto-2);
+  }
+</style>

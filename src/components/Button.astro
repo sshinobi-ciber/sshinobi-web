@@ -1,0 +1,56 @@
+---
+/**
+ * Botón-enlace. Variante principal (cian) o secundaria (borde).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  variante?: 'principal' | 'secundario';
+}
+
+const { href, variante = 'principal', class: clase, ...resto } = Astro.props;
+---
+
+<a href={href} class:list={['boton', `boton--${variante}`, clase]} {...resto}><slot /></a>
+
+<style>
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--e-2);
+    min-height: 48px;
+    padding: var(--e-3) var(--e-5);
+    font-weight: 600;
+    font-size: var(--t-base);
+    line-height: 1.2;
+    text-decoration: none;
+    border-radius: var(--radio-sm);
+    border: 1px solid transparent;
+    transition:
+      background-color var(--transicion),
+      border-color var(--transicion),
+      color var(--transicion);
+  }
+
+  .boton--principal {
+    background: var(--c-acento);
+    color: var(--c-acento-tinta);
+  }
+
+  .boton--principal:hover {
+    background: var(--c-acento-hover);
+    color: var(--c-acento-tinta);
+  }
+
+  .boton--secundario {
+    border-color: var(--c-borde-fuerte);
+    color: var(--c-texto);
+  }
+
+  .boton--secundario:hover {
+    border-color: var(--c-acento);
+    color: var(--c-texto);
+  }
+</style>
