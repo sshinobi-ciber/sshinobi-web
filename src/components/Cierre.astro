@@ -14,12 +14,14 @@ interface Props {
 const { texto, cta, href } = Astro.props;
 ---
 
-<div class="contenedor cierre">
-  <p class="cierre__texto">{texto}</p>
-  <Button href={href}>
-    {cta}
-    <Icono nombre="flecha" tamano={20} />
-  </Button>
+<div class="contenedor">
+  <div class="cierre">
+    <p class="cierre__texto">{texto}</p>
+    <Button href={href}>
+      {cta}
+      <Icono nombre="flecha" tamano={20} />
+    </Button>
+  </div>
 </div>
 
 <style>
