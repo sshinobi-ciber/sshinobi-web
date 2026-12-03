@@ -1,0 +1,65 @@
+/*
+  Tokens de diseño: único sitio donde se definen colores, tipografías,
+  espaciados y radios. Los componentes solo usan estas variables.
+  Estilo: «Cercano oscuro» con detalles de «Consola sobria».
+*/
+:root {
+  color-scheme: dark;
+
+  /* Color */
+  --c-fondo: #0e1013;
+  --c-superficie: #161a1f;
+  --c-superficie-alta: #1c2127;
+  --c-borde: #242a31;
+  --c-borde-fuerte: #36404a;
+  --c-texto: #eceff2;
+  --c-texto-2: #a3adb8; /* secundario: 8,4:1 sobre el fondo (AA y AAA) */
+  --c-acento: #4cd4e3; /* cian: 11:1 sobre el fondo */
+  --c-acento-hover: #7fe2ec;
+  --c-acento-tinta: #0b2a2e; /* texto sobre botón cian */
+  --c-acento-suave: rgb(76 212 227 / 0.1);
+  --c-aviso: #f2c46d; /* marcas [PENDIENTE] */
+
+  /* Tipografía */
+  --f-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  /* Escala fluida: crece suavemente entre móvil y escritorio */
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-base: 1.0625rem;
+  --t-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --t-xl: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  --t-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  --t-hero: clamp(2.25rem, 1.6rem + 3.2vw, 4rem);
+
+  /* Espaciado */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.5rem;
+  --e-6: 2rem;
+  --e-7: 3rem;
+  --e-8: 4rem;
+  --e-seccion: clamp(4rem, 3rem + 5vw, 7.5rem);
+
+  /* Maquetación */
+  --ancho-max: 72rem;
+  --ancho-texto: 40rem;
+  --margen-lateral: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+
+  /* Formas */
+  --radio: 12px;
+  --radio-sm: 6px;
+  --linea: 1px solid var(--c-borde);
+
+  /* Movimiento */
+  --transicion: 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transicion: 0ms;
+  }
+}
