@@ -2,10 +2,10 @@
 /**
  * Hero: titular, entradilla y dos llamadas a la acción.
  */
-import Button from '../Button.astro';
-import Icono from '../Icono.astro';
-import { site } from '../../config/site';
-import { hero } from '../../content/home';
+import Button from '../../Button.astro';
+import Icono from '../../Icono.astro';
+import { site } from '../../../config/site';
+import { hero } from '../../../content/inicio';
 ---
 
 <section class="hero" aria-labelledby="hero-titulo">
@@ -15,7 +15,7 @@ import { hero } from '../../content/home';
       <h1 id="hero-titulo" class="hero__titulo">{site.titular}</h1>
       <p class="hero__entradilla">{hero.entradilla}</p>
       <div class="hero__acciones">
-        <Button href="#contacto">
+        <Button href="/contacto">
           {hero.ctaPrincipal}
           <Icono nombre="flecha" tamano={20} />
         </Button>

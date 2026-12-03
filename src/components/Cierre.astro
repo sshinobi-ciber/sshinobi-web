@@ -1,0 +1,42 @@
+---
+/**
+ * Cierre de página: una frase y un botón (p. ej. hacia /contacto).
+ */
+import Button from './Button.astro';
+import Icono from './Icono.astro';
+
+interface Props {
+  texto: string;
+  cta: string;
+  href: string;
+}
+
+const { texto, cta, href } = Astro.props;
+---
+
+<div class="contenedor cierre">
+  <p class="cierre__texto">{texto}</p>
+  <Button href={href}>
+    {cta}
+    <Icono nombre="flecha" tamano={20} />
+  </Button>
+</div>
+
+<style>
+  .cierre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-4);
+    margin-top: var(--e-seccion);
+    padding-block: var(--e-6);
+    border-top: var(--linea);
+    border-bottom: var(--linea);
+  }
+
+  .cierre__texto {
+    font-size: var(--t-xl);
+    font-weight: 600;
+  }
+</style>

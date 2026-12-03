@@ -1,0 +1,62 @@
+---
+/**
+ * Cabecera de página interior: micro-etiqueta mono, <h1> y entradilla.
+ */
+interface Props {
+  etiqueta: string;
+  titulo: string;
+  entradilla?: string;
+}
+
+const { etiqueta, titulo, entradilla } = Astro.props;
+---
+
+<header class="cabecera-pagina">
+  <div class="contenedor">
+    <p class="cabecera-pagina__etiqueta mono" aria-hidden="true">// {etiqueta}</p>
+    <h1 class="cabecera-pagina__titulo">{titulo}</h1>
+    {entradilla && <p class="cabecera-pagina__entradilla">{entradilla}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .cabecera-pagina {
+    position: relative;
+    padding-block: clamp(3rem, 2rem + 5vw, 6rem) var(--e-2);
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  /* Misma rejilla de puntos y halo que el hero, más contenida */
+  .cabecera-pagina::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 50% 60% at 80% 20%, rgb(76 212 227 / 0.08), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgb(236 239 242 / 0.06) 1px, transparent 0) 0 0 / 24px 24px;
+    mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  }
+
+  .cabecera-pagina__etiqueta {
+    margin-bottom: var(--e-3);
+    font-size: var(--t-xs);
+    color: var(--c-acento);
+    letter-spacing: 0.04em;
+  }
+
+  .cabecera-pagina__titulo {
+    font-size: var(--t-hero);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .cabecera-pagina__entradilla {
+    margin-top: var(--e-4);
+    max-width: 38rem;
+    font-size: var(--t-lg);
+    color: var(--c-texto-2);
+  }
+</style>

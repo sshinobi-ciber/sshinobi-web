@@ -1,11 +1,11 @@
 ---
 /**
- * «¿Cuál es tu situación?»: 4 tarjetas. Cada una lleva a Contacto con
- * ?situacion=<id>, que la sección de contacto muestra (ver scripts/situacion.ts).
+ * «¿Cuál es tu situación?»: 4 tarjetas. Cada una lleva a /contacto?situacion=<id>;
+ * la página de contacto valida el id y lo muestra (ver scripts/situacion.ts).
  */
-import Section from '../Section.astro';
-import Icono from '../Icono.astro';
-import { situaciones } from '../../content/home';
+import Section from '../../Section.astro';
+import Icono from '../../Icono.astro';
+import { situaciones } from '../../../content/inicio';
 ---
 
 <Section id="situaciones" etiqueta={situaciones.etiqueta} titulo={situaciones.titulo} entradilla={situaciones.entradilla}>
@@ -13,7 +13,7 @@ import { situaciones } from '../../content/home';
     {
       situaciones.lista.map((s) => (
         <li>
-          <a class="tarjeta" href={`/?situacion=${s.id}#contacto`} data-situacion={s.id}>
+          <a class="tarjeta" href={`/contacto?situacion=${s.id}`}>
             <span class="tarjeta__icono">
               <Icono nombre={s.icono} />
             </span>

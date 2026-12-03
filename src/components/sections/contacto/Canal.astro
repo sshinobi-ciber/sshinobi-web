@@ -1,26 +1,27 @@
 ---
 /**
- * «Contacto»: muestra el canal activo de src/config/contacto.ts.
+ * Canal de contacto activo (src/config/contacto.ts) + situación elegida.
  * Cambiar de canal no requiere tocar este componente.
  */
-import Section from '../Section.astro';
-import ContactoPlaceholder from '../contacto/ContactoPlaceholder.astro';
-import ContactoEmail from '../contacto/ContactoEmail.astro';
-import ContactoFormulario from '../contacto/ContactoFormulario.astro';
-import ContactoEnlace from '../contacto/ContactoEnlace.astro';
-import { contacto } from '../../config/contacto';
-import { contactoTextos, situaciones } from '../../content/home';
+import Section from '../../Section.astro';
+import ContactoPlaceholder from '../../contacto/ContactoPlaceholder.astro';
+import ContactoEmail from '../../contacto/ContactoEmail.astro';
+import ContactoFormulario from '../../contacto/ContactoFormulario.astro';
+import ContactoEnlace from '../../contacto/ContactoEnlace.astro';
+import { contacto } from '../../../config/contacto';
+import { canal } from '../../../content/contacto';
+import { situaciones } from '../../../content/inicio';
 
 // Mapa id → título para mostrar la situación elegida (se pasa al script por data-*).
 const mapaSituaciones = JSON.stringify(Object.fromEntries(situaciones.lista.map((s) => [s.id, s.titulo])));
 ---
 
-<Section id="contacto" etiqueta={contactoTextos.etiqueta} titulo={contactoTextos.titulo} entradilla={contactoTextos.entradilla}>
+<Section id="canal" etiqueta={canal.etiqueta} titulo={canal.titulo}>
   <div class="panel" data-contacto data-situaciones={mapaSituaciones}>
     <p class="panel__situacion" data-situacion-elegida hidden aria-live="polite">
-      <span class="mono">{contactoTextos.situacionElegida}</span>
+      <span class="mono">{canal.situacionElegida}</span>
       <strong data-situacion-titulo></strong>
-      <a href="#situaciones">{contactoTextos.cambiarSituacion}</a>
+      <a href="/#situaciones">{canal.cambiarSituacion}</a>
     </p>
 
     {contacto.canal === 'placeholder' && <ContactoPlaceholder />}
@@ -31,7 +32,7 @@ const mapaSituaciones = JSON.stringify(Object.fromEntries(situaciones.lista.map(
 </Section>
 
 <script>
-  import '../../scripts/situacion';
+  import '../../../scripts/situacion';
 </script>
 
 <style>

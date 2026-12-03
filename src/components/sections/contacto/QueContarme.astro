@@ -1,0 +1,49 @@
+---
+/** «Qué contarme»: orientación para el primer mensaje. */
+import Section from '../../Section.astro';
+import Icono from '../../Icono.astro';
+import { queContarme } from '../../../content/contacto';
+---
+
+<Section id="que-contarme" etiqueta={queContarme.etiqueta} titulo={queContarme.titulo} entradilla={queContarme.entradilla}>
+  <ul role="list" class="puntos">
+    {
+      queContarme.puntos.map((punto) => (
+        <li>
+          <Icono nombre="check" tamano={20} class="puntos__icono" />
+          <span>{punto}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="aviso mono">{queContarme.aviso}</p>
+</Section>
+
+<style>
+  .puntos {
+    display: grid;
+    gap: var(--e-3);
+    max-width: var(--ancho-texto);
+  }
+
+  .puntos li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--e-3);
+  }
+
+  .puntos :global(.puntos__icono) {
+    margin-top: 4px;
+    color: var(--c-acento);
+  }
+
+  .aviso {
+    margin-top: var(--e-5);
+    padding: var(--e-3) var(--e-4);
+    max-width: var(--ancho-texto);
+    font-size: var(--t-xs);
+    color: var(--c-texto-2);
+    border: 1px dashed var(--c-borde-fuerte);
+    border-radius: var(--radio-sm);
+  }
+</style>

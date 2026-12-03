@@ -20,3 +20,17 @@ Thumbs.db
 lighthouse*.html
 lighthouse*.json
 npm-debug.log*
+
+# Claude Code (ajustes locales, pueden contener permisos o rutas)
+.claude/settings.local.json
+
+# Cloudflare (cuando uses sus herramientas en local)
+.wrangler/
+.dev.vars
+
+# claves y certificados, por si acaso
+*.pem
+*.key
+
+# Windows
+Desktop.ini

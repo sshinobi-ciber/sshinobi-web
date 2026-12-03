@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Canal from '../components/sections/contacto/Canal.astro';
+import QueContarme from '../components/sections/contacto/QueContarme.astro';
+import Despues from '../components/sections/contacto/Despues.astro';
+import Zona from '../components/sections/contacto/Zona.astro';
+import { seo, cabecera } from '../content/contacto';
+---
+
+<BaseLayout titulo={seo.titulo} descripcion={seo.descripcion}>
+  <PageHeader etiqueta={cabecera.etiqueta} titulo={cabecera.titulo} entradilla={cabecera.entradilla} />
+  <Canal />
+  <QueContarme />
+  <Despues />
+  <Zona />
+</BaseLayout>

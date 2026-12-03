@@ -1,0 +1,74 @@
+---
+/**
+ * Bloque corto «Hablemos» al final de la portada. Enlaza a /contacto.
+ */
+import Button from '../../Button.astro';
+import Icono from '../../Icono.astro';
+import { hablemos } from '../../../content/inicio';
+---
+
+<section id="hablemos" class="contenedor hablemos" aria-labelledby="hablemos-titulo">
+  <div class="hablemos__panel">
+    <div>
+      <p class="hablemos__etiqueta mono" aria-hidden="true">// {hablemos.etiqueta}</p>
+      <h2 id="hablemos-titulo" class="hablemos__titulo">{hablemos.titulo}</h2>
+      <p class="hablemos__texto">{hablemos.texto}</p>
+    </div>
+    <div class="hablemos__acciones">
+      <Button href="/contacto">
+        {hablemos.cta}
+        <Icono nombre="flecha" tamano={20} />
+      </Button>
+      <Button href="/sobre-mi" variante="secundario">{hablemos.ctaSecundario}</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hablemos {
+    margin-top: var(--e-seccion);
+  }
+
+  .hablemos__panel {
+    display: grid;
+    gap: var(--e-5);
+    padding: clamp(1.5rem, 1rem + 3vw, 3rem);
+    background:
+      radial-gradient(ellipse 50% 80% at 100% 0%, rgb(76 212 227 / 0.08), transparent 70%),
+      var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+  }
+
+  .hablemos__etiqueta {
+    margin-bottom: var(--e-3);
+    font-size: var(--t-xs);
+    color: var(--c-acento);
+    letter-spacing: 0.04em;
+  }
+
+  .hablemos__titulo {
+    font-size: var(--t-2xl);
+  }
+
+  .hablemos__texto {
+    margin-top: var(--e-3);
+    max-width: var(--ancho-texto);
+    font-size: var(--t-lg);
+    color: var(--c-texto-2);
+  }
+
+  .hablemos__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-3);
+  }
+
+  @media (min-width: 60rem) {
+    .hablemos__panel {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: var(--e-7);
+    }
+  }
+</style>

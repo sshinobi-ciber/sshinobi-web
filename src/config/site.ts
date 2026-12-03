@@ -45,11 +45,10 @@ export const site = {
     hackTheBox: null,
   } satisfies Perfiles as Perfiles,
 
-  /** Navegación principal (anclas de la portada). */
+  /** Navegación principal. */
   navegacion: [
-    { etiqueta: 'Situaciones', href: '/#situaciones' },
-    { etiqueta: 'Cómo trabajo', href: '/#como-trabajo' },
-    { etiqueta: 'Sobre mí', href: '/#sobre-mi' },
-    { etiqueta: 'Contacto', href: '/#contacto' },
+    { etiqueta: 'Inicio', href: '/' },
+    { etiqueta: 'Sobre mí', href: '/sobre-mi' },
+    { etiqueta: 'Contacto', href: '/contacto' },
   ] satisfies EnlaceNav[] as EnlaceNav[],
 } as const;

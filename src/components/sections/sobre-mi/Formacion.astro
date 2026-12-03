@@ -1,0 +1,78 @@
+---
+/**
+ * «Formación»: redacción exacta según la regla de honestidad (CLAUDE.md).
+ */
+import Section from '../../Section.astro';
+import Icono from '../../Icono.astro';
+import { formacion } from '../../../content/sobre-mi';
+---
+
+<Section id="formacion" etiqueta={formacion.etiqueta} titulo={formacion.titulo}>
+  <div class="formacion">
+    <p class="formacion__destacado">{formacion.destacado}</p>
+
+    <div class="formacion__detalle">
+      <ul role="list" class="formacion__puntos">
+        {
+          formacion.puntos.map((punto) => (
+            <li>
+              <Icono nombre="check" tamano={20} class="formacion__check" />
+              <span>{punto}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="formacion__nota">{formacion.nota}</p>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .formacion {
+    display: grid;
+    gap: var(--e-6);
+  }
+
+  .formacion__destacado {
+    padding: var(--e-5) var(--e-5) var(--e-5) var(--e-5);
+    font-size: var(--t-xl);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-left: 2px solid var(--c-acento);
+    border-radius: var(--radio);
+    align-self: start;
+  }
+
+  .formacion__puntos {
+    display: grid;
+    gap: var(--e-3);
+  }
+
+  .formacion__puntos li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--e-3);
+  }
+
+  .formacion__puntos :global(.formacion__check) {
+    margin-top: 4px;
+    color: var(--c-acento);
+  }
+
+  .formacion__nota {
+    margin-top: var(--e-5);
+    font-size: var(--t-sm);
+    color: var(--c-texto-2);
+  }
+
+  @media (min-width: 60rem) {
+    .formacion {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--e-7);
+    }
+  }
+</style>

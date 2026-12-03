@@ -1,52 +1,47 @@
 ---
 /**
- * «Sobre mí»: texto corto y foto opcional.
+ * «Mi historia»: texto corto y foto opcional.
  * Foto: coloca src/assets/foto.jpg (o .jpeg/.png/.webp). Si no existe, no se muestra.
  */
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import Section from '../Section.astro';
-import { sobreMi } from '../../content/home';
+import Section from '../../Section.astro';
+import { historia } from '../../../content/sobre-mi';
 
-const fotos = import.meta.glob<{ default: ImageMetadata }>('../../assets/foto.{jpg,jpeg,png,webp}', {
+const fotos = import.meta.glob<{ default: ImageMetadata }>('../../../assets/foto.{jpg,jpeg,png,webp}', {
   eager: true,
 });
 const foto = Object.values(fotos)[0]?.default;
 ---
 
-<Section id="sobre-mi" etiqueta={sobreMi.etiqueta} titulo={sobreMi.titulo}>
-  <div class:list={['sobre-mi', { 'sobre-mi--con-foto': foto }]}>
+<Section id="historia" etiqueta={historia.etiqueta} titulo={historia.titulo}>
+  <div class:list={['historia', { 'historia--con-foto': foto }]}>
     {
       foto && (
         <Image
           src={foto}
-          alt={sobreMi.fotoAlt}
+          alt={historia.fotoAlt}
           width={320}
           height={320}
           widths={[320, 640]}
           sizes="(min-width: 48rem) 320px, 60vw"
-          class="sobre-mi__foto"
+          class="historia__foto"
         />
       )
     }
-    <div class="sobre-mi__texto">
-      {sobreMi.parrafos.map((p) => <p>{p}</p>)}
+    <div class="historia__texto">
+      {historia.parrafos.map((p) => <p>{p}</p>)}
     </div>
   </div>
 </Section>
 
 <style>
-  .sobre-mi {
+  .historia {
     display: grid;
     gap: var(--e-6);
-    max-width: var(--ancho-texto);
   }
 
-  .sobre-mi--con-foto {
-    max-width: none;
-  }
-
-  .sobre-mi :global(.sobre-mi__foto) {
+  .historia :global(.historia__foto) {
     width: min(100%, 16rem);
     aspect-ratio: 1;
     object-fit: cover;
@@ -54,7 +49,7 @@ const foto = Object.values(fotos)[0]?.default;
     border: var(--linea);
   }
 
-  .sobre-mi__texto {
+  .historia__texto {
     display: grid;
     gap: var(--e-4);
     max-width: var(--ancho-texto);
@@ -62,12 +57,12 @@ const foto = Object.values(fotos)[0]?.default;
     color: var(--c-texto-2);
   }
 
-  .sobre-mi__texto p:first-child {
+  .historia__texto p:first-child {
     color: var(--c-texto);
   }
 
   @media (min-width: 48rem) {
-    .sobre-mi--con-foto {
+    .historia--con-foto {
       grid-template-columns: 16rem 1fr;
       align-items: start;
     }

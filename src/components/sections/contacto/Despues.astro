@@ -1,0 +1,62 @@
+---
+/** «Qué pasa después»: pasos tras el primer contacto. */
+import Section from '../../Section.astro';
+import { despues } from '../../../content/contacto';
+---
+
+<Section id="despues" etiqueta={despues.etiqueta} titulo={despues.titulo}>
+  <ol role="list" class="pasos">
+    {
+      despues.pasos.map((paso, i) => (
+        <li class="paso">
+          <span class="paso__numero mono" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <div>
+            <h3 class="paso__titulo">{paso.titulo}</h3>
+            <p class="paso__texto">{paso.texto}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</Section>
+
+<style>
+  .pasos {
+    display: grid;
+    gap: var(--e-4);
+  }
+
+  .paso {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--e-4);
+    align-content: start;
+    padding: var(--e-5);
+    border: var(--linea);
+    border-radius: var(--radio);
+  }
+
+  .paso__numero {
+    font-size: var(--t-sm);
+    color: var(--c-acento);
+    line-height: 1.9;
+  }
+
+  .paso__titulo {
+    font-size: var(--t-lg);
+    font-weight: 600;
+  }
+
+  .paso__texto {
+    margin-top: var(--e-1);
+    color: var(--c-texto-2);
+  }
+
+  @media (min-width: 60rem) {
+    .pasos {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

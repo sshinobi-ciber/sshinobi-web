@@ -1,0 +1,52 @@
+---
+/**
+ * «Frase del día»: barra fina y discreta bajo la cabecera de la portada.
+ * Se renderiza una frase en el build (para que haya contenido sin JavaScript)
+ * y el script la cambia por la del día.
+ */
+import frases from '../../../content/frases.json';
+import { fraseDelDia } from '../../../content/inicio';
+import { indiceDelDia } from '../../../lib/frase';
+
+const fraseInicial = frases[indiceDelDia(new Date(), frases.length)] ?? '';
+---
+
+<aside class="frase" aria-label="Frase del día">
+  <p class="contenedor frase__linea">
+    <span class="frase__etiqueta" aria-hidden="true">// {fraseDelDia.etiqueta}</span>
+    <span class="frase__texto" data-frase-del-dia>{fraseInicial}</span>
+  </p>
+</aside>
+
+<script>
+  import '../../../scripts/frase-del-dia';
+</script>
+
+<style>
+  .frase {
+    border-bottom: var(--linea);
+    background: var(--c-superficie);
+  }
+
+  .frase__linea {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0 var(--e-3);
+    padding-block: var(--e-2);
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .frase__etiqueta {
+    color: var(--c-acento);
+    white-space: nowrap;
+  }
+
+  .frase__texto {
+    color: var(--c-texto-2);
+  }
+</style>

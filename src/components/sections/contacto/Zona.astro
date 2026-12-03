@@ -1,0 +1,48 @@
+---
+/** «Dónde trabajo»: solo presencial en Pamplona y Navarra. */
+import Section from '../../Section.astro';
+import { zona } from '../../../content/contacto';
+---
+
+<Section id="zona" etiqueta={zona.etiqueta} titulo={zona.titulo} entradilla={zona.texto}>
+  <dl class="ficha mono">
+    {
+      zona.detalles.map((fila) => (
+        <div class="ficha__fila">
+          <dt>{fila.clave}</dt>
+          <dd>{fila.valor}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</Section>
+
+<style>
+  .ficha {
+    max-width: 28rem;
+    padding: var(--e-4) var(--e-5);
+    font-size: var(--t-sm);
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+  }
+
+  .ficha__fila {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: var(--e-3);
+    padding-block: var(--e-1);
+  }
+
+  dt {
+    color: var(--c-texto-2);
+  }
+
+  dt::after {
+    content: ':';
+  }
+
+  dd {
+    margin: 0;
+  }
+</style>

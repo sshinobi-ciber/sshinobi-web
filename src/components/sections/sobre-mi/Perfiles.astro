@@ -1,0 +1,84 @@
+---
+/**
+ * «Dónde practico»: enlaces a GitHub y Hack The Box.
+ * Solo se muestran los perfiles configurados en src/config/site.ts;
+ * si no hay ninguno, la sección entera no aparece.
+ */
+import Section from '../../Section.astro';
+import Icono from '../../Icono.astro';
+import { site } from '../../../config/site';
+import { perfiles as textos } from '../../../content/sobre-mi';
+import { tieneValor } from '../../../lib/pendiente';
+
+const perfiles = [
+  { nombre: 'GitHub', url: site.perfiles.github, descripcion: textos.github },
+  { nombre: 'Hack The Box', url: site.perfiles.hackTheBox, descripcion: textos.hackTheBox },
+].filter((p): p is { nombre: string; url: string; descripcion: string } => tieneValor(p.url));
+---
+
+{
+  perfiles.length > 0 && (
+    <Section id="perfiles" etiqueta={textos.etiqueta} titulo={textos.titulo} entradilla={textos.entradilla}>
+      <ul role="list" class="perfiles">
+        {perfiles.map((p) => (
+          <li>
+            <a class="perfil" href={p.url} rel="me noopener noreferrer" target="_blank">
+              <span class="perfil__nombre">
+                {p.nombre}
+                <Icono nombre="enlace" tamano={18} />
+              </span>
+              <span class="perfil__descripcion">{p.descripcion}</span>
+              <span class="solo-lectores">(se abre en una pestaña nueva)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
+<style>
+  .perfiles {
+    display: grid;
+    gap: var(--e-4);
+  }
+
+  .perfil {
+    display: grid;
+    gap: var(--e-1);
+    padding: var(--e-5);
+    color: var(--c-texto);
+    text-decoration: none;
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+    transition: border-color var(--transicion);
+  }
+
+  .perfil:hover {
+    color: var(--c-texto);
+    border-color: var(--c-acento);
+  }
+
+  .perfil__nombre {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    font-weight: 600;
+    font-size: var(--t-lg);
+  }
+
+  .perfil__nombre :global(svg) {
+    color: var(--c-acento);
+  }
+
+  .perfil__descripcion {
+    color: var(--c-texto-2);
+  }
+
+  @media (min-width: 40rem) {
+    .perfiles {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

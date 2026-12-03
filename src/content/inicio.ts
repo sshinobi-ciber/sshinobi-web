@@ -1,5 +1,5 @@
 /**
- * Textos de la portada.
+ * Textos de la portada (/).
  *
  * Todo lo que hay aquí es [PROVISIONAL] salvo que se indique lo contrario:
  * cámbialo libremente sin tocar los componentes.
@@ -7,8 +7,14 @@
  * sin vender miedo y sin afirmar nada que no sea verdad (ver CLAUDE.md).
  */
 
-/** Identificadores de situación: se usan en la URL (?situacion=…). */
-export type IdSituacion = 'sin-web' | 'web-heredada' | 'plan' | 'incidente';
+/** Identificadores de situación: se usan en la URL (/contacto?situacion=…). */
+export const IDS_SITUACION = ['sin-web', 'web-heredada', 'plan', 'incidente'] as const;
+export type IdSituacion = (typeof IDS_SITUACION)[number];
+
+/** Valida un valor externo (p. ej. de la URL) como situación conocida. */
+export function esIdSituacion(valor: unknown): valor is IdSituacion {
+  return typeof valor === 'string' && (IDS_SITUACION as readonly string[]).includes(valor);
+}
 
 export interface Situacion {
   id: IdSituacion;
@@ -25,10 +31,9 @@ export interface Paso {
   texto: string;
 }
 
-export interface Principio {
-  titulo: string;
-  texto: string;
-}
+export const fraseDelDia = {
+  etiqueta: 'frase del día',
+};
 
 export const hero = {
   /** Micro-etiqueta mono sobre el titular. [PROVISIONAL] */
@@ -114,95 +119,17 @@ export const comoTrabajo = {
     },
     {
       titulo: 'Acompañarte',
-      texto:
-        'Te enseño a ti y a tu gente a mantenerlo, y si pasa algo, sabes a quién escribir.',
+      texto: 'Te enseño a ti y a tu gente a mantenerlo, y si pasa algo, sabes a quién escribir.',
     },
   ] satisfies Paso[] as Paso[],
 };
 
-export const codigoHonor = {
-  etiqueta: '03 · código',
-  titulo: 'Código de honor',
-  /** [PROVISIONAL] */
-  principios: [
-    {
-      titulo: 'Honestidad',
-      texto: 'Te digo lo que sé y lo que no sé. Si algo se me queda grande, te lo digo.',
-    },
-    {
-      titulo: 'Confidencialidad',
-      texto: 'Lo que veo en tu negocio se queda en tu negocio.',
-    },
-    {
-      titulo: 'Solo lo acordado',
-      texto: 'No toco nada fuera de lo que hemos hablado y aceptado por escrito.',
-    },
-    {
-      titulo: 'Sin vender miedo',
-      texto: 'Te explico los riesgos tal como son, sin exagerarlos para convencerte.',
-    },
-  ] satisfies Principio[] as Principio[],
-};
-
-export const formacion = {
-  etiqueta: '04 · formación',
-  titulo: 'Formación',
-  /**
-   * Redacción EXACTA permitida (ver CLAUDE.md). No añadir «certificado»,
-   * «experto», «auditor» ni años de experiencia.
-   */
-  destacado:
-    'Formación y práctica en ISO 27001, SGSI y protección de datos (RGPD) durante el grado de Ciberseguridad.',
-  /** [PROVISIONAL] */
-  puntos: [
-    'Estudiante de 4º del grado en Ciberseguridad (UNIR).',
-    'Tareas y trabajos prácticos sobre sistemas de gestión de la seguridad de la información (SGSI) y la norma ISO/IEC 27001.',
-    'Trabajos prácticos sobre protección de datos personales (RGPD).',
-  ],
-  /** Aclaración de honestidad: visible en la web. */
-  nota: 'Todavía no tengo certificación oficial; cuando la tenga, aparecerá aquí.',
-  perfilesTitulo: 'Dónde practico',
-};
-
-export const sobreMi = {
-  etiqueta: '05 · sobre mí',
-  titulo: 'Sobre mí',
-  /** [PROVISIONAL] */
-  parrafos: [
-    'Soy Ángel, aunque en la red me conocen como SSHinobi. Vivo en Pamplona y estudio el grado en Ciberseguridad.',
-    'Me gusta explicar las cosas fáciles de entender y resolverlas en persona. Creo que los negocios pequeños merecen la misma protección que los grandes, contada de forma que se entienda.',
-  ],
-  /**
-   * Foto opcional: pon un archivo en src/assets/ e impórtalo en
-   * components/sections/SobreMi.astro. Mientras sea null, no se muestra.
-   */
-  fotoAlt: 'Ángel Ochoa Castro (SSHinobi)',
-};
-
-export const fraseDelDia = {
-  etiqueta: 'frase del día',
-};
-
-export const contactoTextos = {
-  etiqueta: '06 · contacto',
+/** Bloque corto «Hablemos» al final de la portada: enlaza a /contacto. */
+export const hablemos = {
+  etiqueta: '03 · contacto',
   titulo: 'Hablemos',
   /** [PROVISIONAL] */
-  entradilla:
-    'Cuéntame qué te preocupa y vemos juntos por dónde empezar. Trabajo en persona en Pamplona y Navarra.',
-  /** Mensaje del canal 'placeholder'. */
-  placeholder: 'Muy pronto, formas de contacto.',
-  placeholderDetalle: 'Estoy preparando el canal de contacto.',
-  /** Prefijo que se muestra cuando llegas desde una tarjeta de situación. */
-  situacionElegida: 'Tu situación:',
-  cambiarSituacion: 'Cambiar',
-  botonEmail: 'Escríbeme',
-  formulario: {
-    nombre: 'Nombre',
-    email: 'Correo electrónico',
-    situacion: 'Tu situación',
-    situacionNinguna: 'Otra / no lo sé',
-    mensaje: 'Cuéntame tu caso',
-    privacidad: 'He leído la política de privacidad',
-    enviar: 'Enviar',
-  },
+  texto: 'Cuéntame qué te preocupa y vemos juntos por dónde empezar. En persona, en Pamplona y Navarra.',
+  cta: 'Cuéntame tu caso',
+  ctaSecundario: 'Conóceme',
 };

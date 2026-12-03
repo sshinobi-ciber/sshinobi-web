@@ -1,14 +1,13 @@
 /**
- * Lleva la situación elegida en las tarjetas hasta la sección de contacto.
+ * Página /contacto: muestra la situación elegida en las tarjetas de la portada.
  *
- * - Lee ?situacion=<id> de la URL (funciona aunque se llegue desde un enlace).
- * - Al pulsar una tarjeta, evita recargar la página: actualiza la URL y baja a Contacto.
+ * - Lee ?situacion=<id> de la URL y lo VALIDA contra la lista cerrada de ids
+ *   (cualquier otro valor se ignora; nunca se inserta texto de la URL en la página).
  * - Refleja la situación en el canal activo (asunto del correo o desplegable del formulario).
- * Sin JavaScript, las tarjetas siguen llevando a #contacto.
  */
+import { esIdSituacion } from '../content/inicio';
 
 const panel = document.querySelector<HTMLElement>('[data-contacto]');
-const titulos = leerTitulos(panel?.dataset['situaciones']);
 
 function leerTitulos(json: string | undefined): Record<string, string> {
   if (!json) return {};
@@ -20,9 +19,10 @@ function leerTitulos(json: string | undefined): Record<string, string> {
   }
 }
 
-function aplicar(id: string | null): void {
-  if (!panel || !id || !Object.hasOwn(titulos, id)) return;
-  const titulo = titulos[id] ?? '';
+function aplicar(valor: string | null): void {
+  if (!panel || !esIdSituacion(valor)) return;
+  const titulo = leerTitulos(panel.dataset['situaciones'])[valor];
+  if (!titulo) return;
 
   const aviso = panel.querySelector<HTMLElement>('[data-situacion-elegida]');
   const destino = panel.querySelector<HTMLElement>('[data-situacion-titulo]');
@@ -38,34 +38,7 @@ function aplicar(id: string | null): void {
   }
 
   const select = panel.querySelector<HTMLSelectElement>('[data-contacto-select]');
-  if (select) select.value = id;
+  if (select) select.value = valor;
 }
 
-// 1) Situación que venga en la URL
 aplicar(new URLSearchParams(window.location.search).get('situacion'));
-
-// 2) Clic en una tarjeta: sin recarga
-document.querySelectorAll<HTMLAnchorElement>('a[data-situacion]').forEach((tarjeta) => {
-  tarjeta.addEventListener('click', (evento) => {
-    if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey || evento.button !== 0) return;
-    const id = tarjeta.dataset['situacion'] ?? null;
-    if (!panel || !id) return;
-    evento.preventDefault();
-
-    aplicar(id);
-    const url = new URL(window.location.href);
-    url.searchParams.set('situacion', id);
-    url.hash = 'contacto';
-    history.pushState(null, '', url);
-
-    const seccion = document.getElementById('contacto');
-    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    seccion?.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth' });
-    // Mueve el foco al título de contacto para lectores de pantalla y teclado
-    const titulo = document.getElementById('contacto-titulo');
-    if (titulo) {
-      titulo.setAttribute('tabindex', '-1');
-      titulo.focus({ preventScroll: true });
-    }
-  });
-});
