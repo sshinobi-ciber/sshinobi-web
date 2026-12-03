@@ -119,7 +119,8 @@ export const comoTrabajo = {
     },
     {
       titulo: 'Acompañarte',
-      texto: 'Te enseño a ti y a tu gente a mantenerlo, y si pasa algo, sabes a quién escribir.',
+      texto:
+        'Te enseño a ti y a tu gente a mantenerlo. Y si pasa algo, sabes a quién llamar: te dejo claro desde el principio qué puedo resolver yo y, si es más grande, te indico a quién acudir.',
     },
   ] satisfies Paso[] as Paso[],
 };
