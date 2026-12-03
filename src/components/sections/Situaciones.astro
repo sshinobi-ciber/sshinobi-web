@@ -1,0 +1,111 @@
+---
+/**
+ * «¿Cuál es tu situación?»: 4 tarjetas. Cada una lleva a Contacto con
+ * ?situacion=<id>, que la sección de contacto muestra (ver scripts/situacion.ts).
+ */
+import Section from '../Section.astro';
+import Icono from '../Icono.astro';
+import { situaciones } from '../../content/home';
+---
+
+<Section id="situaciones" etiqueta={situaciones.etiqueta} titulo={situaciones.titulo} entradilla={situaciones.entradilla}>
+  <ul role="list" class="situaciones">
+    {
+      situaciones.lista.map((s) => (
+        <li>
+          <a class="tarjeta" href={`/?situacion=${s.id}#contacto`} data-situacion={s.id}>
+            <span class="tarjeta__icono">
+              <Icono nombre={s.icono} />
+            </span>
+            <h3 class="tarjeta__titulo">{s.titulo}</h3>
+            <p class="tarjeta__texto">{s.texto}</p>
+            <span class="tarjeta__accion">
+              {s.accion}
+              <Icono nombre="flecha" tamano={18} />
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style>
+  .situaciones {
+    display: grid;
+    gap: var(--e-4);
+  }
+
+  .tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-3);
+    height: 100%;
+    padding: var(--e-5);
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+    color: var(--c-texto);
+    text-decoration: none;
+    transition:
+      border-color var(--transicion),
+      background-color var(--transicion),
+      transform var(--transicion);
+  }
+
+  .tarjeta:hover {
+    color: var(--c-texto);
+    border-color: var(--c-borde-fuerte);
+    background: var(--c-superficie-alta);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tarjeta:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .tarjeta__icono {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--c-acento);
+    background: var(--c-acento-suave);
+    border-radius: var(--radio-sm);
+  }
+
+  .tarjeta__titulo {
+    font-size: var(--t-lg);
+    font-weight: 600;
+  }
+
+  .tarjeta__texto {
+    color: var(--c-texto-2);
+    flex: 1;
+  }
+
+  .tarjeta__accion {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    margin-top: var(--e-2);
+    font-weight: 600;
+    font-size: var(--t-sm);
+    color: var(--c-acento);
+  }
+
+  .tarjeta:hover .tarjeta__accion :global(svg) {
+    transform: translateX(3px);
+  }
+
+  .tarjeta__accion :global(svg) {
+    transition: transform var(--transicion);
+  }
+
+  @media (min-width: 40rem) {
+    .situaciones {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
