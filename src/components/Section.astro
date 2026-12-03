@@ -8,15 +8,13 @@ interface Props {
   etiqueta?: string;
   titulo: string;
   entradilla?: string;
-  /** Variante con fondo de superficie. */
-  destacada?: boolean;
 }
 
-const { id, etiqueta, titulo, entradilla, destacada = false } = Astro.props;
+const { id, etiqueta, titulo, entradilla } = Astro.props;
 const idTitulo = `${id}-titulo`;
 ---
 
-<section id={id} class:list={['seccion', { 'seccion--destacada': destacada }]} aria-labelledby={idTitulo}>
+<section id={id} class="seccion" aria-labelledby={idTitulo}>
   <div class="contenedor">
     <header class="seccion__cabecera">
       {etiqueta && <p class="seccion__etiqueta mono" aria-hidden="true">// {etiqueta}</p>}
