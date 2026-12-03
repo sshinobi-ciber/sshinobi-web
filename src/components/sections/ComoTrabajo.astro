@@ -1,0 +1,83 @@
+---
+/**
+ * «Cómo trabajo»: pasos numerados.
+ */
+import Section from '../Section.astro';
+import { comoTrabajo } from '../../content/home';
+---
+
+<Section id="como-trabajo" etiqueta={comoTrabajo.etiqueta} titulo={comoTrabajo.titulo} entradilla={comoTrabajo.entradilla}>
+  <ol role="list" class="pasos">
+    {
+      comoTrabajo.pasos.map((paso, i) => (
+        <li class="paso">
+          <span class="paso__numero mono" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <h3 class="paso__titulo">{paso.titulo}</h3>
+          <p class="paso__texto">{paso.texto}</p>
+        </li>
+      ))
+    }
+  </ol>
+</Section>
+
+<style>
+  .pasos {
+    display: grid;
+    gap: var(--e-4);
+    counter-reset: paso;
+  }
+
+  .paso {
+    position: relative;
+    display: grid;
+    gap: var(--e-2);
+    padding: var(--e-5) 0 var(--e-5) var(--e-5);
+    border-left: 1px solid var(--c-borde);
+  }
+
+  .paso::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: var(--e-5);
+    width: 1px;
+    height: 1.75rem;
+    background: var(--c-acento);
+  }
+
+  .paso__numero {
+    font-size: var(--t-sm);
+    color: var(--c-acento);
+  }
+
+  .paso__titulo {
+    font-size: var(--t-lg);
+    font-weight: 600;
+  }
+
+  .paso__texto {
+    color: var(--c-texto-2);
+  }
+
+  @media (min-width: 60rem) {
+    .pasos {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+
+    .paso {
+      padding: var(--e-5) var(--e-5) 0;
+      border-left: none;
+      border-top: 1px solid var(--c-borde);
+    }
+
+    .paso::before {
+      left: var(--e-5);
+      top: -1px;
+      width: 1.75rem;
+      height: 1px;
+    }
+  }
+</style>
