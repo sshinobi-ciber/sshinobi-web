@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+---
+
+<BaseLayout titulo="Página no encontrada" descripcion="La página que buscas no existe." noindex>
+  <section class="contenedor no-encontrada" aria-labelledby="titulo-404">
+    <p class="mono no-encontrada__codigo" aria-hidden="true">// 404</p>
+    <h1 id="titulo-404">Esta página no existe</h1>
+    <p>Puede que el enlace esté mal escrito o que la página se haya movido.</p>
+    <Button href="/">Volver al inicio</Button>
+  </section>
+</BaseLayout>
+
+<style>
+  .no-encontrada {
+    display: grid;
+    justify-items: start;
+    gap: var(--e-4);
+    padding-top: clamp(3rem, 2rem + 6vw, 7rem);
+  }
+
+  .no-encontrada__codigo {
+    font-size: var(--t-sm);
+    color: var(--c-acento);
+  }
+
+  h1 {
+    font-size: var(--t-2xl);
+  }
+
+  p {
+    color: var(--c-texto-2);
+  }
+</style>
