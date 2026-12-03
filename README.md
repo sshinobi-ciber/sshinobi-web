@@ -32,11 +32,14 @@ npm run og         # regenera public/og-image.png (si cambias nombre o titular)
 | Enlaces a GitHub / Hack The Box         | `src/config/site.ts` → `perfiles`          |
 | Canal de contacto (correo, formulario…) | `src/config/contacto.ts`                   |
 | Datos para las páginas legales          | `src/config/legal.ts`                      |
-| Textos de la portada                    | `src/content/home.ts`                      |
+| Textos de la portada (/)                | `src/content/inicio.ts`                    |
+| Textos de /sobre-mi                     | `src/content/sobre-mi.ts`                  |
+| Textos de /contacto                     | `src/content/contacto.ts`                  |
+| Menú de navegación                      | `src/config/site.ts` → `navegacion`        |
 | Frases del día                          | `src/content/frases.json`                  |
 | Colores, tipografías, espaciados        | `src/styles/tokens.css`                    |
 | Logo                                    | `src/assets/logo.svg` + `public/favicon.svg` |
-| Foto de «Sobre mí»                      | coloca `src/assets/foto.jpg` (o `.png`/`.webp`) |
+| Foto de /sobre-mi                       | coloca `src/assets/foto.jpg` (o `.png`/`.webp`) |
 | Imagen al compartir en redes            | `npm run og` → `public/og-image.png`       |
 
 ### Activar un canal de contacto
@@ -52,7 +55,9 @@ No hay que tocar ningún componente: TypeScript avisa si falta algún dato.
 
 ### Situaciones
 
-Cada tarjeta de «¿Cuál es tu situación?» lleva a `/?situacion=<id>#contacto`. Los identificadores son `sin-web`, `web-heredada`, `plan` e `incidente`. La sección de contacto muestra la situación elegida y la pasa al canal activo.
+Cada tarjeta de «¿Cuál es tu situación?» lleva a `/contacto?situacion=<id>`. Los identificadores son `sin-web`, `web-heredada`, `plan` e `incidente` (definidos en `src/content/inicio.ts`).
+
+La página de contacto **valida** el valor contra esa lista cerrada: cualquier otro valor se ignora y nunca se copia texto de la URL a la página. Si es válido, muestra la situación elegida y la pasa al canal activo (asunto del correo o desplegable del formulario).
 
 ---
 
@@ -67,11 +72,23 @@ src/
   assets/          logo y foto
   styles/          tokens de diseño y estilos base
   layouts/         plantillas (BaseLayout, LegalLayout)
-  components/      piezas reutilizables, secciones y canales de contacto
+  components/      piezas reutilizables, secciones por página y canales de contacto
   scripts/         JS del navegador (frase del día, situación elegida)
   lib/             funciones auxiliares
-  pages/           cada archivo es una URL: /, /aviso-legal, /privacidad, 404
+  pages/           cada archivo es una URL
 ```
+
+### Páginas
+
+| URL | Contenido |
+| --- | --- |
+| `/` | Frase del día (barra fina), hero, situaciones, cómo trabajo y bloque corto «Hablemos» |
+| `/sobre-mi` | Historia, formación, código de honor y perfiles (GitHub / Hack The Box, si están configurados) |
+| `/contacto` | Canal de contacto, qué contarme, qué pasa después y zona de trabajo |
+| `/aviso-legal`, `/privacidad` | Borradores legales con `noindex` |
+| `404` | Página no encontrada |
+
+Las secciones de cada página están en `src/components/sections/<página>/`.
 
 ---
 

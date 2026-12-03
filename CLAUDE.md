@@ -84,7 +84,15 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - `src/config/site.ts`: nombre, titular, zona, URL, navegación y perfiles (GitHub y Hack The Box, que solo se muestran si tienen valor).
 - `src/config/contacto.ts`: canal de contacto activo (`placeholder` | `email` | `formulario` | `enlace`). Cambiar de canal **no** debe exigir tocar componentes.
 - `src/config/legal.ts`: datos del titular para las páginas legales. Si un valor es `null`, se muestra `[PENDIENTE]`.
-- `src/content/`: todos los textos de la web y `frases.json`.
+- `src/content/`: un archivo de textos por página (`inicio.ts`, `sobre-mi.ts`, `contacto.ts`) y `frases.json`.
+
+## Páginas
+
+- `/`: frase del día (barra fina), hero, situaciones, cómo trabajo y bloque corto «Hablemos» que enlaza a `/contacto`.
+- `/sobre-mi`: historia, formación (redacción exacta), código de honor y perfiles (solo si están configurados).
+- `/contacto`: canal configurable, qué contarme, qué pasa después y zona (Pamplona y Navarra, presencial).
+- Las tarjetas de situación llevan a `/contacto?situacion=<id>`; el id se valida contra la lista cerrada de `inicio.ts`.
+- Menú: Inicio, Sobre mí, Contacto (en `site.ts`). No existe `/como-trabajo`.
 
 ## Páginas legales
 
@@ -95,7 +103,7 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 
 Blog, modo terminal, analítica, mascota o minijuego, `/retos`, talleres y bot de contacto.
 
-- Una sección nueva = un componente en `src/components/sections/`, sus textos en `src/content/` y su entrada en la navegación de `site.ts`.
+- Una sección nueva = un componente en `src/components/sections/<página>/`, sus textos en `src/content/<página>.ts` y, si es una página, su entrada en la navegación de `site.ts`.
 - El blog usará *content collections* en `src/content/blog/`.
 - No se publican rutas vacías.
 
