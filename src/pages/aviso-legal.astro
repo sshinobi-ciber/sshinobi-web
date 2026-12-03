@@ -1,0 +1,42 @@
+---
+/**
+ * Aviso legal (LSSI-CE, art. 10). ESTRUCTURA PROVISIONAL.
+ * Los datos salen de src/config/legal.ts. Revisar con gestor antes de publicar.
+ */
+import LegalLayout from '../layouts/LegalLayout.astro';
+import Dato from '../components/Dato.astro';
+import { legal } from '../config/legal';
+import { site } from '../config/site';
+---
+
+<LegalLayout titulo="Aviso legal" descripcion={`Aviso legal del sitio web ${site.url.replace('https://', '')}.`}>
+  <h2>1. Datos identificativos del titular</h2>
+  <p>En cumplimiento de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), se facilitan los siguientes datos:</p>
+  <dl>
+    <div><dt>Titular</dt><dd><Dato valor={legal.titular} nombre="titular" /></dd></div>
+    <div><dt>NIF</dt><dd><Dato valor={legal.nif} nombre="NIF" /></dd></div>
+    <div><dt>Domicilio</dt><dd><Dato valor={legal.domicilio} nombre="domicilio" /></dd></div>
+    <div><dt>Correo electrónico</dt><dd><Dato valor={legal.email} nombre="correo electrónico" /></dd></div>
+    <div><dt>Actividad</dt><dd><Dato valor={legal.actividad} nombre="actividad" /></dd></div>
+    <div><dt>Datos registrales</dt><dd><Dato valor={legal.registro} nombre="datos registrales" /></dd></div>
+    <div><dt>Sitio web</dt><dd>{site.url}</dd></div>
+  </dl>
+
+  <h2>2. Objeto</h2>
+  <p>Este sitio web presenta la actividad de {site.nombre} y ofrece información sobre ella. <span class="pendiente">[PENDIENTE: revisar redacción]</span></p>
+
+  <h2>3. Condiciones de uso</h2>
+  <p>El acceso a este sitio web es libre y atribuye la condición de persona usuaria, que se compromete a hacer un uso adecuado de sus contenidos. <span class="pendiente">[PENDIENTE: revisar redacción]</span></p>
+
+  <h2>4. Propiedad intelectual e industrial</h2>
+  <p>Los contenidos de este sitio (textos, diseño, logotipos e imágenes) pertenecen a su titular salvo que se indique lo contrario. <span class="pendiente">[PENDIENTE: revisar redacción y licencias de terceros, p. ej. tipografías]</span></p>
+
+  <h2>5. Responsabilidad y enlaces</h2>
+  <p>El titular no se hace responsable del contenido de los sitios web de terceros a los que se pueda enlazar desde aquí. <span class="pendiente">[PENDIENTE: revisar redacción]</span></p>
+
+  <h2>6. Protección de datos</h2>
+  <p>El tratamiento de datos personales se describe en la <a href="/privacidad">política de privacidad</a>.</p>
+
+  <h2>7. Legislación aplicable</h2>
+  <p>Este aviso legal se rige por la legislación española. <span class="pendiente">[PENDIENTE: revisar redacción y jurisdicción]</span></p>
+</LegalLayout>

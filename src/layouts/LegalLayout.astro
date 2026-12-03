@@ -1,0 +1,128 @@
+---
+/**
+ * Plantilla de documento legal. Mientras legal.indexable sea false:
+ * noindex + aviso visible de documento en preparación.
+ */
+import BaseLayout from './BaseLayout.astro';
+import Dato from '../components/Dato.astro';
+import { legal } from '../config/legal';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+}
+
+const { titulo, descripcion } = Astro.props;
+---
+
+<BaseLayout titulo={titulo} descripcion={descripcion} noindex={!legal.indexable}>
+  <article class="contenedor legal">
+    <header class="legal__cabecera">
+      <p class="legal__etiqueta mono" aria-hidden="true">// legal</p>
+      <h1>{titulo}</h1>
+      <p class="legal__fecha">Última actualización: <Dato valor={legal.actualizado} nombre="fecha de actualización" /></p>
+    </header>
+
+    {
+      !legal.indexable && (
+        <div class="legal__aviso" role="note">
+          <strong>Documento en preparación.</strong> Este texto es un borrador de estructura: faltan datos (marcados como
+          <span class="pendiente">[PENDIENTE]</span>) y debe revisarse antes de considerarse definitivo.
+        </div>
+      )
+    }
+
+    <div class="legal__cuerpo">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal {
+    max-width: calc(var(--ancho-texto) + 2 * var(--margen-lateral));
+    padding-top: clamp(2.5rem, 2rem + 4vw, 5rem);
+  }
+
+  .legal__etiqueta {
+    font-size: var(--t-xs);
+    color: var(--c-acento);
+    margin-bottom: var(--e-3);
+  }
+
+  h1 {
+    font-size: var(--t-2xl);
+  }
+
+  .legal__fecha {
+    margin-top: var(--e-3);
+    font-size: var(--t-sm);
+    color: var(--c-texto-2);
+  }
+
+  .legal__aviso {
+    margin-top: var(--e-6);
+    padding: var(--e-4) var(--e-5);
+    font-size: var(--t-sm);
+    border: 1px solid rgb(242 196 109 / 0.4);
+    background: rgb(242 196 109 / 0.06);
+    border-radius: var(--radio-sm);
+  }
+
+  .legal__cuerpo {
+    margin-top: var(--e-6);
+    color: var(--c-texto-2);
+  }
+
+  .legal__cuerpo :global(h2) {
+    margin-top: var(--e-7);
+    margin-bottom: var(--e-3);
+    font-size: var(--t-xl);
+    color: var(--c-texto);
+  }
+
+  .legal__cuerpo :global(p),
+  .legal__cuerpo :global(ul),
+  .legal__cuerpo :global(dl) {
+    margin-bottom: var(--e-4);
+  }
+
+  .legal__cuerpo :global(ul) {
+    padding-left: var(--e-5);
+  }
+
+  .legal__cuerpo :global(li) {
+    margin-bottom: var(--e-2);
+  }
+
+  .legal__cuerpo :global(dl) {
+    display: grid;
+    gap: var(--e-2);
+  }
+
+  .legal__cuerpo :global(dl > div) {
+    display: grid;
+    gap: 0 var(--e-4);
+    padding-block: var(--e-2);
+    border-bottom: var(--linea);
+  }
+
+  .legal__cuerpo :global(dt) {
+    color: var(--c-texto);
+    font-weight: 500;
+  }
+
+  .legal__cuerpo :global(dd) {
+    margin: 0;
+  }
+
+  .legal__cuerpo :global(strong) {
+    color: var(--c-texto);
+  }
+
+  @media (min-width: 40rem) {
+    .legal__cuerpo :global(dl > div) {
+      grid-template-columns: 14rem 1fr;
+    }
+  }
+</style>

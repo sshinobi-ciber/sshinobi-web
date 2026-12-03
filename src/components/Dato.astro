@@ -1,0 +1,24 @@
+---
+/**
+ * Muestra un dato de configuración o, si falta, la marca [PENDIENTE].
+ */
+import { PENDIENTE, tieneValor } from '../lib/pendiente';
+
+interface Props {
+  valor: string | null | undefined;
+  /** Qué dato es (se lee en lectores de pantalla si falta). */
+  nombre?: string;
+}
+
+const { valor, nombre } = Astro.props;
+---
+
+{
+  tieneValor(valor) ? (
+    <span>{valor}</span>
+  ) : (
+    <span class="pendiente" title={nombre ? `Falta: ${nombre}` : undefined}>
+      {PENDIENTE}
+    </span>
+  )
+}
