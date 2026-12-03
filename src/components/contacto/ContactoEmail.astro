@@ -1,0 +1,36 @@
+---
+/** Canal 'email': botón mailto. El script añade la situación elegida al asunto. */
+import type { ContactoEmail } from '../../config/contacto';
+import Button from '../Button.astro';
+import Icono from '../Icono.astro';
+import { contactoTextos } from '../../content/home';
+
+interface Props {
+  config: ContactoEmail;
+}
+
+const { config } = Astro.props;
+const href = `mailto:${config.email}?subject=${encodeURIComponent(config.asunto)}`;
+---
+
+<div class="email">
+  <Button href={href} data-contacto-email data-asunto={config.asunto} data-email={config.email}>
+    {contactoTextos.botonEmail}
+    <Icono nombre="flecha" tamano={20} />
+  </Button>
+  <p class="email__direccion mono">{config.email}</p>
+</div>
+
+<style>
+  .email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e-4);
+  }
+
+  .email__direccion {
+    font-size: var(--t-sm);
+    color: var(--c-texto-2);
+  }
+</style>

@@ -1,0 +1,120 @@
+---
+/**
+ * Canal 'formulario': formulario HTML que se envía por POST a `config.accion`.
+ * Si la acción está en otro dominio, añádelo a form-action en public/_headers.
+ */
+import type { ContactoFormulario } from '../../config/contacto';
+import { contactoTextos } from '../../content/home';
+import { situaciones } from '../../content/home';
+
+interface Props {
+  config: ContactoFormulario;
+}
+
+const { config } = Astro.props;
+const t = contactoTextos.formulario;
+---
+
+<form class="formulario" method="post" action={config.accion}>
+  <div class="campo">
+    <label for="contacto-nombre">{t.nombre}</label>
+    <input id="contacto-nombre" name="nombre" type="text" autocomplete="name" required maxlength="120" />
+  </div>
+  <div class="campo">
+    <label for="contacto-email">{t.email}</label>
+    <input id="contacto-email" name="email" type="email" autocomplete="email" required maxlength="200" />
+  </div>
+  <div class="campo campo--ancho">
+    <label for="contacto-situacion">{t.situacion}</label>
+    <select id="contacto-situacion" name="situacion" data-contacto-select>
+      <option value="">{t.situacionNinguna}</option>
+      {situaciones.lista.map((s) => <option value={s.id}>{s.titulo}</option>)}
+    </select>
+  </div>
+  <div class="campo campo--ancho">
+    <label for="contacto-mensaje">{t.mensaje}</label>
+    <textarea id="contacto-mensaje" name="mensaje" rows="5" required maxlength="4000"></textarea>
+  </div>
+  <div class="campo campo--ancho campo--check">
+    <input id="contacto-privacidad" name="privacidad" type="checkbox" required />
+    <label for="contacto-privacidad">
+      {t.privacidad} (<a href="/privacidad">leer</a>)
+    </label>
+  </div>
+  <div class="campo--ancho">
+    <button type="submit" class="formulario__enviar">{t.enviar}</button>
+  </div>
+</form>
+
+<style>
+  .formulario {
+    display: grid;
+    gap: var(--e-4);
+  }
+
+  .campo {
+    display: grid;
+    gap: var(--e-2);
+  }
+
+  label {
+    font-size: var(--t-sm);
+    font-weight: 500;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: var(--e-3);
+    font: inherit;
+    color: var(--c-texto);
+    background: var(--c-fondo);
+    border: 1px solid var(--c-borde-fuerte);
+    border-radius: var(--radio-sm);
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    border-color: var(--c-acento);
+  }
+
+  .campo--check {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+
+  .campo--check input {
+    width: 20px;
+    min-height: 20px;
+    accent-color: var(--c-acento);
+  }
+
+  .formulario__enviar {
+    min-height: 48px;
+    padding: var(--e-3) var(--e-6);
+    font: inherit;
+    font-weight: 600;
+    color: var(--c-acento-tinta);
+    background: var(--c-acento);
+    border: 0;
+    border-radius: var(--radio-sm);
+    cursor: pointer;
+  }
+
+  .formulario__enviar:hover {
+    background: var(--c-acento-hover);
+  }
+
+  @media (min-width: 40rem) {
+    .formulario {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .campo--ancho {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

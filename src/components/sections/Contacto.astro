@@ -1,0 +1,67 @@
+---
+/**
+ * «Contacto»: muestra el canal activo de src/config/contacto.ts.
+ * Cambiar de canal no requiere tocar este componente.
+ */
+import Section from '../Section.astro';
+import ContactoPlaceholder from '../contacto/ContactoPlaceholder.astro';
+import ContactoEmail from '../contacto/ContactoEmail.astro';
+import ContactoFormulario from '../contacto/ContactoFormulario.astro';
+import ContactoEnlace from '../contacto/ContactoEnlace.astro';
+import { contacto } from '../../config/contacto';
+import { contactoTextos, situaciones } from '../../content/home';
+
+// Mapa id → título para mostrar la situación elegida (se pasa al script por data-*).
+const mapaSituaciones = JSON.stringify(Object.fromEntries(situaciones.lista.map((s) => [s.id, s.titulo])));
+---
+
+<Section id="contacto" etiqueta={contactoTextos.etiqueta} titulo={contactoTextos.titulo} entradilla={contactoTextos.entradilla}>
+  <div class="panel" data-contacto data-situaciones={mapaSituaciones}>
+    <p class="panel__situacion" data-situacion-elegida hidden aria-live="polite">
+      <span class="mono">{contactoTextos.situacionElegida}</span>
+      <strong data-situacion-titulo></strong>
+      <a href="#situaciones">{contactoTextos.cambiarSituacion}</a>
+    </p>
+
+    {contacto.canal === 'placeholder' && <ContactoPlaceholder />}
+    {contacto.canal === 'email' && <ContactoEmail config={contacto} />}
+    {contacto.canal === 'formulario' && <ContactoFormulario config={contacto} />}
+    {contacto.canal === 'enlace' && <ContactoEnlace config={contacto} />}
+  </div>
+</Section>
+
+<script>
+  import '../../scripts/situacion';
+</script>
+
+<style>
+  .panel {
+    display: grid;
+    gap: var(--e-5);
+    padding: clamp(1.25rem, 0.75rem + 2.5vw, 2.5rem);
+    background:
+      radial-gradient(ellipse 50% 80% at 100% 0%, rgb(76 212 227 / 0.08), transparent 70%),
+      var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+  }
+
+  .panel__situacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--e-2) var(--e-3);
+    padding: var(--e-3) var(--e-4);
+    font-size: var(--t-sm);
+    background: var(--c-acento-suave);
+    border-radius: var(--radio-sm);
+  }
+
+  .panel__situacion[hidden] {
+    display: none;
+  }
+
+  .panel__situacion .mono {
+    color: var(--c-acento);
+  }
+</style>

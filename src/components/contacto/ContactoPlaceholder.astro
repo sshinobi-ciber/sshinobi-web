@@ -1,0 +1,39 @@
+---
+/** Canal 'placeholder': aún no hay forma de contacto activa. */
+import { contactoTextos } from '../../content/home';
+---
+
+<div class="placeholder">
+  <span class="placeholder__punto" aria-hidden="true"></span>
+  <div>
+    <p class="placeholder__titulo">{contactoTextos.placeholder}</p>
+    <p class="placeholder__detalle">{contactoTextos.placeholderDetalle}</p>
+  </div>
+</div>
+
+<style>
+  .placeholder {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--e-4);
+    align-items: start;
+  }
+
+  .placeholder__punto {
+    width: 10px;
+    height: 10px;
+    margin-top: 0.6em;
+    border-radius: 50%;
+    background: var(--c-acento);
+    box-shadow: 0 0 0 4px var(--c-acento-suave);
+  }
+
+  .placeholder__titulo {
+    font-size: var(--t-lg);
+    font-weight: 600;
+  }
+
+  .placeholder__detalle {
+    color: var(--c-texto-2);
+  }
+</style>
