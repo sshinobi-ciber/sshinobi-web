@@ -1,0 +1,50 @@
+---
+/**
+ * «Frase del día»: caja discreta. Se renderiza una frase en el build (para que
+ * haya contenido sin JavaScript) y el script la cambia por la del día.
+ */
+import frases from '../../content/frases.json';
+import { fraseDelDia } from '../../content/home';
+import { indiceDelDia } from '../../lib/frase';
+
+const fraseInicial = frases[indiceDelDia(new Date(), frases.length)] ?? '';
+---
+
+<aside class="contenedor frase" aria-label="Frase del día">
+  <div class="frase__caja">
+    <p class="frase__etiqueta mono" aria-hidden="true">// {fraseDelDia.etiqueta}</p>
+    <p class="frase__texto" data-frase-del-dia>{fraseInicial}</p>
+  </div>
+</aside>
+
+<script>
+  import '../../scripts/frase-del-dia';
+</script>
+
+<style>
+  .frase {
+    margin-top: var(--e-seccion);
+  }
+
+  .frase__caja {
+    max-width: 36rem;
+    margin-inline: auto;
+    padding: var(--e-4) var(--e-5);
+    border: 1px dashed var(--c-borde-fuerte);
+    border-radius: var(--radio);
+    text-align: center;
+  }
+
+  .frase__etiqueta {
+    font-size: var(--t-xs);
+    color: var(--c-acento);
+    letter-spacing: 0.04em;
+  }
+
+  .frase__texto {
+    margin-top: var(--e-2);
+    font-family: var(--f-mono);
+    font-size: var(--t-sm);
+    color: var(--c-texto-2);
+  }
+</style>
