@@ -1,0 +1,61 @@
+---
+/**
+ * «Código de honor»: principios de trabajo.
+ */
+import Section from '../Section.astro';
+import Icono from '../Icono.astro';
+import { codigoHonor } from '../../content/home';
+---
+
+<Section id="codigo-de-honor" etiqueta={codigoHonor.etiqueta} titulo={codigoHonor.titulo}>
+  <ul role="list" class="principios">
+    {
+      codigoHonor.principios.map((p) => (
+        <li class="principio">
+          <Icono nombre="check" class="principio__icono" />
+          <div>
+            <h3 class="principio__titulo">{p.titulo}</h3>
+            <p class="principio__texto">{p.texto}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style>
+  .principios {
+    display: grid;
+    gap: var(--e-3);
+  }
+
+  .principio {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--e-4);
+    padding: var(--e-5);
+    border: var(--linea);
+    border-radius: var(--radio);
+  }
+
+  .principio :global(.principio__icono) {
+    color: var(--c-acento);
+    margin-top: 2px;
+  }
+
+  .principio__titulo {
+    font-size: var(--t-base);
+    font-weight: 600;
+  }
+
+  .principio__texto {
+    margin-top: var(--e-1);
+    color: var(--c-texto-2);
+  }
+
+  @media (min-width: 40rem) {
+    .principios {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
