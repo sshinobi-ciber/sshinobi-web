@@ -1,3 +1,178 @@
 # sshinobi-web
 
-Portal de marca de SSHinobi. Documentación completa en construcción.
+Portal de marca de **SSHinobi**: ciberseguridad cercana para autónomos y pymes de Pamplona y Navarra.
+
+Es un sitio **100 % estático** hecho con [Astro](https://astro.build) y TypeScript. No tiene trackers, cookies, scripts de terceros ni fuentes externas.
+
+> Las reglas del proyecto (tono, paleta, honestidad, restricciones técnicas) están en [`CLAUDE.md`](CLAUDE.md).
+
+---
+
+## Puesta en marcha
+
+Requisitos: Node.js 22.23 o superior (probado con Node 24).
+
+```bash
+npm install        # instala dependencias
+npm run dev        # servidor de desarrollo en http://localhost:4321
+npm run build      # comprueba tipos y genera la web en dist/
+npm run preview    # sirve dist/ para revisarla
+npm run og         # regenera public/og-image.png (si cambias nombre o titular)
+```
+
+**Qué es el *build*:** Astro convierte los componentes `.astro` en archivos HTML, CSS y JS normales dentro de `dist/`. Esa carpeta es la web entera y es lo único que se sube al servidor.
+
+---
+
+## Dónde se cambia cada cosa
+
+| Quiero cambiar…                         | Archivo                                    |
+| --------------------------------------- | ------------------------------------------ |
+| Nombre, titular, descripción, zona      | `src/config/site.ts`                       |
+| Enlaces a GitHub / Hack The Box         | `src/config/site.ts` → `perfiles`          |
+| Canal de contacto (correo, formulario…) | `src/config/contacto.ts`                   |
+| Datos para las páginas legales          | `src/config/legal.ts`                      |
+| Textos de la portada                    | `src/content/home.ts`                      |
+| Frases del día                          | `src/content/frases.json`                  |
+| Colores, tipografías, espaciados        | `src/styles/tokens.css`                    |
+| Logo                                    | `src/assets/logo.svg` + `public/favicon.svg` |
+| Foto de «Sobre mí»                      | coloca `src/assets/foto.jpg` (o `.png`/`.webp`) |
+| Imagen al compartir en redes            | `npm run og` → `public/og-image.png`       |
+
+### Activar un canal de contacto
+
+En `src/config/contacto.ts` cambia el objeto `contacto`. Los ejemplos están comentados en el propio archivo:
+
+- `placeholder`: muestra «Muy pronto, formas de contacto». Es el canal actual.
+- `email`: muestra un botón que abre el correo, con la situación elegida añadida al asunto.
+- `formulario`: un formulario que se envía por POST a la URL indicada. Si esa URL es de otro dominio, añádela a `form-action` en `public/_headers`.
+- `enlace`: un botón hacia un servicio externo, como una agenda.
+
+No hay que tocar ningún componente: TypeScript avisa si falta algún dato.
+
+### Situaciones
+
+Cada tarjeta de «¿Cuál es tu situación?» lleva a `/?situacion=<id>#contacto`. Los identificadores son `sin-web`, `web-heredada`, `plan` e `incidente`. La sección de contacto muestra la situación elegida y la pasa al canal activo.
+
+---
+
+## Estructura
+
+```
+public/            archivos que se copian tal cual (_headers, robots.txt, favicon, og-image)
+scripts/           utilidades de desarrollo (generar imagen OG)
+src/
+  config/          configuración centralizada (site, contacto, legal)
+  content/         textos y frases
+  assets/          logo y foto
+  styles/          tokens de diseño y estilos base
+  layouts/         plantillas (BaseLayout, LegalLayout)
+  components/      piezas reutilizables, secciones y canales de contacto
+  scripts/         JS del navegador (frase del día, situación elegida)
+  lib/             funciones auxiliares
+  pages/           cada archivo es una URL: /, /aviso-legal, /privacidad, 404
+```
+
+---
+
+## Cabeceras de seguridad
+
+Las cabeceras son instrucciones que el servidor envía al navegador junto con cada página. Cloudflare Pages las lee del archivo [`public/_headers`](public/_headers).
+
+### Content-Security-Policy (CSP)
+
+Es la lista de orígenes desde los que la página puede cargar o ejecutar cosas. Si alguien consiguiera inyectar código en la web (un ataque XSS), el navegador se negaría a ejecutarlo.
+
+| Directiva | Valor | Qué significa |
+| --- | --- | --- |
+| `default-src` | `'none'` | Por defecto no se permite nada, y se abre solo lo necesario. |
+| `script-src` | `'self'` | Solo JavaScript desde archivos de este dominio. **Sin `'unsafe-inline'`**: no se ejecuta código metido en el HTML. |
+| `style-src` | `'self'` | Solo CSS desde archivos propios. Astro está configurado para no incrustar CSS en el HTML. |
+| `img-src` / `font-src` | `'self'` | Imágenes y fuentes solo del propio dominio (las fuentes están autoalojadas). |
+| `connect-src` | `'self'` | El JS solo puede hacer peticiones al propio dominio. |
+| `manifest-src` | `'self'` | Manifiesto de app, si algún día lo hay, solo propio. |
+| `base-uri` | `'none'` | Impide que un `<base>` inyectado redirija todos los enlaces relativos. |
+| `form-action` | `'self'` | Los formularios solo pueden enviarse a este dominio. |
+| `frame-ancestors` | `'none'` | Nadie puede meter esta web dentro de un `<iframe>` (protege contra el *clickjacking*). |
+| `object-src` | `'none'` | Bloquea plugins antiguos (`<object>`, `<embed>`). |
+| `upgrade-insecure-requests` | | Si algo se pidiera por `http://`, el navegador lo pasa a `https://`. |
+
+El JSON-LD (`<script type="application/ld+json">`) no choca con la CSP: el navegador no lo ejecuta, solo lo leen los buscadores.
+
+### Strict-Transport-Security (HSTS)
+
+`max-age=31536000; includeSubDomains` obliga al navegador a usar siempre HTTPS con este dominio y sus subdominios durante un año. Así se evita que alguien en la misma red wifi fuerce una conexión sin cifrar.
+
+Más adelante, cuando todo esté estable, se puede añadir `preload` y registrar el dominio en hstspreload.org. Es difícil de deshacer, así que conviene hacerlo sin prisa.
+
+### X-Content-Type-Options: nosniff
+
+Hace que el navegador respete el tipo de cada archivo y no "adivine". Por ejemplo, evita que un archivo de texto se ejecute como si fuera un script.
+
+### Referrer-Policy: strict-origin-when-cross-origin
+
+Cuando alguien sale de tu web a otra, el destino solo ve el dominio (`https://sshinobi.com`), no la URL completa con parámetros.
+
+### Permissions-Policy
+
+Desactiva funciones del navegador que la web no usa: cámara, micrófono, geolocalización, pagos, USB, etc. Así, aunque se inyectara código, no podría pedirlas.
+
+### X-Frame-Options: DENY
+
+Es la versión antigua de `frame-ancestors 'none'`. Se mantiene para navegadores viejos.
+
+### Cross-Origin-Opener-Policy / Cross-Origin-Resource-Policy: same-origin
+
+Aíslan la web de otras pestañas y orígenes. Otra web no puede manipular la ventana de esta ni incrustar sus recursos.
+
+### Otras reglas en `_headers`
+
+- `/_astro/*` se cachea durante un año: los nombres llevan un *hash* y cambian con cada versión.
+- Las URLs de vista previa `*.pages.dev` llevan `X-Robots-Tag: noindex` para que Google no las indexe como duplicados.
+
+### Cómo comprobarlas tras desplegar
+
+- https://securityheaders.com
+- https://developer.mozilla.org/en-US/observatory
+- En el navegador: F12 → Red → clic en el documento → Cabeceras de respuesta.
+
+---
+
+## Despliegue en Cloudflare Pages (cuando se decida)
+
+1. En Cloudflare: **Workers & Pages → Create → Pages → Connect to Git** y elegir el repositorio.
+2. Configuración de build:
+   - **Build command:** `npm run build`
+   - **Build output directory:** `dist`
+   - **Variable de entorno:** `NODE_VERSION` = `24`
+3. Añadir el dominio `sshinobi.com` en *Custom domains*.
+
+**Importante:** algunas funciones de Cloudflare insertan scripts en la página. La CSP los bloquearía y además rompen la regla de "cero scripts de terceros". Hay que dejar **desactivadas**:
+
+- *Web Analytics* (inyección automática).
+- *Email Address Obfuscation* (Scrape Shield). Se nota sobre todo cuando se active el canal `email`.
+- *Rocket Loader*.
+- *Zaraz*.
+
+---
+
+## Páginas legales
+
+`/aviso-legal` y `/privacidad` tienen la **estructura** habitual (LSSI-CE y RGPD), pero:
+
+- Los datos que faltan salen de `src/config/legal.ts` y se muestran como **[PENDIENTE]**.
+- Los textos son un **borrador** y no son definitivos.
+- Llevan `noindex` y están fuera del sitemap mientras `legal.indexable` sea `false`.
+
+> **Antes de publicar, revisa ambos textos con tu gestor o asesor.** No se han inventado datos fiscales y nada de esto es asesoramiento legal.
+
+---
+
+## Accesibilidad y rendimiento
+
+- Diseño mobile-first, contraste AA (el texto secundario está en torno a 8:1 y el cian a 11:1 sobre el fondo).
+- Foco visible y enlace "Saltar al contenido".
+- Menú móvil que funciona sin JavaScript.
+- Se respeta `prefers-reduced-motion`.
+- Fuentes autoalojadas (`@fontsource`), con precarga de la principal.
+- Resultado de Lighthouse en local con las cabeceras de producción: 100 en las 4 categorías en la portada. Las páginas legales bajan en SEO solo por el `noindex` intencionado.
