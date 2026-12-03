@@ -3,7 +3,7 @@
  * encuentra un fallo de seguridad en la web.
  *
  * [PENDIENTE] contacto: falta el correo profesional. Mientras sea null, el
- * archivo sale con «[PENDIENTE]» en local y NO se publica en Cloudflare Pages
+ * archivo sale con «[PENDIENTE]» en local y NO se publica en el build de Cloudflare
  * (ver la integración en astro.config.mjs y el README).
  */
 export interface DatosSeguridad {

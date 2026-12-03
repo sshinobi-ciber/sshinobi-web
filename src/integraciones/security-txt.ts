@@ -4,7 +4,7 @@
  *
  * Si el contacto está pendiente:
  * - en local se genera igualmente, con «[PENDIENTE]» y un aviso, para revisarlo;
- * - en Cloudflare Pages (variable CF_PAGES=1) NO se publica: es mejor no tener
+ * - en el build de Cloudflare Workers (variable WORKERS_CI=1) NO se publica: es mejor no tener
  *   security.txt que tener uno sin contacto válido.
  */
 import fs from 'node:fs';
@@ -22,7 +22,7 @@ export function textoSecurityTxt(sitio: string, ahora: Date): string {
     ...(pendiente
       ? [
           `# ${PENDIENTE} Falta el contacto (src/config/seguridad.ts).`,
-          '# NO DESPLEGAR ASÍ: en Cloudflare Pages este archivo se omite hasta que haya contacto.',
+          '# NO DESPLEGAR ASÍ: en el build de Cloudflare este archivo se omite hasta que haya contacto.',
           '',
         ]
       : []),
@@ -44,7 +44,7 @@ export function securityTxt(): AstroIntegration {
       },
       'astro:build:done': ({ dir, logger }) => {
         const pendiente = !tieneValor(seguridad.contacto);
-        if (pendiente && process.env['CF_PAGES'] === '1') {
+        if (pendiente && process.env['WORKERS_CI'] === '1') {
           logger.warn('security.txt NO publicado: falta el contacto en src/config/seguridad.ts');
           return;
         }

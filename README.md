@@ -96,7 +96,7 @@ Las secciones de cada página están en `src/components/sections/<página>/`.
 
 ## Cabeceras de seguridad
 
-Las cabeceras son instrucciones que el servidor envía al navegador junto con cada página. Cloudflare Pages las lee del archivo [`public/_headers`](public/_headers).
+Las cabeceras son instrucciones que el servidor envía al navegador junto con cada página. Cloudflare las lee del archivo [`public/_headers`](public/_headers).
 
 ### Content-Security-Policy (CSP)
 
@@ -147,7 +147,7 @@ Aíslan la web de otras pestañas y orígenes. Otra web no puede manipular la ve
 ### Otras reglas en `_headers`
 
 - `/_astro/*` se cachea durante un año: los nombres llevan un *hash* y cambian con cada versión.
-- Las URLs de vista previa `*.pages.dev` llevan `X-Robots-Tag: noindex` para que Google no las indexe como duplicados.
+- Las URLs `*.workers.dev` (la de producción y las de vista previa) llevan `X-Robots-Tag: noindex` para que Google no las indexe como duplicados de `sshinobi.com`.
 
 ### Cómo comprobarlas tras desplegar
 
@@ -163,7 +163,7 @@ Aíslan la web de otras pestañas y orígenes. Otra web no puede manipular la ve
 - `Expires`: fecha de caducidad. Se calcula sola (fecha del build + 180 días), así que se renueva con cada despliegue.
 - `Preferred-Languages` y `Canonical`.
 
-> **[PENDIENTE] Falta el correo profesional.** Mientras `contacto` sea `null`, en local el archivo sale con `[PENDIENTE]` y un aviso de no desplegarlo así, y en Cloudflare Pages **no se publica** (el build avisa en el log). Cuando tengas el correo, ponlo en `src/config/seguridad.ts` y se publicará solo.
+> **[PENDIENTE] Falta el correo profesional.** Mientras `contacto` sea `null`, en local el archivo sale con `[PENDIENTE]` y un aviso de no desplegarlo así, y en el build de Cloudflare (variable `WORKERS_CI=1`) **no se publica** (el build avisa en el log). Cuando tengas el correo, ponlo en `src/config/seguridad.ts` y se publicará solo.
 
 ---
 
@@ -171,20 +171,38 @@ Aíslan la web de otras pestañas y orígenes. Otra web no puede manipular la ve
 
 `.github/workflows/comprobar.yml` se ejecuta en cada push: instala dependencias con `npm ci`, comprueba los tipos (`npm run check`) y genera la web (`astro build`). Si algo falla, GitHub lo marca con una ✗ roja en el commit.
 
-- No despliega nada: el despliegue lo hace Cloudflare Pages por su cuenta.
+- No despliega nada: el despliegue lo hace Cloudflare Workers por su cuenta.
 - No usa secretos y solo tiene permiso de lectura sobre el repositorio.
 - Las acciones están fijadas a un commit concreto (SHA) en lugar de a una etiqueta como `v7`, que su autor podría mover a otro código. Para actualizarlas, cambia el SHA y el comentario con la versión.
 
 ---
 
-## Despliegue en Cloudflare Pages (cuando se decida)
+## Despliegue en Cloudflare Workers (cuando se decida)
 
-1. En Cloudflare: **Workers & Pages → Create → Pages → Connect to Git** y elegir el repositorio.
+La web se publica como un Worker **solo con archivos estáticos** (sin código de servidor). La configuración está en [`wrangler.jsonc`](wrangler.jsonc):
+
+- `name`: `sshinobi-web`.
+- `assets.directory`: `./dist`, la carpeta que genera `npm run build`.
+- `not_found_handling: "404-page"`: las rutas que no existen muestran `dist/404.html` con estado 404.
+- `html_handling: "auto-trailing-slash"`: URLs limpias. `/sobre-mi` sirve `sobre-mi.html`, y `/sobre-mi.html` y `/sobre-mi/` redirigen a `/sobre-mi`.
+
+Pasos:
+
+1. En Cloudflare: **Workers & Pages → Create → Workers → Import a repository** (o *Connect to Git*) y elegir el repositorio.
 2. Configuración de build:
    - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-   - **Variable de entorno:** `NODE_VERSION` = `24`
-3. Añadir el dominio `sshinobi.com` en *Custom domains*.
+   - **Deploy command:** `npx wrangler deploy`
+   - **Preview command** (ramas que no son la principal): déjalo con su valor por defecto. Esas ramas generan una vista previa en `*.workers.dev`, sin tocar la web publicada.
+   - La versión de Node sale de [`.node-version`](.node-version) (24). No hace falta variable de entorno.
+3. Añadir el dominio `sshinobi.com` en **Settings → Domains & Routes → Custom domain**.
+
+Notas:
+
+- **`wrangler` está fijado en `package.json`** (versión exacta). Cloudflare usa esa versión al desplegar, así que no se descarga una nueva sin que tú la actualices.
+- `npm audit` avisa de un fallo en `ws`, que llega a través de wrangler. Solo afecta al servidor de pruebas local (`wrangler dev`), no a la web publicada, que son archivos estáticos.
+- **`compatibility_date`** es obligatoria. Con un sitio sin código apenas influye. Si actualizas wrangler, puedes moverla a una fecha más reciente.
+- **`_headers` sí se aplica** con los archivos estáticos de Workers, incluida la página 404 ([documentación](https://developers.cloudflare.com/workers/static-assets/headers/)). Dejaría de aplicarse si algún día se añade código de Worker (`main` en `wrangler.jsonc`). En ese caso habría que poner las cabeceras desde el código.
+- Para probarlo en local tal como lo serviría Cloudflare: `npm run build` y luego `npx wrangler dev`.
 
 **Importante:** algunas funciones de Cloudflare insertan scripts en la página. La CSP los bloquearía y además rompen la regla de "cero scripts de terceros". Hay que dejar **desactivadas**:
 

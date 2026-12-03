@@ -1,0 +1,19 @@
+// Configuración de Cloudflare Workers: sitio 100 % estático, sin código de servidor.
+// Se despliega con `npx wrangler deploy` después de `npm run build` (ver README).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "sshinobi-web",
+  // Fecha de compatibilidad del runtime de Workers. Sin script apenas influye,
+  // pero es obligatoria. Al cambiarla, revisa las notas de compatibilidad.
+  "compatibility_date": "2026-11-20",
+  // Sin "main": no hay Worker con código, solo archivos estáticos.
+  // Así se aplica public/_headers (no se aplica a respuestas generadas por código).
+  "assets": {
+    "directory": "./dist",
+    // Rutas inexistentes: sirve dist/404.html con estado 404.
+    "not_found_handling": "404-page",
+    // URLs limpias como en astro.config.mjs (trailingSlash: 'never', format: 'file'):
+    // /sobre-mi sirve sobre-mi.html; /sobre-mi.html y /sobre-mi/ redirigen a /sobre-mi.
+    "html_handling": "auto-trailing-slash"
+  }
+}

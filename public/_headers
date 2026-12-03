@@ -1,4 +1,4 @@
-# Cabeceras HTTP para Cloudflare Pages.
+# Cabeceras HTTP para Cloudflare Workers (assets estáticos).
 # Explicación de cada una en el README (sección «Cabeceras de seguridad»).
 
 /*
@@ -15,6 +15,6 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Las URLs de vista previa de Cloudflare (*.pages.dev) no deben indexarse.
-https://:project.pages.dev/*
+# Las URLs *.workers.dev (producción y vistas previas) no deben indexarse.
+https://:version.:subdomain.workers.dev/*
   X-Robots-Tag: noindex
