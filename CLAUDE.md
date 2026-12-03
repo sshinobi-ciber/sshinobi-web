@@ -84,7 +84,8 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - `src/config/site.ts`: nombre, titular, zona, URL, navegación y perfiles (GitHub y Hack The Box, que solo se muestran si tienen valor).
 - `src/config/contacto.ts`: canal de contacto activo (`placeholder` | `email` | `formulario` | `enlace`). Cambiar de canal **no** debe exigir tocar componentes.
 - `src/config/legal.ts`: datos del titular para las páginas legales. Si un valor es `null`, se muestra `[PENDIENTE]`.
-- `src/content/`: un archivo de textos por página (`inicio.ts`, `sobre-mi.ts`, `contacto.ts`) y `frases.json`.
+- `src/config/seguridad.ts`: contacto de `/.well-known/security.txt`. Mientras sea `null`, el archivo no se publica en Cloudflare Pages.
+- `src/content/`: un archivo de textos por página (`inicio.ts`, `sobre-mi.ts`, `contacto.ts`, `no-encontrada.ts`) y `frases.json`.
 
 ## Páginas
 

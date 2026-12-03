@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { legal } from './src/config/legal.ts';
+import { securityTxt } from './src/integraciones/security-txt.ts';
 
 // URL pública del sitio (también se usa para canonical, Open Graph y sitemap).
 // Si cambia el dominio, cámbialo aquí y en src/config/site.ts.
@@ -29,6 +30,8 @@ export default defineConfig({
   },
   devToolbar: { enabled: false },
   integrations: [
+    // /.well-known/security.txt (ver src/config/seguridad.ts)
+    securityTxt(),
     sitemap({
       filter: (page) =>
         !RUTAS_FUERA_DEL_SITEMAP.some((ruta) => new URL(page).pathname.replace(/\/$/, '') === ruta),

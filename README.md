@@ -33,6 +33,7 @@ npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/fa
 | Enlaces a GitHub / Hack The Box         | `src/config/site.ts` → `perfiles`          |
 | Canal de contacto (correo, formulario…) | `src/config/contacto.ts`                   |
 | Datos para las páginas legales          | `src/config/legal.ts`                      |
+| Contacto de security.txt                | `src/config/seguridad.ts`                  |
 | Textos de la portada (/)                | `src/content/inicio.ts`                    |
 | Textos de /sobre-mi                     | `src/content/sobre-mi.ts`                  |
 | Textos de /contacto                     | `src/content/contacto.ts`                  |
@@ -153,6 +154,16 @@ Aíslan la web de otras pestañas y orígenes. Otra web no puede manipular la ve
 - https://securityheaders.com
 - https://developer.mozilla.org/en-US/observatory
 - En el navegador: F12 → Red → clic en el documento → Cabeceras de respuesta.
+
+### security.txt
+
+`/.well-known/security.txt` es un archivo estándar (RFC 9116) que dice a quien encuentre un fallo de seguridad en la web cómo avisarte. Se genera en cada build con los datos de `src/config/seguridad.ts`:
+
+- `Contact`: dónde avisar (`mailto:…` o `https://…`).
+- `Expires`: fecha de caducidad. Se calcula sola (fecha del build + 180 días), así que se renueva con cada despliegue.
+- `Preferred-Languages` y `Canonical`.
+
+> **[PENDIENTE] Falta el correo profesional.** Mientras `contacto` sea `null`, en local el archivo sale con `[PENDIENTE]` y un aviso de no desplegarlo así, y en Cloudflare Pages **no se publica** (el build avisa en el log). Cuando tengas el correo, ponlo en `src/config/seguridad.ts` y se publicará solo.
 
 ---
 
