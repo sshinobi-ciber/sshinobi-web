@@ -167,6 +167,16 @@ Aíslan la web de otras pestañas y orígenes. Otra web no puede manipular la ve
 
 ---
 
+## Comprobación automática (GitHub Actions)
+
+`.github/workflows/comprobar.yml` se ejecuta en cada push: instala dependencias con `npm ci`, comprueba los tipos (`npm run check`) y genera la web (`astro build`). Si algo falla, GitHub lo marca con una ✗ roja en el commit.
+
+- No despliega nada: el despliegue lo hace Cloudflare Pages por su cuenta.
+- No usa secretos y solo tiene permiso de lectura sobre el repositorio.
+- Las acciones están fijadas a un commit concreto (SHA) en lugar de a una etiqueta como `v7`, que su autor podría mover a otro código. Para actualizarlas, cambia el SHA y el comentario con la versión.
+
+---
+
 ## Despliegue en Cloudflare Pages (cuando se decida)
 
 1. En Cloudflare: **Workers & Pages → Create → Pages → Connect to Git** y elegir el repositorio.
