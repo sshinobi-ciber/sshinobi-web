@@ -18,6 +18,7 @@ npm run dev        # servidor de desarrollo en http://localhost:4321
 npm run build      # comprueba tipos y genera la web en dist/
 npm run preview    # sirve dist/ para revisarla
 npm run og         # regenera public/og-image.png (si cambias nombre o titular)
+npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/favicon.svg
 ```
 
 **Qué es el *build*:** Astro convierte los componentes `.astro` en archivos HTML, CSS y JS normales dentro de `dist/`. Esa carpeta es la web entera y es lo único que se sube al servidor.
@@ -38,7 +39,7 @@ npm run og         # regenera public/og-image.png (si cambias nombre o titular)
 | Menú de navegación                      | `src/config/site.ts` → `navegacion`        |
 | Frases del día                          | `src/content/frases.json`                  |
 | Colores, tipografías, espaciados        | `src/styles/tokens.css`                    |
-| Logo                                    | `src/assets/logo.svg` + `public/favicon.svg` |
+| Logo                                    | `src/assets/logo.svg` + `public/favicon.svg` (y `npm run iconos`) |
 | Foto de /sobre-mi                       | coloca `src/assets/foto.jpg` (o `.png`/`.webp`) |
 | Imagen al compartir en redes            | `npm run og` → `public/og-image.png`       |
 
