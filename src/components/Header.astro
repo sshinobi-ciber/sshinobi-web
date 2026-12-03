@@ -100,6 +100,14 @@ const esActual = (href: string) => href === rutaActual;
     box-shadow: inset 0 -2px 0 var(--c-acento);
   }
 
+  /* Alto contraste de Windows: las sombras desaparecen, así que se subraya */
+  @media (forced-colors: active) {
+    nav a[aria-current='page'] {
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+    }
+  }
+
   /* Escritorio */
   .nav-escritorio {
     display: none;
