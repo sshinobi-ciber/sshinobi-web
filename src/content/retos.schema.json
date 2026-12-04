@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Estadísticas de Hack The Box para /retos",
+  "description": "Se edita a mano (o, en el futuro, lo escribe un script de sincronización). Solo cifras y nombres: nunca pasos, pistas ni soluciones. null = dato pendiente: se muestra [PENDIENTE].",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["publicar", "fuente", "actualizado", "perfil", "maquinas", "challenges", "ctf"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "publicar": {
+      "type": "boolean",
+      "description": "false = /retos no sale en el menú, el sitemap ni /sobre-mi, y lleva noindex."
+    },
+    "fuente": {
+      "enum": ["manual", "sincronizacion"],
+      "description": "Quién escribió los datos: tú a mano o un script de sincronización."
+    },
+    "actualizado": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Fecha de la última actualización (AAAA-MM-DD)."
+    },
+    "perfil": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["usuario", "rango", "nivel"],
+      "properties": {
+        "usuario": { "type": ["string", "null"], "description": "Nombre de usuario en Hack The Box." },
+        "rango": { "type": ["string", "null"], "description": "Rango tal como lo muestra Hack The Box." },
+        "nivel": { "type": ["string", "null"], "description": "Nivel u otra clasificación, si la usas." }
+      }
+    },
+    "maquinas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dificultad", "hechas"],
+        "properties": {
+          "dificultad": { "type": "string" },
+          "hechas": { "type": ["integer", "null"], "minimum": 0 }
+        }
+      }
+    },
+    "challenges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["categoria", "hechos"],
+        "properties": {
+          "categoria": { "type": "string" },
+          "hechos": { "type": ["integer", "null"], "minimum": 0 }
+        }
+      }
+    },
+    "ctf": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["nombre", "fecha", "puesto", "puntos"],
+        "properties": {
+          "nombre": { "type": ["string", "null"] },
+          "fecha": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "puesto": { "type": ["integer", "null"], "minimum": 1 },
+          "puntos": { "type": ["integer", "null"], "minimum": 0 }
+        }
+      }
+    }
+  }
+}

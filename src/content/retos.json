@@ -1,0 +1,32 @@
+{
+  "$schema": "./retos.schema.json",
+  "publicar": false,
+  "fuente": "manual",
+  "actualizado": null,
+  "perfil": {
+    "usuario": null,
+    "rango": null,
+    "nivel": null
+  },
+  "maquinas": [
+    { "dificultad": "Easy", "hechas": null },
+    { "dificultad": "Medium", "hechas": null },
+    { "dificultad": "Hard", "hechas": null },
+    { "dificultad": "Insane", "hechas": null }
+  ],
+  "challenges": [
+    { "categoria": "Web", "hechos": null },
+    { "categoria": "Crypto", "hechos": null },
+    { "categoria": "Reversing", "hechos": null },
+    { "categoria": "Pwn", "hechos": null },
+    { "categoria": "Forensics", "hechos": null },
+    { "categoria": "Misc", "hechos": null },
+    { "categoria": "Mobile", "hechos": null },
+    { "categoria": "OSINT", "hechos": null },
+    { "categoria": "Hardware", "hechos": null },
+    { "categoria": "Blockchain", "hechos": null }
+  ],
+  "ctf": [
+    { "nombre": null, "fecha": null, "puesto": null, "puntos": null }
+  ]
+}
