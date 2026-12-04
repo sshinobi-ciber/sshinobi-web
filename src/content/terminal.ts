@@ -113,6 +113,12 @@ export const mensajes = {
   saliendo: 'Hasta pronto.',
 };
 
+/** Canal de contacto (`contacto` y contacto/canal.txt). [PROVISIONAL] */
+export const canal = {
+  formulario: 'El formulario está en la página de contacto:',
+  irAContacto: 'Abrir la página de contacto',
+};
+
 /** whoami. [PROVISIONAL] */
 export const quienSoy = {
   tu: 'invitado',
