@@ -143,3 +143,87 @@ kbd,
 main:focus {
   outline: none;
 }
+
+/*
+ * Fondo para pantallas anchas (desde 1440 px): que los márgenes laterales no se vean vacíos.
+ * Solo CSS y puramente decorativo: sin imágenes, sin animación y sin tocar el contraste
+ * del texto (los puntos y líneas están entre el 6 % y el 10 % de opacidad).
+ * En móvil, tablet y portátiles no se aplica nada de esto.
+ */
+@media (min-width: 90rem) {
+  /* Resplandor cian suave arriba, que se desvanece hacia los lados */
+  html {
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 0%, rgb(76 212 227 / 0.09), transparent 75%),
+      var(--c-fondo);
+    background-attachment: fixed;
+  }
+
+  body {
+    background: transparent;
+  }
+
+  /* Rejilla de puntos: visible en los márgenes, se apaga bajo la columna de contenido */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(circle at 1px 1px, rgb(236 239 242 / 0.1) 1px, transparent 0) 0 0 / 24px 24px;
+    mask-image: linear-gradient(
+      to right,
+      #000,
+      #000 calc(50% - 44rem),
+      transparent calc(50% - 34rem),
+      transparent calc(50% + 34rem),
+      #000 calc(50% + 44rem),
+      #000
+    );
+  }
+}
+
+/*
+ * Líneas guía verticales a los lados del contenido y etiquetas mono en el margen.
+ * Las etiquetas usan «content: '…' / ''» para que los lectores de pantalla no las lean
+ * (son decoración); la primera línea es para navegadores que no entienden esa sintaxis.
+ */
+@media (min-width: 90rem) {
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--c-borde), var(--c-borde)) calc(50% - 38rem) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--c-borde), var(--c-borde)) calc(50% + 38rem) 0 / 1px 100% no-repeat;
+  }
+
+  html::before,
+  html::after {
+    position: fixed;
+    top: 50%;
+    pointer-events: none;
+    font-family: var(--f-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    color: var(--c-texto-2);
+    opacity: 0.55;
+    writing-mode: vertical-rl;
+    translate: 0 -50%;
+  }
+
+  html::before {
+    content: '// sshinobi';
+    content: '// sshinobi' / '';
+    left: calc(50% - 38rem - 2rem);
+    rotate: 180deg;
+  }
+
+  html::after {
+    content: '// ciberseguridad';
+    content: '// ciberseguridad' / '';
+    left: calc(50% + 38rem + 1rem);
+  }
+}
