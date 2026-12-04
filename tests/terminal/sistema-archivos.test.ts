@@ -1,0 +1,76 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buscar, construirSistema, lineasCanal, resolver, rutaTexto } from '../../src/lib/terminal/sistema-archivos.ts';
+import { canal } from '../../src/content/contacto.ts';
+import * as terminal from '../../src/content/terminal.ts';
+import { fuentes, retosDePrueba } from './fuentes.ts';
+
+test('resolver entiende ~, /, . y ..', () => {
+  assert.deepEqual(resolver([], 'inicio'), ['inicio']);
+  assert.deepEqual(resolver(['inicio'], '..'), []);
+  assert.deepEqual(resolver(['inicio'], '../sobre-mi/./historia.txt'), ['sobre-mi', 'historia.txt']);
+  assert.deepEqual(resolver(['inicio'], '~'), []);
+  assert.deepEqual(resolver(['inicio'], '~/contacto'), ['contacto']);
+  assert.deepEqual(resolver(['inicio'], '/contacto/'), ['contacto']);
+  // Subir por encima de la raíz se queda en la raíz.
+  assert.deepEqual(resolver([], '../../..'), []);
+});
+
+test('resolver rechaza nombres raros y rutas demasiado largas', () => {
+  for (const ruta of ['', '__proto__', 'INICIO', 'a b', '<script>', 'inicio/../.ssh', '-rf', 'a'.repeat(121)]) {
+    assert.equal(resolver([], ruta), null, ruta);
+  }
+});
+
+test('buscar solo encuentra nodos que existen de verdad', () => {
+  const raiz = construirSistema(fuentes());
+  assert.equal(buscar(raiz, ['inicio'])?.tipo, 'carpeta');
+  assert.equal(buscar(raiz, ['inicio', 'situaciones.txt'])?.tipo, 'archivo');
+  assert.equal(buscar(raiz, ['inicio', 'situaciones.txt', 'otra']), null);
+  assert.equal(buscar(raiz, ['toString']), null);
+  assert.equal(buscar(raiz, ['constructor']), null);
+  assert.equal(buscar(raiz, ['hasOwnProperty']), null);
+});
+
+test('rutaTexto', () => {
+  assert.equal(rutaTexto([]), '~');
+  assert.equal(rutaTexto(['sobre-mi', 'historia.txt']), '~/sobre-mi/historia.txt');
+});
+
+test('retos/ solo existe si /retos está publicada', () => {
+  assert.equal(buscar(construirSistema(fuentes()), ['retos']), null);
+  const conRetos = construirSistema(fuentes({ retos: retosDePrueba }));
+  assert.equal(buscar(conRetos, ['retos', 'cifras.txt'])?.tipo, 'archivo');
+});
+
+test('los datos que faltan salen como [PENDIENTE] y un total incompleto no se inventa', () => {
+  const raiz = construirSistema(fuentes({ retos: retosDePrueba }));
+  const cifras = buscar(raiz, ['retos', 'cifras.txt']);
+  assert.ok(cifras?.tipo === 'archivo');
+  const textos = cifras.lineas.flatMap((l) => ('texto' in l ? [l.texto] : []));
+  assert.ok(textos.some((t) => t.startsWith('## Máquinas: [PENDIENTE]')));
+  assert.ok(textos.includes('- Media: [PENDIENTE]'));
+  assert.ok(textos.includes('## Challenges: 2'));
+});
+
+test('perfiles.txt solo existe si hay algún perfil', () => {
+  assert.equal(buscar(construirSistema(fuentes()), ['sobre-mi', 'perfiles.txt']), null);
+  const raiz = construirSistema(fuentes({ perfiles: { github: 'https://github.com/prueba', hackTheBox: null } }));
+  assert.equal(buscar(raiz, ['sobre-mi', 'perfiles.txt'])?.tipo, 'archivo');
+});
+
+test('el contenido sale de src/content, sin copiarlo', () => {
+  const raiz = construirSistema(fuentes());
+  const formacion = buscar(raiz, ['sobre-mi', 'formacion.txt']);
+  assert.ok(formacion?.tipo === 'archivo');
+  assert.ok(formacion.lineas.some((l) => 'texto' in l && l.texto.includes('ISO 27001')));
+});
+
+test('lineasCanal se adapta al canal activo', () => {
+  assert.equal(lineasCanal({ canal: 'placeholder' }, canal, terminal.canal)[0]?.tipo, 'texto');
+  const [correo] = lineasCanal({ canal: 'email', email: 'hola@ejemplo.com', asunto: 'Hola & adiós' }, canal, terminal.canal);
+  assert.ok(correo?.tipo === 'enlace');
+  assert.equal(correo.href, 'mailto:hola@ejemplo.com?subject=Hola%20%26%20adi%C3%B3s');
+  const [externo] = lineasCanal({ canal: 'enlace', url: 'https://ejemplo.com', etiqueta: 'Agenda' }, canal, terminal.canal);
+  assert.ok(externo?.tipo === 'enlace' && externo.externo === true);
+});

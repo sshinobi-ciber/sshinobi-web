@@ -1,4 +1,4 @@
-# Comprueba tipos y genera la web en cada push. No despliega nada ni usa secretos.
+# Comprueba tipos, ejecuta los tests y genera la web en cada push. No despliega nada ni usa secretos.
 # Las acciones están fijadas a un commit concreto (SHA): una etiqueta como «v7» se
 # puede mover, un SHA no. Para actualizar, cambia el SHA y el comentario de versión.
 name: Comprobar
@@ -34,6 +34,9 @@ jobs:
 
       - name: Comprobar tipos
         run: npm run check
+
+      - name: Ejecutar los tests
+        run: npm test
 
       - name: Generar la web
         run: npx astro build

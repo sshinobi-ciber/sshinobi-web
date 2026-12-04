@@ -10,7 +10,8 @@
     "check": "astro check",
     "astro": "astro",
     "og": "node scripts/generar-og.mjs",
-    "iconos": "node scripts/generar-iconos.mjs"
+    "iconos": "node scripts/generar-iconos.mjs",
+    "test": "node --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
