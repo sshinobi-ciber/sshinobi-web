@@ -37,6 +37,8 @@ npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/fa
 | Textos de la portada (/)                | `src/content/inicio.ts`                    |
 | Textos de /sobre-mi                     | `src/content/sobre-mi.ts`                  |
 | Textos de /contacto                     | `src/content/contacto.ts`                  |
+| Cifras de Hack The Box (/retos)         | `src/content/retos.json`                   |
+| Textos de /retos                        | `src/content/retos.ts`                     |
 | Menú de navegación                      | `src/config/site.ts` → `navegacion`        |
 | Frases del día                          | `src/content/frases.json`                  |
 | Colores, tipografías, espaciados        | `src/styles/tokens.css`                    |
@@ -61,6 +63,24 @@ No hay que tocar ningún componente: TypeScript avisa si falta algún dato.
 Cada tarjeta de «¿Cuál es tu situación?» lleva a `/contacto?situacion=<id>`. Los identificadores son `sin-web`, `web-heredada`, `plan` e `incidente` (definidos en `src/content/inicio.ts`).
 
 La página de contacto **valida** el valor contra esa lista cerrada: cualquier otro valor se ignora y nunca se copia texto de la URL a la página. Si es válido, muestra la situación elegida y la pasa al canal activo (asunto del correo o desplegable del formulario).
+
+### /retos (estadísticas de Hack The Box)
+
+Las cifras están en [`src/content/retos.json`](src/content/retos.json) y se editan a mano. **Solo cifras y nombres**: nunca pasos, pistas ni soluciones.
+
+- **`null` = dato pendiente**: se muestra `[PENDIENTE]`. Los totales (máquinas, challenges y puntos de CTF) se calculan solos, y solo si todos sus datos están rellenos. Si falta uno, el total sale como `[PENDIENTE]`; nunca se inventa una cifra.
+- **`publicar`**: mientras sea `false`, `/retos` lleva `noindex` y no aparece en el menú, en el sitemap ni en `/sobre-mi` (tarjeta resumen y botón). Al poner `true`, aparece en los cuatro sitios sin tocar nada más.
+- **`actualizado`**: fecha de la última actualización, en formato `AAAA-MM-DD`.
+- Puedes añadir o quitar dificultades, categorías de challenges y eventos CTF. Cada evento lleva `nombre`, `fecha`, `puesto` y `puntos`.
+- El enlace al perfil oficial es `perfiles.hackTheBox` en `src/config/site.ts` (el mismo que usa `/sobre-mi`).
+- Si algo está mal escrito (un número negativo, una fecha con otro formato…), el build falla y dice qué campo es. VS Code también avisa mientras editas, gracias a [`retos.schema.json`](src/content/retos.schema.json).
+- Los desplegables son `<details>`, un elemento nativo de HTML: funcionan con teclado y sin JavaScript.
+
+**Sincronización automática (preparada, no implementada).** La web solo lee `retos.json` a través de [`src/lib/retos.ts`](src/lib/retos.ts), que lo valida. Un futuro script solo tendría que escribir ese mismo archivo, con `"fuente": "sincronizacion"`, y no habría que tocar ningún componente. Ideas para cuando se haga:
+
+- Un script en `scripts/` que pida los datos a Hack The Box y escriba el JSON validándolo con el mismo esquema.
+- Ejecutarlo con GitHub Actions de forma programada y que abra un *pull request* con los cambios, para revisarlos antes de publicar.
+- El token de Hack The Box iría como **secreto de GitHub Actions**, nunca en el repositorio ni en la web. La web seguiría siendo estática: el navegador no llama a ninguna API, así que la CSP no cambia.
 
 ---
 
@@ -88,6 +108,7 @@ src/
 | `/` | Frase del día (barra fina), hero, situaciones, cómo trabajo y bloque corto «Hablemos» |
 | `/sobre-mi` | Historia, formación, código de honor y perfiles (GitHub / Hack The Box, si están configurados) |
 | `/contacto` | Canal de contacto, qué contarme, qué pasa después y zona de trabajo |
+| `/retos` | Estadísticas de Hack The Box: perfil, máquinas, challenges y eventos CTF (oculta mientras `publicar` sea `false`) |
 | `/aviso-legal`, `/privacidad` | Borradores legales con `noindex` |
 | `404` | Página no encontrada |
 

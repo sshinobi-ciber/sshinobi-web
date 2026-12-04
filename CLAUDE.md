@@ -85,7 +85,8 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - `src/config/contacto.ts`: canal de contacto activo (`placeholder` | `email` | `formulario` | `enlace`). Cambiar de canal **no** debe exigir tocar componentes.
 - `src/config/legal.ts`: datos del titular para las páginas legales. Si un valor es `null`, se muestra `[PENDIENTE]`.
 - `src/config/seguridad.ts`: contacto de `/.well-known/security.txt`. Mientras sea `null`, el archivo no se publica en el build de Cloudflare.
-- `src/content/`: un archivo de textos por página (`inicio.ts`, `sobre-mi.ts`, `contacto.ts`, `no-encontrada.ts`) y `frases.json`.
+- `src/content/`: un archivo de textos por página (`inicio.ts`, `sobre-mi.ts`, `contacto.ts`, `retos.ts`, `no-encontrada.ts`) y `frases.json`.
+- `src/content/retos.json`: cifras de Hack The Box, editadas a mano. Se leen solo a través de `src/lib/retos.ts`, que las valida (esquema en `retos.schema.json`).
 
 ## Páginas
 
@@ -93,7 +94,12 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - `/sobre-mi`: historia, formación (redacción exacta), código de honor y perfiles (solo si están configurados).
 - `/contacto`: canal configurable, qué contarme, qué pasa después y zona (Pamplona y Navarra, presencial).
 - Las tarjetas de situación llevan a `/contacto?situacion=<id>`; el id se valida contra la lista cerrada de `inicio.ts`.
-- Menú: Inicio, Sobre mí, Contacto (en `site.ts`). No existe `/como-trabajo`.
+- `/retos`: estadísticas de Hack The Box (perfil, máquinas por dificultad, challenges por categoría, eventos CTF, fecha de actualización y enlace al perfil oficial).
+  - **Solo cifras y nombres**: nunca pasos, pistas ni resoluciones de contenido activo.
+  - `null` se muestra como `[PENDIENTE]`; un total solo se calcula si todos sus datos existen. No se inventan cifras.
+  - Mientras `"publicar": false`, lleva `noindex` y no aparece en el menú, el sitemap ni `/sobre-mi` (tarjeta y botón).
+  - La sincronización automática está preparada (el JSON es la única fuente) pero no implementada.
+- Menú: Inicio, Sobre mí, Retos (solo si está publicada), Contacto (en `site.ts`, filtrado en `src/lib/navegacion.ts`). No existe `/como-trabajo`.
 
 ## Páginas legales
 
@@ -102,7 +108,7 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 
 ## Fuera de alcance en la fase 1 (estructura preparada)
 
-Blog, modo terminal, analítica, mascota o minijuego, `/retos`, talleres y bot de contacto.
+Blog, modo terminal, analítica, mascota o minijuego, talleres y bot de contacto.
 
 - Una sección nueva = un componente en `src/components/sections/<página>/`, sus textos en `src/content/<página>.ts` y, si es una página, su entrada en la navegación de `site.ts`.
 - El blog usará *content collections* en `src/content/blog/`.
