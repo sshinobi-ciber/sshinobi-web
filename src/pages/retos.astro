@@ -1,0 +1,31 @@
+---
+/**
+ * /retos: estadísticas de Hack The Box (datos en src/content/retos.json).
+ * Mientras "publicar" sea false: noindex, fuera del menú, del sitemap y de /sobre-mi.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Perfil from '../components/sections/retos/Perfil.astro';
+import Cifras from '../components/sections/retos/Cifras.astro';
+import EventosCtf from '../components/sections/retos/EventosCtf.astro';
+import { seo, cabecera } from '../content/retos';
+import { retos } from '../lib/retos';
+---
+
+<BaseLayout titulo={seo.titulo} descripcion={seo.descripcion} noindex={!retos.publicar}>
+  <PageHeader etiqueta={cabecera.etiqueta} titulo={cabecera.titulo} entradilla={cabecera.entradilla}>
+    <p class="nota-retos mono">{cabecera.nota}</p>
+  </PageHeader>
+  <Perfil />
+  <Cifras />
+  <EventosCtf />
+</BaseLayout>
+
+<style>
+  .nota-retos {
+    margin-top: var(--e-4);
+    max-width: 38rem;
+    font-size: var(--t-xs);
+    color: var(--c-texto-2);
+  }
+</style>

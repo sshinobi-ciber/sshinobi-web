@@ -1,0 +1,115 @@
+---
+/**
+ * Ficha del perfil de Hack The Box: usuario, rango (y nivel si lo hay),
+ * fecha de última actualización y enlace al perfil oficial.
+ */
+import Section from '../../Section.astro';
+import Dato from '../../Dato.astro';
+import Icono from '../../Icono.astro';
+import { site } from '../../../config/site';
+import { perfil as textos } from '../../../content/retos';
+import { retos, fechaLarga } from '../../../lib/retos';
+import { tieneValor } from '../../../lib/pendiente';
+
+const { perfil, actualizado } = retos;
+const urlPerfil = site.perfiles.hackTheBox;
+---
+
+<Section id="perfil" etiqueta={textos.etiqueta} titulo={textos.titulo}>
+  <div class="ficha-htb">
+    <dl class="ficha-htb__lista mono">
+      <div class="ficha-htb__fila">
+        <dt>{textos.campos.usuario}</dt>
+        <dd><Dato valor={perfil.usuario} nombre="usuario de Hack The Box" /></dd>
+      </div>
+      <div class="ficha-htb__fila">
+        <dt>{textos.campos.rango}</dt>
+        <dd><Dato valor={perfil.rango} nombre="rango" /></dd>
+      </div>
+      {
+        perfil.nivel !== null && (
+          <div class="ficha-htb__fila">
+            <dt>{textos.campos.nivel}</dt>
+            <dd>{perfil.nivel}</dd>
+          </div>
+        )
+      }
+      <div class="ficha-htb__fila">
+        <dt>{textos.campos.actualizado}</dt>
+        <dd>
+          {
+            actualizado ? (
+              <time datetime={actualizado}>{fechaLarga(actualizado)}</time>
+            ) : (
+              <Dato valor={null} nombre="fecha de actualización" />
+            )
+          }
+        </dd>
+      </div>
+    </dl>
+
+    <p class="ficha-htb__enlace">
+      {
+        tieneValor(urlPerfil) ? (
+          <a href={urlPerfil} rel="me noopener noreferrer" target="_blank">
+            {textos.enlace}
+            <Icono nombre="enlace" tamano={18} />
+            <span class="solo-lectores">(Hack The Box, se abre en una pestaña nueva)</span>
+          </a>
+        ) : (
+          <>
+            {textos.enlace}: <Dato valor={null} nombre={textos.enlacePendiente} />
+          </>
+        )
+      }
+    </p>
+  </div>
+</Section>
+
+<style>
+  .ficha-htb {
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+    overflow: hidden;
+  }
+
+  .ficha-htb__lista {
+    padding: var(--e-5);
+    font-size: var(--t-sm);
+  }
+
+  .ficha-htb__fila {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: var(--e-3);
+    padding-block: var(--e-1);
+  }
+
+  .ficha-htb__fila dt {
+    color: var(--c-texto-2);
+  }
+
+  .ficha-htb__fila dt::after {
+    content: ':';
+  }
+
+  .ficha-htb__fila dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ficha-htb__enlace {
+    padding: var(--e-4) var(--e-5);
+    border-top: var(--linea);
+    color: var(--c-texto-2);
+  }
+
+  .ficha-htb__enlace a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: 44px;
+    font-weight: 600;
+  }
+</style>

@@ -3,14 +3,20 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { legal } from './src/config/legal.ts';
 import { securityTxt } from './src/integraciones/security-txt.ts';
+import { retos } from './src/lib/retos.ts';
 
 // URL pública del sitio (también se usa para canonical, Open Graph y sitemap).
 // Si cambia el dominio, cámbialo aquí y en src/config/site.ts.
 const SITE = 'https://sshinobi.com';
 
-// Rutas que NO deben aparecer en el sitemap: 404 y, mientras estén en preparación
-// (legal.indexable = false en src/config/legal.ts), las páginas legales.
-const RUTAS_FUERA_DEL_SITEMAP = ['/404', ...(legal.indexable ? [] : ['/aviso-legal', '/privacidad'])];
+// Rutas que NO deben aparecer en el sitemap: 404; mientras estén en preparación
+// (legal.indexable = false en src/config/legal.ts), las páginas legales; y /retos
+// mientras "publicar" sea false en src/content/retos.json.
+const RUTAS_FUERA_DEL_SITEMAP = [
+  '/404',
+  ...(legal.indexable ? [] : ['/aviso-legal', '/privacidad']),
+  ...(retos.publicar ? [] : ['/retos']),
+];
 
 export default defineConfig({
   site: SITE,

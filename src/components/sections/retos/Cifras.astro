@@ -1,0 +1,201 @@
+---
+/**
+ * Mural de cifras: máquinas (desglose por dificultad), challenges (por categoría)
+ * y puntuación total en CTF. Los desglose son <details>/<summary>: desplegables
+ * nativos, accesibles por teclado y sin JavaScript.
+ * Un total solo aparece si todos sus datos están rellenos; si no, [PENDIENTE].
+ */
+import Section from '../../Section.astro';
+import Dato from '../../Dato.astro';
+import { cifras as textos } from '../../../content/retos';
+import { retos, totales, numero } from '../../../lib/retos';
+
+const tarjetas = [
+  {
+    id: 'maquinas',
+    titulo: textos.maquinas.titulo,
+    total: totales.maquinas,
+    desglose: textos.maquinas.desglose,
+    filas: retos.maquinas.map((m) => ({ nombre: m.dificultad, valor: m.hechas })),
+  },
+  {
+    id: 'challenges',
+    titulo: textos.challenges.titulo,
+    total: totales.challenges,
+    desglose: textos.challenges.desglose,
+    filas: retos.challenges.map((c) => ({ nombre: c.categoria, valor: c.hechos })),
+  },
+];
+const cifra = (n: number | null) => (n === null ? null : numero(n));
+---
+
+<Section id="cifras" etiqueta={textos.etiqueta} titulo={textos.titulo}>
+  <ul role="list" class="mural">
+    {
+      tarjetas.map((t) => (
+        <li class="cifra">
+          <h3 class="cifra__titulo mono">{t.titulo}</h3>
+          <p class="cifra__valor">
+            <Dato valor={cifra(t.total)} nombre={`total de ${t.titulo.toLowerCase()}`} />
+          </p>
+          {t.filas.length > 0 && (
+            <details class="desglose">
+              <summary class="desglose__boton">
+                {t.desglose}
+                <span class="solo-lectores">: {t.titulo.toLowerCase()}</span>
+              </summary>
+              <dl class="desglose__lista mono">
+                {t.filas.map((f) => (
+                  <div class="desglose__fila">
+                    <dt>{f.nombre}</dt>
+                    <dd>
+                      <Dato valor={cifra(f.valor)} nombre={`${t.titulo.toLowerCase()} ${f.nombre}`} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          )}
+        </li>
+      ))
+    }
+    <li class="cifra">
+      <h3 class="cifra__titulo mono">{textos.ctf.titulo}</h3>
+      <p class="cifra__valor">
+        <Dato valor={cifra(totales.puntosCtf)} nombre="puntuación total en CTF" />
+      </p>
+      <a class="cifra__enlace" href="#ctf">{textos.ctf.enlace}</a>
+    </li>
+  </ul>
+</Section>
+
+<style>
+  .mural {
+    display: grid;
+    gap: var(--e-4);
+    align-items: start;
+  }
+
+  .cifra {
+    display: grid;
+    gap: var(--e-2);
+    padding: var(--e-5);
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+  }
+
+  .cifra__titulo {
+    font-size: var(--t-xs);
+    font-weight: 400;
+    color: var(--c-acento);
+    letter-spacing: 0.04em;
+  }
+
+  .cifra__valor {
+    font-size: var(--t-2xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .cifra__valor :global(.pendiente) {
+    font-size: var(--t-base);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .cifra__enlace {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--t-sm);
+    font-weight: 600;
+  }
+
+  /* Desplegable */
+  .desglose {
+    margin-top: var(--e-2);
+    border-top: var(--linea);
+  }
+
+  .desglose__boton {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-3);
+    min-height: 44px;
+    padding-top: var(--e-2);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--c-texto-2);
+    cursor: pointer;
+    list-style: none;
+    transition: color var(--transicion);
+  }
+
+  .desglose__boton::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Flecha hecha con bordes; gira al abrir (sin giro si se reduce el movimiento) */
+  .desglose__boton::after {
+    content: '';
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.25rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    rotate: 45deg;
+    translate: 0 -0.15rem;
+    transition: rotate var(--transicion);
+  }
+
+  .desglose[open] > .desglose__boton::after {
+    rotate: 225deg;
+    translate: 0 0.1rem;
+  }
+
+  .desglose__boton:hover,
+  .desglose[open] > .desglose__boton {
+    color: var(--c-texto);
+  }
+
+  .desglose__lista {
+    padding-block: var(--e-2) var(--e-1);
+    font-size: var(--t-sm);
+  }
+
+  .desglose__fila {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--e-3);
+    padding-block: var(--e-1);
+    border-bottom: 1px dashed var(--c-borde);
+  }
+
+  .desglose__fila:last-child {
+    border-bottom: 0;
+  }
+
+  .desglose__fila dt {
+    color: var(--c-texto-2);
+  }
+
+  .desglose__fila dd {
+    margin: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .desglose__boton::after {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .mural {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

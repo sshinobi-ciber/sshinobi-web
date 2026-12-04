@@ -1,0 +1,115 @@
+---
+/**
+ * Tabla de eventos CTF: nombre, fecha, puesto y puntos, con la puntuación total al pie.
+ * En móvil la tabla se desplaza en horizontal dentro de su caja (enfocable con teclado).
+ */
+import Section from '../../Section.astro';
+import Dato from '../../Dato.astro';
+import { ctf as textos } from '../../../content/retos';
+import { retos, totales, numero, fechaLarga } from '../../../lib/retos';
+
+const eventos = retos.ctf;
+const cifra = (n: number | null) => (n === null ? null : numero(n));
+---
+
+<Section id="ctf" etiqueta={textos.etiqueta} titulo={textos.titulo}>
+  {
+    eventos.length === 0 ? (
+      <p class="ctf-vacio">{textos.vacio}</p>
+    ) : (
+      <div class="tabla-ctf" role="region" aria-labelledby="ctf-titulo" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{textos.columnas.nombre}</th>
+              <th scope="col">{textos.columnas.fecha}</th>
+              <th scope="col" class="num">{textos.columnas.puesto}</th>
+              <th scope="col" class="num">{textos.columnas.puntos}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {eventos.map((e) => (
+              <tr>
+                <th scope="row">
+                  <Dato valor={e.nombre} nombre="nombre del evento" />
+                </th>
+                <td>{e.fecha ? <time datetime={e.fecha}>{fechaLarga(e.fecha)}</time> : <Dato valor={null} nombre="fecha" />}</td>
+                <td class="num">{e.puesto !== null ? `${numero(e.puesto)}.º` : <Dato valor={null} nombre="puesto" />}</td>
+                <td class="num">
+                  <Dato valor={cifra(e.puntos)} nombre="puntos" />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="3">{textos.total}</th>
+              <td class="num">
+                <Dato valor={cifra(totales.puntosCtf)} nombre="puntuación total" />
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    )
+  }
+</Section>
+
+<style>
+  .tabla-ctf {
+    overflow-x: auto;
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+  }
+
+  table {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    font-size: var(--t-sm);
+  }
+
+  th,
+  td {
+    padding: var(--e-3) var(--e-4);
+    text-align: left;
+    border-bottom: var(--linea);
+  }
+
+  thead th {
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    font-weight: 400;
+    color: var(--c-texto-2);
+    letter-spacing: 0.04em;
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  td {
+    color: var(--c-texto-2);
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tfoot th,
+  tfoot td {
+    border-bottom: 0;
+    font-weight: 700;
+    color: var(--c-texto);
+  }
+
+  tfoot td {
+    color: var(--c-acento);
+  }
+
+  .ctf-vacio {
+    color: var(--c-texto-2);
+  }
+</style>
