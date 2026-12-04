@@ -146,6 +146,14 @@ import { hero } from '../../../content/inicio';
     color: var(--c-texto);
   }
 
+  /* En pantallas anchas la rejilla de puntos la pone el fondo general
+     (styles/fondo-ancho.css): aquí se deja solo el halo, para no duplicarla. */
+  @media (min-width: 90rem) {
+    .hero::before {
+      background: radial-gradient(ellipse 60% 50% at 75% 30%, rgb(76 212 227 / 0.1), transparent 70%);
+    }
+  }
+
   @media (min-width: 60rem) {
     .hero__rejilla {
       grid-template-columns: 1.4fr 1fr;
