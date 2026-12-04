@@ -1,0 +1,91 @@
+---
+/**
+ * Tarjeta resumen de /retos con botón hacia la página.
+ * Solo se genera si "publicar" es true en src/content/retos.json.
+ */
+import Section from '../../Section.astro';
+import Dato from '../../Dato.astro';
+import Button from '../../Button.astro';
+import Icono from '../../Icono.astro';
+import { resumenRetos as textos } from '../../../content/sobre-mi';
+import { retos, totales, numero } from '../../../lib/retos';
+
+const cifra = (n: number | null) => (n === null ? null : numero(n));
+const filas = [
+  { clave: textos.campos.usuario, valor: retos.perfil.usuario },
+  { clave: textos.campos.rango, valor: retos.perfil.rango },
+  { clave: textos.campos.maquinas, valor: cifra(totales.maquinas) },
+  { clave: textos.campos.challenges, valor: cifra(totales.challenges) },
+  { clave: textos.campos.puntosCtf, valor: cifra(totales.puntosCtf) },
+];
+---
+
+{
+  retos.publicar && (
+    <Section id="retos" etiqueta={textos.etiqueta} titulo={textos.titulo} entradilla={textos.entradilla}>
+      <div class="resumen-retos">
+        <dl class="resumen-retos__lista mono">
+          {filas.map((f) => (
+            <div class="resumen-retos__fila">
+              <dt>{f.clave}</dt>
+              <dd>
+                <Dato valor={f.valor} nombre={f.clave} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <Button href="/retos" variante="secundario">
+          {textos.cta}
+          <Icono nombre="flecha" tamano={20} />
+        </Button>
+      </div>
+    </Section>
+  )
+}
+
+<style>
+  .resumen-retos {
+    display: grid;
+    gap: var(--e-5);
+    padding: var(--e-5);
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+  }
+
+  .resumen-retos__lista {
+    display: grid;
+    gap: var(--e-1);
+    font-size: var(--t-sm);
+  }
+
+  .resumen-retos__fila {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: var(--e-3);
+  }
+
+  .resumen-retos__fila dt {
+    color: var(--c-texto-2);
+  }
+
+  .resumen-retos__fila dt::after {
+    content: ':';
+  }
+
+  .resumen-retos__fila dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .resumen-retos :global(.boton) {
+    justify-self: start;
+  }
+
+  @media (min-width: 48rem) {
+    .resumen-retos {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+  }
+</style>

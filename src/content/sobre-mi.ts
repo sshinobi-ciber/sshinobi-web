@@ -93,6 +93,22 @@ export const perfiles = {
   hackTheBox: 'Laboratorios y retos de seguridad.',
 };
 
+/** Tarjeta resumen de /retos: solo aparece si "publicar" es true en src/content/retos.json. */
+export const resumenRetos = {
+  etiqueta: '05 · retos',
+  titulo: 'Retos en Hack The Box',
+  /** [PROVISIONAL] */
+  entradilla: 'Un resumen de lo que llevo hecho. Solo cifras.',
+  campos: {
+    usuario: 'usuario',
+    rango: 'rango',
+    maquinas: 'máquinas',
+    challenges: 'challenges',
+    puntosCtf: 'puntos CTF',
+  },
+  cta: 'Ver mis retos',
+};
+
 export const cierre = {
   /** [PROVISIONAL] */
   texto: '¿Te encaja cómo trabajo?',

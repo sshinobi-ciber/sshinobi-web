@@ -5,6 +5,7 @@ import Historia from '../components/sections/sobre-mi/Historia.astro';
 import Formacion from '../components/sections/sobre-mi/Formacion.astro';
 import CodigoHonor from '../components/sections/sobre-mi/CodigoHonor.astro';
 import Perfiles from '../components/sections/sobre-mi/Perfiles.astro';
+import ResumenRetos from '../components/sections/sobre-mi/ResumenRetos.astro';
 import Cierre from '../components/Cierre.astro';
 import { seo, cabecera, cierre } from '../content/sobre-mi';
 ---
@@ -15,5 +16,6 @@ import { seo, cabecera, cierre } from '../content/sobre-mi';
   <Formacion />
   <CodigoHonor />
   <Perfiles />
+  <ResumenRetos />
   <Cierre texto={cierre.texto} cta={cierre.cta} href="/contacto" />
 </BaseLayout>
