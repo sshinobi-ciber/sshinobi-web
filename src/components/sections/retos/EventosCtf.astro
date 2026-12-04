@@ -17,7 +17,7 @@ const cifra = (n: number | null) => (n === null ? null : numero(n));
     eventos.length === 0 ? (
       <p class="ctf-vacio">{textos.vacio}</p>
     ) : (
-      <div class="tabla-ctf" role="region" aria-labelledby="ctf-titulo" tabindex="0">
+      <div class="tabla-ctf" role="region" aria-label={textos.tabla} tabindex="0">
         <table>
           <thead>
             <tr>

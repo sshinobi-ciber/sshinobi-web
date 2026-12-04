@@ -59,6 +59,8 @@ export const ctf = {
     puesto: 'Puesto',
     puntos: 'Puntos',
   },
+  /** Nombre de la caja desplazable de la tabla (lectores de pantalla). */
+  tabla: 'Tabla de eventos CTF',
   total: 'Puntuación total',
   vacio: 'Todavía no hay eventos apuntados.',
 };
