@@ -76,8 +76,8 @@
   }
 
   html::after {
-    content: 'autónomos · pymes';
-    content: 'autónomos · pymes' / '';
+    content: '// ciberseguridad';
+    content: '// ciberseguridad' / '';
     left: calc(50% + 38rem + 1rem);
   }
 }
