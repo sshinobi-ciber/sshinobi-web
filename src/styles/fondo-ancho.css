@@ -36,3 +36,48 @@
     );
   }
 }
+
+/*
+ * Líneas guía verticales a los lados del contenido y etiquetas mono en el margen.
+ * Las etiquetas usan «content: '…' / ''» para que los lectores de pantalla no las lean
+ * (son decoración); la primera línea es para navegadores que no entienden esa sintaxis.
+ */
+@media (min-width: 90rem) {
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--c-borde), var(--c-borde)) calc(50% - 38rem) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--c-borde), var(--c-borde)) calc(50% + 38rem) 0 / 1px 100% no-repeat;
+  }
+
+  html::before,
+  html::after {
+    position: fixed;
+    top: 50%;
+    pointer-events: none;
+    font-family: var(--f-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    color: var(--c-texto-2);
+    opacity: 0.55;
+    writing-mode: vertical-rl;
+    translate: 0 -50%;
+  }
+
+  html::before {
+    content: '// sshinobi';
+    content: '// sshinobi' / '';
+    left: calc(50% - 38rem - 2rem);
+    rotate: 180deg;
+  }
+
+  html::after {
+    content: 'autónomos · pymes';
+    content: 'autónomos · pymes' / '';
+    left: calc(50% + 38rem + 1rem);
+  }
+}

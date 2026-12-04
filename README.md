@@ -40,6 +40,7 @@ npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/fa
 | Menú de navegación                      | `src/config/site.ts` → `navegacion`        |
 | Frases del día                          | `src/content/frases.json`                  |
 | Colores, tipografías, espaciados        | `src/styles/tokens.css`                    |
+| Fondo de pantallas anchas (≥1440 px)    | `src/styles/fondo-ancho.css`               |
 | Logo                                    | `src/assets/logo.svg` + `public/favicon.svg` (y `npm run iconos`) |
 | Foto de /sobre-mi                       | coloca `src/assets/foto.jpg` (o `.png`/`.webp`) |
 | Imagen al compartir en redes            | `npm run og` → `public/og-image.png`       |
