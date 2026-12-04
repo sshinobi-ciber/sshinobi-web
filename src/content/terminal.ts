@@ -106,7 +106,7 @@ export const mensajes = {
   paginasDisponibles: 'Páginas:',
   abriendo: (ruta: string) => `Abriendo ${ruta}…`,
   situacionDesconocida: (id: string) => `situaciones: no hay ninguna situación «${id}»`,
-  situacionesPie: 'Escribe situaciones <id> para ver una o abre la tuya:',
+  situacionesPie: 'Escribe situaciones <id> (o pulsa una) para ver más:',
   situacionEnlace: 'Contarme esta situación',
   historialVacio: 'Todavía no has escrito ningún comando.',
   demasiadoLargo: 'Ese comando es demasiado largo.',
