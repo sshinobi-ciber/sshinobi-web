@@ -49,10 +49,14 @@ export const site = {
     hackTheBox: null,
   } satisfies Perfiles as Perfiles,
 
-  /** Navegación principal. */
+  /**
+   * Navegación principal. Las páginas que aún no se publican se filtran en
+   * src/lib/navegacion.ts (p. ej. /retos mientras "publicar" sea false).
+   */
   navegacion: [
     { etiqueta: 'Inicio', href: '/' },
     { etiqueta: 'Sobre mí', href: '/sobre-mi' },
+    { etiqueta: 'Retos', href: '/retos' },
     { etiqueta: 'Contacto', href: '/contacto' },
   ] satisfies EnlaceNav[] as EnlaceNav[],
 } as const;

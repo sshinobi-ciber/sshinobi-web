@@ -6,6 +6,7 @@
 import Logo from './Logo.astro';
 import { site } from '../config/site';
 import { rutaLimpia } from '../lib/ruta';
+import { navegacionVisible } from '../lib/navegacion';
 
 // Ruta actual limpia, para marcar el enlace activo (aria-current).
 const rutaActual = rutaLimpia(Astro.url.pathname);
@@ -20,7 +21,7 @@ const esActual = (href: string) => href === rutaActual;
 
     <nav class="nav-escritorio" aria-label="Principal">
       <ul role="list">
-        {site.navegacion.map((enlace) => <li><a href={enlace.href} aria-current={esActual(enlace.href) ? 'page' : undefined}>{enlace.etiqueta}</a></li>)}
+        {navegacionVisible.map((enlace) => <li><a href={enlace.href} aria-current={esActual(enlace.href) ? 'page' : undefined}>{enlace.etiqueta}</a></li>)}
       </ul>
     </nav>
 
@@ -31,7 +32,7 @@ const esActual = (href: string) => href === rutaActual;
       </summary>
       <nav aria-label="Principal (móvil)">
         <ul role="list">
-          {site.navegacion.map((enlace) => <li><a href={enlace.href} aria-current={esActual(enlace.href) ? 'page' : undefined}>{enlace.etiqueta}</a></li>)}
+          {navegacionVisible.map((enlace) => <li><a href={enlace.href} aria-current={esActual(enlace.href) ? 'page' : undefined}>{enlace.etiqueta}</a></li>)}
         </ul>
       </nav>
     </details>
