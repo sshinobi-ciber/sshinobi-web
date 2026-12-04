@@ -38,10 +38,13 @@ export const fraseDelDia = {
 export const hero = {
   /** Micro-etiqueta mono sobre el titular. [PROVISIONAL] */
   etiqueta: 'Pamplona · Navarra · presencial',
-  // El titular vive en src/config/site.ts
+  /**
+   * Título principal (h1). La ubicación no va aquí: está en la etiqueta y,
+   * para buscadores, en site.titular y site.descripcion (src/config/site.ts).
+   */
+  titulo: 'Ciberseguridad que impulsa tu negocio.',
   /** [PROVISIONAL] */
-  entradilla:
-    'Ayudo a autónomos y pymes a entender qué riesgos tienen de verdad y a ponerles remedio, paso a paso y en persona. Sin jerga ni alarmismo: cuando algo va mal, sabes a quién llamar.',
+  entradilla: 'Trabajar tranquilo también es seguridad. Para autónomos y pymes, sin jerga y en persona.',
   ctaPrincipal: 'Cuéntame tu caso',
   ctaSecundario: '¿Cuál es tu situación?',
   /** Ficha técnica decorativa del hero (escritorio). [PROVISIONAL] */
