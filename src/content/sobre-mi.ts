@@ -22,7 +22,7 @@ export const cabecera = {
   etiqueta: 'sobre mí',
   titulo: 'Hola, soy Ángel',
   /** [PROVISIONAL] */
-  entradilla: 'En la red me conocen como SSHinobi. Vivo en Pamplona y me dedico a que la ciberseguridad se entienda.',
+  entradilla: 'En la red me conocen como SSHinobi y me dedico a que la ciberseguridad se entienda.',
 };
 
 export const historia = {
@@ -32,7 +32,7 @@ export const historia = {
   parrafos: [
     'Estudio el grado en Ciberseguridad y estoy en el último curso. Durante la carrera he visto que muchos negocios pequeños no tienen a nadie a quien preguntar cuando algo de seguridad les preocupa.',
     'Me gusta explicar las cosas para que se entiendan y resolverlas en persona. Creo que los negocios pequeños merecen la misma protección que los grandes, contada de forma clara.',
-    'Por eso empiezo así: cerca, en Pamplona y Navarra, y con un trato directo.',
+    'Por eso trabajo así: cerca, en persona y con un trato directo.',
   ],
   /**
    * Foto opcional: pon src/assets/foto.jpg (o .png/.webp). Si no existe, no se muestra.

@@ -50,7 +50,6 @@ export const hero = {
   /** Ficha técnica decorativa del hero (escritorio). [PROVISIONAL] */
   ficha: [
     { clave: 'para', valor: 'autónomos y pymes' },
-    { clave: 'zona', valor: 'Pamplona · Navarra' },
     { clave: 'modo', valor: 'presencial' },
     { clave: 'trato', valor: 'personal y directo' },
     { clave: 'enfoque', valor: 'prevenir antes que curar' },
