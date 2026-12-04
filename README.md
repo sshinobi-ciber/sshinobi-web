@@ -17,7 +17,7 @@ npm install        # instala dependencias
 npm run dev        # servidor de desarrollo en http://localhost:4321
 npm run build      # comprueba tipos y genera la web en dist/
 npm run preview    # sirve dist/ para revisarla
-npm run og         # regenera public/og-image.png (si cambias nombre o titular)
+npm run og         # regenera public/og-image.png (si cambias el título del hero, la zona o el logo)
 npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/favicon.svg
 ```
 

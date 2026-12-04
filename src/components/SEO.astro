@@ -4,6 +4,7 @@
  */
 import { site } from '../config/site';
 import { rutaLimpia } from '../lib/ruta';
+import { hero } from '../content/inicio';
 
 export interface Props {
   /** Título de la página (sin el nombre de marca; se añade solo). */
@@ -36,5 +37,5 @@ const imagenAbsoluta = new URL(imagen, site.url).href;
 <meta property="og:image" content={imagenAbsoluta} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={`${site.nombre}: ${site.titular}`} />
+<meta property="og:image:alt" content={`${site.nombre}: ${hero.titulo}`} />
 <meta name="twitter:card" content="summary_large_image" />

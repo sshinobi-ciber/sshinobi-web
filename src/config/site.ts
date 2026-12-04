@@ -26,8 +26,8 @@ export const site = {
   locale: 'es_ES',
 
   /**
-   * [PROVISIONAL] Titular para buscadores y redes: <title> de la portada, Open Graph
-   * e imagen para compartir. Lleva la ubicación por SEO. El h1 visible está en
+   * [PROVISIONAL] Titular para buscadores y redes: <title> de la portada y og:title.
+   * Lleva la ubicación por SEO. La imagen para compartir usa hero.titulo. El h1 visible está en
    * src/content/inicio.ts (hero.titulo).
    */
   titular: 'Ciberseguridad cercana para negocios de Pamplona y Navarra',
