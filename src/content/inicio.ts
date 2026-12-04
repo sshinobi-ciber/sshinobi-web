@@ -130,10 +130,11 @@ export const comoTrabajo = {
 
 /** Bloque corto «Hablemos» al final de la portada: enlaza a /contacto. */
 export const hablemos = {
-  etiqueta: '03 · contacto',
-  titulo: 'Hablemos',
+  etiqueta: '03 · hablemos',
+  /** Frase destacada del bloque (h2). */
+  titulo: 'Que la ciberseguridad no te frene.',
   /** [PROVISIONAL] */
-  texto: 'Cuéntame qué te preocupa y vemos juntos por dónde empezar. En persona, en Pamplona y Navarra.',
+  texto: 'Cuéntame qué te preocupa y vemos juntos por dónde empezar.',
   cta: 'Cuéntame tu caso',
   ctaSecundario: 'Conóceme',
 };
