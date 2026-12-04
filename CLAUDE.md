@@ -10,6 +10,7 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - Qué **no** hago: SOC, monitorización 24/7 ni análisis forense. No se insinúa en ningún texto.
 - No se usa la palabra "consultoría".
 - Zona: **solo presencial en Pamplona y Navarra**. No se menciona el trabajo en remoto.
+- En los textos visibles, Pamplona y Navarra salen solo en la etiqueta pequeña sobre el título de la portada, en la sección de zona de `/contacto` y en el pie. Para SEO se mantienen en el `title`, la meta description, el JSON-LD y la imagen para compartir.
 
 ## Regla de honestidad (la más importante)
 
@@ -53,11 +54,15 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - Prohibido el cliché hacker: nada de lluvia de código, verde Matrix, calaveras ni capuchas.
 - Tipografía autoalojada: **Inter** (variable) para el texto y **JetBrains Mono** para los detalles técnicos.
 - El logo es un placeholder SVG en `src/assets/logo.svg` y se puede sustituir.
+- En pantallas anchas (≥ 90rem), solo con CSS en `global.css`: rejilla de puntos tenue, resplandor cian, líneas guía verticales y etiquetas mono en los márgenes (`// sshinobi` y `// ciberseguridad`), ocultas a lectores de pantalla. No afecta a móvil.
+- Imagen para compartir (`public/og-image.png`, 1200×630) e iconos se regeneran con `npm run og` y `npm run iconos`; no se editan a mano.
 
 ## Restricciones técnicas (innegociables)
 
 - Astro con sitio 100 % estático, TypeScript `strictest` y CSS propio, sin frameworks CSS pesados.
 - Despliegue en Cloudflare Workers (solo archivos estáticos, `wrangler.jsonc`) desde GitHub. **No se hace push ni despliegue sin que el dueño lo pida.**
+  - Build: `npm run build` (incluye `astro check`). Despliegue: `npx wrangler deploy`. Node 24 (`.node-version`).
+  - GitHub Actions (`.github/workflows/comprobar.yml`) comprueba tipos y build en cada push, con acciones fijadas por hash y sin secretos.
 - Cero trackers, analítica, scripts de terceros, CDNs y fuentes externas. Sin cookies.
 - CSP estricta sin `'unsafe-inline'`:
   - no se usan `<style>` ni `<script>` ejecutables dentro del HTML, ni atributos `style=""` u `on*=""`;
@@ -113,6 +118,20 @@ Blog, modo terminal, analítica, mascota o minijuego, talleres y bot de contacto
 - Una sección nueva = un componente en `src/components/sections/<página>/`, sus textos en `src/content/<página>.ts` y, si es una página, su entrada en la navegación de `site.ts`.
 - El blog usará *content collections* en `src/content/blog/`.
 - No se publican rutas vacías.
+
+## Estado actual (5 de diciembre de 2026)
+
+Hecho (fase 1 y mejoras): portada, `/sobre-mi`, `/contacto`, `/retos` (oculta), páginas legales (con `noindex`), 404 propia, favicon, imagen para compartir, `security.txt`, fondo de pantallas anchas, workflow de GitHub Actions y configuración de Workers. Lighthouse 100 y axe sin infracciones en las comprobaciones hechas. Aún no se ha desplegado.
+
+Falta, a cargo del dueño:
+
+- `[PENDIENTE]` Rellenar `src/content/retos.json`, poner `perfiles.hackTheBox` en `site.ts` y cambiar `publicar` a `true`.
+- `[PENDIENTE]` URL de GitHub en `perfiles.github`.
+- `[PENDIENTE]` Correo profesional en `src/config/seguridad.ts` (hasta entonces `security.txt` no se despliega).
+- `[DECIDIR]` Canal de contacto en `src/config/contacto.ts` (ahora `placeholder`).
+- `[PENDIENTE]` Datos de `src/config/legal.ts`, revisión del gestor y después `indexable: true`.
+- `[PROVISIONAL]` Todos los textos de `src/content/`.
+- `[DECIDIR]` «Puntuación total» de `/retos` es la suma de puntos de los eventos CTF; si se quieren los puntos generales del perfil, se añade un campo.
 
 ## Git
 
