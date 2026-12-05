@@ -95,3 +95,22 @@ Tomadas durante el trabajo:
 - **Las tarjetas de «Hoy» van una debajo de otra también en escritorio:** en tres columnas, dentro del ancho del texto, quedaban demasiado estrechas.
 - **La foto va en la cabecera** (`src/assets/foto.jpg`, el mismo mecanismo que antes). Si no existe, no se pinta nada: sin hueco vacío visible.
 - **El terminal sigue a la página:** `historia.txt` y `formacion.txt` se sustituyen por `recorrido.txt`, `lo-que-se-hacer.txt` y `fuera-del-teclado.txt`, generados de los mismos textos sin las marcas de negrita.
+
+## Animación del recorrido (rama `sobre-mi-animacion`)
+
+- **La «línea de lectura» es el centro de la pantalla.**
+  - La lista y cada etapa tienen una línea de tiempo con nombre (`view-timeline`) y `view-timeline-inset: 50% 50%`: la ventana se reduce a la franja central.
+  - El relleno de la línea llega exactamente hasta el centro. Medido en Edge, coincide con el cálculo en cada posición.
+  - Un nodo se enciende cuando su etapa cruza el centro.
+  - «Etapa actual» es la que está cruzando el centro: solo su nodo lleva halo.
+- **El relleno se recorta con `clip-path` en vez de escalarse.** Así el degradado del final de la línea se queda abajo en lugar de comprimirse.
+- **El nodo encendido es un círculo cian relleno.**
+  - Apagado: borde gris y fondo de la página.
+  - Halo: dos sombras cian de baja opacidad (4 px de anillo y 10 px de brillo), sin parpadeos: la transición va ligada al scroll, no al tiempo.
+- **Sin soporte o con movimiento reducido, el estado por defecto es el «final»:** línea entera en cian (al 80 %) y todos los nodos encendidos, sin halo. El efecto solo apaga lo que aún no se ha recorrido.
+- **Separadores como pseudo-elementos sin contenido, no como `<span aria-hidden>`.**
+  - Dentro de un `<ol>` solo puede haber `<li>`. Un pseudo-elemento sin texto tampoco existe para los lectores de pantalla.
+  - Son una raya de 1 px que se apaga hacia la derecha. Empiezan donde empieza el texto, a 27 px de la línea en móvil y a 43 px en escritorio.
+- **La etiqueta del solape lleva `aria-hidden`,** como las demás etiquetas mono, porque la petición pedía que los textos no cambiaran para los lectores de pantalla. La información no se pierde: los años («2020 – 2023» y «2023 – 2024») ya muestran el solape.
+- **El terminal no muestra la etiqueta del solape:** `recorrido.txt` se queda como estaba, con los años.
+- **`overflow-clip-margin` pasa de 8 a 16 px** para que el halo de los nodos no se corte en el borde izquierdo. Comprobado sin scroll horizontal a 360, 390 y 1280 px.
