@@ -4,12 +4,20 @@
  * En móvil, el menú es un <details>: funciona sin JavaScript.
  * «Modo terminal» es un enlace a /terminal; con JavaScript abre el terminal en un
  * diálogo y descarga su código solo entonces (src/scripts/terminal/abrir.ts).
+ * Si hay entradas del blog publicadas, deja su ficha en un bloque JSON (no ejecutable)
+ * para la carpeta blog/ del terminal (ver DECISIONES.md).
  */
 import Logo from './Logo.astro';
 import { site } from '../config/site';
 import { rutaLimpia } from '../lib/ruta';
-import { navegacionVisible } from '../lib/navegacion';
+import { filtrarNavegacion } from '../lib/navegacion';
+import { retos } from '../lib/retos';
+import { entradasParaTerminal } from '../lib/blog-coleccion';
+import { jsonParaHtml } from '../lib/blog';
 import { interfaz } from '../content/terminal';
+
+const blogTerminal = await entradasParaTerminal();
+const navegacionVisible = filtrarNavegacion(site.navegacion, { retos: retos.publicar, blog: blogTerminal.length > 0 });
 
 // Ruta actual limpia, para marcar el enlace activo (aria-current).
 const rutaActual = rutaLimpia(Astro.url.pathname);
@@ -49,6 +57,7 @@ const enTerminal = esActual('/terminal');
       </nav>
     </details>
   </div>
+  {blogTerminal.length > 0 && <script type="application/json" data-blog-terminal set:html={jsonParaHtml(blogTerminal)} />}
 </header>
 
 <script>

@@ -38,6 +38,7 @@ export function fuentes(cambios: Partial<FuentesSistema> = {}): FuentesSistema {
     canal: { canal: 'placeholder' },
     terminal,
     retos: null,
+    blog: null,
     ...cambios,
   };
 }

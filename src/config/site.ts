@@ -51,12 +51,14 @@ export const site = {
 
   /**
    * Navegación principal. Las páginas que aún no se publican se filtran en
-   * src/lib/navegacion.ts (p. ej. /retos mientras "publicar" sea false).
+   * src/lib/navegacion.ts (/retos mientras "publicar" sea false y /blog mientras no
+   * haya ninguna entrada publicada).
    */
   navegacion: [
     { etiqueta: 'Inicio', href: '/' },
     { etiqueta: 'Sobre mí', href: '/sobre-mi' },
     { etiqueta: 'Retos', href: '/retos' },
+    { etiqueta: 'Blog', href: '/blog' },
     { etiqueta: 'Contacto', href: '/contacto' },
   ] satisfies EnlaceNav[] as EnlaceNav[],
 } as const;

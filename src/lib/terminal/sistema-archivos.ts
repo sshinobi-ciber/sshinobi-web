@@ -13,10 +13,12 @@ import type * as TextosSobreMi from '../../content/sobre-mi.ts';
 import type * as TextosContacto from '../../content/contacto.ts';
 import type * as TextosRetos from '../../content/retos.ts';
 import type * as TextosTerminal from '../../content/terminal.ts';
+import type * as TextosBlog from '../../content/blog.ts';
 import type { Contacto } from '../../config/contacto.ts';
 import type { Perfiles } from '../../config/site.ts';
 import type { Retos } from '../retos.ts';
 import { PENDIENTE } from '../pendiente.ts';
+import { fechaLegible, rutaEntrada, type EntradaTerminal } from '../blog.ts';
 import { enlace, tenue, texto, titulo, vacia, type Linea } from './salida.ts';
 
 // --- Árbol ---------------------------------------------------------------------
@@ -108,6 +110,14 @@ export interface FuentesSistema {
   terminal: Pick<typeof TextosTerminal, 'archivos' | 'canal' | 'enlaces'>;
   /** null = /retos no está publicada: la carpeta retos/ no existe. */
   retos: FuentesRetos | null;
+  /** null o sin entradas = no hay entradas publicadas: la carpeta blog/ no existe. */
+  blog: FuentesBlog | null;
+}
+
+export interface FuentesBlog {
+  /** Fichas ya validadas (src/lib/blog.ts → leerEntradasTerminal). Solo entradas publicadas. */
+  entradas: readonly EntradaTerminal[];
+  textos: Pick<typeof TextosBlog, 'textos'>;
 }
 
 /** Cabecera común de cada archivo: «# Título» y una línea en blanco. */
@@ -263,8 +273,27 @@ function carpetaRetos(r: FuentesRetos, nombres: FuentesSistema['terminal']['arch
   ]);
 }
 
+/** blog/<slug>.txt: la ficha de cada entrada (la misma que en /blog) y el enlace al artículo. */
+function carpetaBlog({ entradas, textos: { textos } }: FuentesBlog): Carpeta {
+  return carpeta(
+    entradas.map((e) => [
+      `${e.slug}.txt`,
+      archivo([
+        ...cabecera(e.titulo),
+        texto(e.descripcion),
+        vacia(),
+        tenue(`${fechaLegible(new Date(`${e.fecha}T00:00:00Z`))} · ${textos.lectura(e.minutos)}`),
+        ...(e.etiquetas.length > 0 ? [tenue(e.etiquetas.map((t) => `#${t}`).join(' '))] : []),
+        vacia(),
+        // El slug ya está validado contra SLUG; rutaEntrada lo vuelve a comprobar.
+        enlace(textos.leer, rutaEntrada(e.slug)),
+      ]),
+    ]),
+  );
+}
+
 /** Nombres de las carpetas de primer nivel (coinciden con las páginas de la web). */
-export const CARPETAS = { inicio: 'inicio', sobreMi: 'sobre-mi', contacto: 'contacto', retos: 'retos' } as const;
+export const CARPETAS = { inicio: 'inicio', sobreMi: 'sobre-mi', contacto: 'contacto', retos: 'retos', blog: 'blog' } as const;
 
 /** Construye el árbol completo. Es inmutable: el terminal es de solo lectura. */
 export function construirSistema(f: FuentesSistema): Carpeta {
@@ -274,5 +303,6 @@ export function construirSistema(f: FuentesSistema): Carpeta {
     [CARPETAS.contacto, carpetaContacto(f)],
   ];
   if (f.retos) hijos.push([CARPETAS.retos, carpetaRetos(f.retos, f.terminal.archivos.retos)]);
+  if (f.blog && f.blog.entradas.length > 0) hijos.push([CARPETAS.blog, carpetaBlog(f.blog)]);
   return carpeta(hijos);
 }

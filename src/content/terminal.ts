@@ -2,7 +2,8 @@
  * Textos del modo terminal (/terminal y el diálogo que abre la cabecera).
  *
  * Todo [PROVISIONAL]. El contenido de los «archivos» NO va aquí: se genera a partir
- * de los textos de cada página (inicio.ts, sobre-mi.ts, contacto.ts, retos.ts).
+ * de los textos de cada página (inicio.ts, sobre-mi.ts, contacto.ts, retos.ts) y de las
+ * entradas publicadas del blog (src/content/blog/).
  * Es una simulación: no ejecuta nada, no hace peticiones de red y no guarda datos.
  * Mismas reglas de tono que el resto de la web (ver CLAUDE.md).
  */

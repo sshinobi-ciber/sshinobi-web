@@ -4,6 +4,7 @@ import { buscar, construirSistema, lineasCanal, resolver, rutaTexto } from '../.
 import { canal } from '../../src/content/contacto.ts';
 import { situaciones } from '../../src/content/inicio.ts';
 import * as terminal from '../../src/content/terminal.ts';
+import * as textosBlog from '../../src/content/blog.ts';
 import { fuentes, retosDePrueba } from './fuentes.ts';
 
 test('resolver entiende ~, /, . y ..', () => {
@@ -94,4 +95,18 @@ test('canal.txt enlaza a /contacto salvo si el canal ya es el formulario', () =>
   };
   assert.equal(enlaces({}), 1);
   assert.equal(enlaces({ canal: { canal: 'formulario', accion: 'https://ejemplo.com/enviar' } }), 1);
+});
+
+test('blog/ solo existe si hay entradas publicadas y cada ficha enlaza a su entrada', () => {
+  assert.equal(buscar(construirSistema(fuentes()), ['blog']), null);
+  assert.equal(buscar(construirSistema(fuentes({ blog: { entradas: [], textos: textosBlog } })), ['blog']), null);
+  const entradas = [{ slug: 'copias', titulo: 'Copias', descripcion: 'Desc', fecha: '2026-12-05', etiquetas: ['pymes'], minutos: 3 }];
+  const raiz = construirSistema(fuentes({ blog: { entradas, textos: textosBlog } }));
+  const ficha = buscar(raiz, ['blog', 'copias.txt']);
+  assert.ok(ficha?.tipo === 'archivo');
+  const textos = ficha.lineas.flatMap((l) => ('texto' in l ? [l.texto] : []));
+  assert.ok(textos.includes('5 de diciembre de 2026 · 3 min de lectura'));
+  assert.ok(textos.includes('#pymes'));
+  const enlaces = ficha.lineas.flatMap((l) => (l.tipo === 'enlace' ? [l.href] : []));
+  assert.deepEqual(enlaces, ['/blog/copias']);
 });
