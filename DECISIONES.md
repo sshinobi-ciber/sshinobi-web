@@ -65,3 +65,33 @@ Revisadas todas las páginas en móvil (390 px) y escritorio (1280 px), con el b
 - **SEO de 63–66 en `/retos`, `/aviso-legal`, `/privacidad` y `/404`:** solo por el `noindex`, que es intencionado. La 404 da 63 y no 66 porque, sin canonical, Lighthouse reparte los pesos de otra forma; la única auditoría que falla es la misma (`is-crawlable`).
 - **Lighthouse no audita una URL inexistente** (responde 404, `ERRORED_DOCUMENT_REQUEST`). Se auditó `/404`, que sirve el mismo HTML.
 - **Lighthouse marca «recursos que bloquean el renderizado» en todas las páginas:** el CSS va en varios archivos pequeños (base, cabecera de página y página). No es una regresión y no baja la nota. Juntarlos exigiría tocar cómo Astro divide el CSS, sin ganancia medible. No se cambia.
+
+## Página /sobre-mi por etapas (rama `sobre-mi`)
+
+Decididas por el dueño al empezar:
+
+- **Forense y reversing**: se mencionan como práctica en retos CTF. La tarjeta dice expresamente que no es un servicio.
+- **Formación**: se acepta la redacción «ISO/IEC 27001, SGSI y protección de datos (RGPD), estudiados y practicados en el grado. Todavía sin certificaciones oficiales.» (añadida a CLAUDE.md).
+
+Tomadas durante el trabajo:
+
+- **Retos y perfiles juntos en «Dónde practico».**
+  - La tarjeta de retos y los perfiles van en una sola sección, que no aparece si no hay nada que mostrar.
+  - Motivo: con dos secciones opcionales seguidas, la numeración de las etiquetas (`// 05`, `// 06`) tendría huecos según cuál estuviera visible.
+- **La sección «Formación» desaparece.**
+  - Su contenido está ahora en la etapa «Hoy» y en «Lo que sé hacer».
+  - La aclaración «todavía sin certificaciones oficiales» sigue visible en los dos sitios.
+- **Párrafos de las etapas.** Los textos largos de las etapas 1, 2 y 3 se han partido en párrafos, sin cambiar ninguna palabra. No se usa `<details>`: el recorrido se lee de corrido y el efecto de scroll necesita el texto visible.
+- **Textos breves que no venían en la petición**, marcados `[PROVISIONAL]`:
+  - la entradilla de la cabecera;
+  - el texto de «Hacking ético y web», que resume las etapas;
+  - «Cuando no estoy delante de un ordenador:»;
+  - «Leer la guía» como texto del enlace.
+- **Idiomas:** solo la lista, sin frase introductoria, para no afirmar nada que no se haya dicho (por ejemplo, en qué idiomas se atiende).
+- **Efecto de scroll:**
+  - La entrada solo desliza, con opacidad completa. Con desvanecido de entrada, el texto que asoma por abajo tiene poco contraste. Lighthouse lo detectó en escritorio (1,48:1).
+  - El desvanecido queda para la salida por arriba. Como `view()` respeta el `scroll-padding` de la página, el texto desaparece justo al pasar bajo la cabecera fija.
+  - Se usan propiedades sueltas (`animation-name`, `animation-timeline`…) en vez del atajo `animation`. El minificador de CSS juntaba el atajo y `animation-timeline` en una declaración que el navegador descarta, y reescribía mal `animation-range`. Comprobado en Edge.
+- **Las tarjetas de «Hoy» van una debajo de otra también en escritorio:** en tres columnas, dentro del ancho del texto, quedaban demasiado estrechas.
+- **La foto va en la cabecera** (`src/assets/foto.jpg`, el mismo mecanismo que antes). Si no existe, no se pinta nada: sin hueco vacío visible.
+- **El terminal sigue a la página:** `historia.txt` y `formacion.txt` se sustituyen por `recorrido.txt`, `lo-que-se-hacer.txt` y `fuera-del-teclado.txt`, generados de los mismos textos sin las marcas de negrita.
