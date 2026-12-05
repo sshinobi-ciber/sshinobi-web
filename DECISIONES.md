@@ -113,4 +113,4 @@ Tomadas durante el trabajo:
   - Son una raya de 1 px que se apaga hacia la derecha. Empiezan donde empieza el texto, a 27 px de la línea en móvil y a 43 px en escritorio.
 - **La etiqueta del solape lleva `aria-hidden`,** como las demás etiquetas mono, porque la petición pedía que los textos no cambiaran para los lectores de pantalla. La información no se pierde: los años («2020 – 2023» y «2023 – 2024») ya muestran el solape.
 - **El terminal no muestra la etiqueta del solape:** `recorrido.txt` se queda como estaba, con los años.
-- **`overflow-clip-margin` pasa de 8 a 16 px** para que el halo de los nodos no se corte en el borde izquierdo. Comprobado sin scroll horizontal a 360, 390 y 1280 px.
+- **La lista ya no lleva `overflow-x: clip`.** Recortaba el halo de los nodos por la izquierda, porque están en su borde; ampliar `overflow-clip-margin` no sirvió, ya que con recorte en un solo eje no se aplica. El recorte no hacía falta: el deslizamiento de los títulos va hacia la izquierda y no sale de la lista, y lo que sobresale por la izquierda no crea scroll. Comprobado sin scroll horizontal a 360, 390 y 1280 px.
