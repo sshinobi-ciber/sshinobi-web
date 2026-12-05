@@ -4,12 +4,13 @@
  * peticiones de red, no guarda nada fuera de la memoria y no ejecuta nada real.
  *
  * Seguridad:
- * - Solo existen los comandos de COMANDOS (y los huevos de pascua), buscados en un Map.
+ * - Solo existen los comandos de COMANDOS, buscados en un Map, y los huevos de pascua,
+ *   que se comparan palabra a palabra con su patrón y solo devuelven texto.
  * - Los argumentos se validan contra listas cerradas: rutas del árbol ficticio,
  *   y páginas publicadas. Lo que escribe el usuario nunca se usa
  *   para construir una URL; solo se devuelve como texto, que la vista pinta con textContent.
  */
-import { COMANDOS, HUEVOS, type Comando } from '../../content/terminal.ts';
+import { COMANDOS, type Comando } from '../../content/terminal.ts';
 import type * as TextosTerminal from '../../content/terminal.ts';
 import { error, tenue, texto, vacia, type Linea } from './salida.ts';
 import { buscar, resolver, rutaTexto, type Carpeta } from './sistema-archivos.ts';
@@ -204,7 +205,14 @@ export function crearInterprete(d: DatosInterprete): Interprete {
     ['exit', (args) => sinArgumentos('exit', args, () => ({ lineas: [tenue(mensajes.saliendo)], accion: { tipo: 'salir' } }))],
   ]);
 
-  const huevos: ReadonlyMap<string, readonly string[]> = new Map(HUEVOS.map((h) => [h, d.textos.huevos[h]]));
+  // Patrones partidos en palabras, del más largo al más corto: gana el más concreto.
+  const huevos = d.textos.huevos
+    .map((h) => ({ palabras: h.patron.toLowerCase().split(/\s+/), respuesta: h.respuesta }))
+    .sort((a, b) => b.palabras.length - a.palabras.length);
+
+  function huevo(palabras: readonly string[]): readonly string[] | undefined {
+    return huevos.find((h) => h.palabras.length <= palabras.length && h.palabras.every((p, i) => palabras[i] === p))?.respuesta;
+  }
 
   function ejecutar(entrada: string): Resultado {
     const limpia = entrada.trim();
@@ -217,11 +225,11 @@ export function crearInterprete(d: DatosInterprete): Interprete {
     // El nombre y los argumentos se comparan en minúsculas; echo recibe el texto tal cual.
     const [primero = '', ...originales] = limpia.split(/\s+/);
     const nombre = primero.toLowerCase();
-    const args = nombre === 'echo' ? originales : originales.map((a) => a.toLowerCase());
+    const minusculas = originales.map((a) => a.toLowerCase());
+    const respuesta = huevo([nombre, ...minusculas]);
+    if (respuesta) return soloLineas(...respuesta.map(texto));
     const comando = comandos.get(nombre as Comando);
-    if (comando) return comando(args);
-    const huevo = huevos.get(nombre);
-    if (huevo) return soloLineas(...huevo.map(texto));
+    if (comando) return comando(nombre === 'echo' ? originales : minusculas);
     return soloLineas(error(mensajes.desconocido(nombre)));
   }
 

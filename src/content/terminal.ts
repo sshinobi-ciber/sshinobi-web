@@ -27,10 +27,6 @@ export const COMANDOS = [
 ] as const;
 export type Comando = (typeof COMANDOS)[number];
 
-/** Huevos de pascua: responden, pero no salen en `help` ni en el autocompletado. */
-export const HUEVOS = ['sudo', 'rm'] as const;
-export type Huevo = (typeof HUEVOS)[number];
-
 export const seo = {
   titulo: 'Modo terminal',
   /** [PROVISIONAL] */
@@ -136,11 +132,31 @@ export const enlaces = {
   situacion: 'Contarme esta situación',
 };
 
-/** Huevos de pascua. Originales y sin contenido de terceros. [PROVISIONAL] */
-export const huevos: Record<Huevo, string[]> = {
-  sudo: ['Buen intento. Aquí nadie es root: todo es de solo lectura.'],
-  rm: ['Nada que borrar: este sistema es de solo lectura.', 'Y en el de verdad, mejor con una copia de seguridad antes.'],
-};
+/** Un huevo de pascua: un patrón de comando y lo que responde. */
+export interface Huevo {
+  /** Primeras palabras de la entrada, en minúsculas y separadas por un espacio. */
+  readonly patron: string;
+  readonly respuesta: readonly string[];
+}
+
+/**
+ * Huevos de pascua. Añadir uno es añadir una línea.
+ * - Encaja si la entrada empieza por las palabras del patrón (sin distinguir mayúsculas).
+ *   Si encajan varios, gana el más largo («sudo su» antes que «sudo»).
+ * - Tienen prioridad sobre los comandos, así que un patrón nunca debe ser un comando
+ *   suelto (los tests lo comprueban). No salen en help ni en el autocompletado.
+ * - Son solo mensajes: no ejecutan nada ni explican ataques reales.
+ * Originales y sin contenido de terceros. [PROVISIONAL]
+ */
+export const huevos: readonly Huevo[] = [
+  { patron: 'sudo', respuesta: ['Muy bien intentado, pero no es el caso: aquí nadie es root.', 'Este sistema es de solo lectura, también para mí.'] },
+  { patron: 'sudo su', respuesta: ['Pedir permiso para pedir permiso. Muy bien intentado, pero no es el caso.', 'Sigues siendo invitado, y se está muy bien.'] },
+  { patron: 'sudo -i', respuesta: ['Muy bien intentado, pero no es el caso: no hay ninguna sesión de root que abrir.'] },
+  { patron: 'su', respuesta: ['¿Cambiar de usuario? Muy bien intentado, pero no es el caso.', 'Aquí solo existe invitado.'] },
+  { patron: 'chmod +s', respuesta: ['Muy bien intentado, pero no es el caso: aquí no se cambian permisos.', 'Todo es de solo lectura, archivo por archivo.'] },
+  { patron: 'chmod u+s', respuesta: ['Muy bien intentado, pero no es el caso: aquí no se cambian permisos.', 'Todo es de solo lectura, archivo por archivo.'] },
+  { patron: 'rm', respuesta: ['Nada que borrar: este sistema es de solo lectura.', 'Y en el de verdad, mejor con una copia de seguridad antes.'] },
+];
 
 /** Nombres de los «archivos» del sistema ficticio. */
 export const archivos = {

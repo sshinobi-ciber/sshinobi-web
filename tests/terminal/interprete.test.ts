@@ -26,9 +26,10 @@ const textos = (r: Resultado): string[] =>
 const esError = (r: Resultado) => r.lineas.length > 0 && r.lineas.every((l) => l.tipo === 'error');
 
 test('help lista todos los comandos de la lista cerrada y ningún huevo de pascua', () => {
-  const salida = textos(nuevo().ejecutar('help')).join('\n');
-  for (const c of terminal.COMANDOS) assert.ok(salida.includes(terminal.ayuda[c].uso), c);
-  for (const h of terminal.HUEVOS) assert.ok(!salida.includes(h), h);
+  const lineas = textos(nuevo().ejecutar('help'));
+  for (const c of terminal.COMANDOS) assert.ok(lineas.some((l) => l.startsWith(terminal.ayuda[c].uso)), c);
+  const listados = new Set(lineas.map((l) => l.split(' ')[0]));
+  for (const h of terminal.huevos) assert.ok(!listados.has(h.patron.split(' ')[0]), h.patron);
 });
 
 test('un comando desconocido sugiere help y no rompe nada', () => {
@@ -140,12 +141,36 @@ test('clear, exit y date', () => {
   assert.match(textos(t.ejecutar('date'))[0] ?? '', /5 de diciembre de 2026/);
 });
 
-test('huevos de pascua', () => {
+test('cada huevo de pascua responde con su texto y no hace nada más', () => {
   const t = nuevo();
-  for (const h of terminal.HUEVOS) {
-    const r = t.ejecutar(`${h} -rf /`);
-    assert.ok(!esError(r), h);
-    assert.equal(r.accion, undefined);
+  for (const h of terminal.huevos) {
+    const r = t.ejecutar(`${h.patron.toUpperCase()} /bin/bash`);
+    assert.deepEqual(textos(r), [...h.respuesta], h.patron);
+    assert.equal(r.accion, undefined, h.patron);
+  }
+  assert.equal(t.prompt(), 'invitado@sshinobi:~$');
+});
+
+test('gana el patrón más largo y hay que encajar palabras enteras', () => {
+  const t = nuevo();
+  const respuesta = (patron: string) => terminal.huevos.find((h) => h.patron === patron)?.respuesta;
+  assert.deepEqual(textos(t.ejecutar('sudo su')), respuesta('sudo su'));
+  assert.deepEqual(textos(t.ejecutar('sudo ls')), respuesta('sudo'));
+  assert.deepEqual(textos(t.ejecutar('su -')), respuesta('su'));
+  assert.ok(esError(t.ejecutar('chmod 777 inicio')));
+  assert.ok(esError(t.ejecutar('sus')));
+});
+
+test('los patrones son válidos y ninguno tapa un comando suelto', () => {
+  const comandos: readonly string[] = terminal.COMANDOS;
+  const vistos = new Set<string>();
+  for (const { patron, respuesta } of terminal.huevos) {
+    assert.match(patron, /^\S+( \S+)*$/, patron);
+    assert.equal(patron, patron.toLowerCase(), patron);
+    assert.ok(!comandos.includes(patron), patron);
+    assert.ok(!vistos.has(patron), `repetido: ${patron}`);
+    assert.ok(respuesta.length > 0, patron);
+    vistos.add(patron);
   }
 });
 
