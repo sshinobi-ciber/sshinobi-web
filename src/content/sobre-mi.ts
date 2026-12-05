@@ -174,7 +174,7 @@ export const codigoHonor = {
   principios: [
     {
       titulo: 'Honestidad',
-      texto: 'Te digo lo que sé y lo que no sé. Si algo se me queda grande, te lo digo.',
+      texto: 'Te digo lo que sé y lo que no sé. Si en ese momento algo supera mis medios, te lo digo y buscamos otra solución.',
     },
     {
       titulo: 'Confidencialidad',
@@ -186,7 +186,7 @@ export const codigoHonor = {
     },
     {
       titulo: 'Sin vender miedo',
-      texto: 'Te explico los riesgos tal como son, sin exagerarlos para convencerte.',
+      texto: 'Te explico los riesgos tal como son, sin inflarlos ni quitarles importancia.',
     },
   ] satisfies Principio[] as Principio[],
 };
