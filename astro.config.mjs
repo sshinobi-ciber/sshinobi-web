@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { legal } from './src/config/legal.ts';
+import { comprobarCsp } from './src/integraciones/comprobar-csp.ts';
 import { securityTxt } from './src/integraciones/security-txt.ts';
 import { retos } from './src/lib/retos.ts';
 import { filtroSitemap, rutasFueraDelSitemap } from './src/lib/sitemap.ts';
@@ -39,5 +40,7 @@ export default defineConfig({
     // /.well-known/security.txt (ver src/config/seguridad.ts)
     securityTxt(),
     sitemap({ filter: filtroSitemap(RUTAS_FUERA_DEL_SITEMAP) }),
+    // Hace fallar el build si dist/ tiene <style>, style="", on*="" o <script> en línea.
+    comprobarCsp(),
   ],
 });
