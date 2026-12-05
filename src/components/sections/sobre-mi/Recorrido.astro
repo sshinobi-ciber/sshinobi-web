@@ -254,18 +254,21 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
     }
   }
 
+  /*
+    Entrada: solo desliza desde la izquierda, con opacidad completa, para que el texto visible
+    nunca tenga poco contraste (el de abajo de la pantalla al cargar la página, por ejemplo).
+    Salida: se desvanece mientras cruza el borde superior.
+  */
   @keyframes etapa-aparece {
     entry 0% {
-      opacity: 0;
       translate: -2rem 0;
     }
 
     cover 25% {
-      opacity: 1;
       translate: 0 0;
     }
 
-    cover 80% {
+    exit 0% {
       opacity: 1;
     }
 
