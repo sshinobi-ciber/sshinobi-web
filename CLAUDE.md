@@ -7,7 +7,7 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - Marca: **SSHinobi** (Ángel Ochoa Castro), estudiante de 4º del grado en Ciberseguridad (UNIR), de Pamplona.
 - La web es un **portal de marca profesional**, no el catálogo de un servicio concreto. No se le pone nombre de servicio.
 - Qué hago: ciberseguridad preventiva y cercana para **autónomos y pymes**. Hacer ver el problema real y, caso por caso, aplicar políticas y contramedidas, una revisión básica pero útil, guía ante incidentes, concienciación y, si no hay web, hacerla estática y segura.
-- Qué **no** hago: SOC, monitorización 24/7 ni análisis forense. No se insinúa en ningún texto.
+- Qué **no** hago: SOC, monitorización 24/7 ni análisis forense. No se insinúa en ningún texto. Mencionar forense o reversing como **práctica en retos CTF** sí se permite (decidido), siempre dejando claro que no es un servicio.
 - No se usa la palabra "consultoría".
 - Zona: **solo presencial en Pamplona y Navarra**. No se menciona el trabajo en remoto.
 - En los textos visibles, Pamplona y Navarra salen solo en la etiqueta pequeña sobre el título de la portada, en la sección de zona de `/contacto` y en el pie. Para SEO se mantienen en el `title`, la meta description, el JSON-LD y la imagen para compartir.
@@ -20,7 +20,9 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 
 ## Formación y credibilidad (redacción exacta)
 
-- Redacción permitida: «formación y práctica en ISO 27001, SGSI y protección de datos (RGPD) durante el grado de Ciberseguridad», con tareas y trabajos prácticos.
+- Redacciones permitidas:
+  - «formación y práctica en ISO 27001, SGSI y protección de datos (RGPD) durante el grado de Ciberseguridad», con tareas y trabajos prácticos;
+  - «ISO/IEC 27001, SGSI y protección de datos (RGPD), estudiados y practicados en el grado. Todavía sin certificaciones oficiales.» (la usa `/sobre-mi`).
 - Todavía **no hay certificación oficial**.
 - Términos **prohibidos** para describirme: «certificado», «experto», «auditor», «años de experiencia en SGSI» y cualquier otro de ese estilo.
 
@@ -40,6 +42,8 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - `[PROVISIONAL]`: texto que se cambiará. Vive en `src/content/`, nunca escrito directamente en los componentes.
 - `[DECIDIR]`: decisión abierta del dueño de la marca.
 - `[PENDIENTE]`: dato que falta (por ejemplo, fiscal o legal). Se toma de `src/config/` y se muestra tal cual.
+- `[REVISAR]`: texto o dato que ha dado el dueño y que tiene que revisar él. Va en un comentario de `src/content/`, no en la web.
+- `**negrita**`: en los textos de `src/content/sobre-mi.ts` se marca así y se pinta con `<strong>` (`src/lib/negritas.ts`, sin `set:html`). Solo en lo clave. Una negrita sin cerrar hace fallar los tests y el build.
 
 ## Estética
 
@@ -102,7 +106,14 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 ## Páginas
 
 - `/`: frase del día (barra fina), hero, situaciones, cómo trabajo y bloque corto «Hablemos» que enlaza a `/contacto`.
-- `/sobre-mi`: historia, formación (redacción exacta), código de honor y perfiles (solo si están configurados).
+- `/sobre-mi`: presentación contada por etapas. Los textos están en `src/content/sobre-mi.ts` y la lógica en `src/lib/sobre-mi.ts`, con tests.
+  - Cabecera «Soy Ángel Ochoa y esto es SSHinobi.», con foto opcional (`src/assets/foto.jpg`; si no existe, no se pinta nada).
+  - «Mi recorrido»: 5 etapas en una línea vertical (`<ol>`). Cada una lleva etiqueta `// 0N · etapa`, años, título, texto y, opcionalmente, enlace, tarjetas y cierre. `solapaConAnterior` dibuja un corchete hacia la etapa anterior (2 y 3 se solapan en 2023).
+  - Efecto de scroll solo con CSS (`animation-timeline: view()`) como mejora progresiva: los años y el título entran deslizándose sin bajar la opacidad y se desvanecen al salir por arriba. Con `prefers-reduced-motion` o sin soporte, todo se ve estático. Se escriben propiedades sueltas, no el atajo `animation`, porque el minificador lo rompe.
+  - «Lo que sé hacer», «Fuera del teclado» y el código de honor.
+  - «Dónde practico» agrupa la tarjeta de retos (solo si `publicar` es `true`) y los perfiles con URL. Si no hay ninguna de las dos cosas, no aparece.
+  - Cierre «Cuéntame tu caso» hacia `/contacto`.
+  - No se inventan datos, fechas ni cifras de la historia. No se menciona el COVID ni el nombre del restaurante de Irlanda.
 - `/contacto`: canal configurable, qué contarme, qué pasa después y zona (Pamplona y Navarra, presencial).
 - Las tarjetas de situación llevan a `/contacto?situacion=<id>`; el id se valida contra la lista cerrada de `inicio.ts`.
 - `/retos`: estadísticas de Hack The Box (perfil, máquinas por dificultad, challenges por categoría, eventos CTF, fecha de actualización y enlace al perfil oficial).
@@ -165,7 +176,11 @@ En la rama `fase-2` (parte de `fase-2-terminal`), sin fusionar con `main`:
 - Modo terminal (`/terminal` y diálogo desde la cabecera), «de verdad»: contenido en archivos, `echo`, `id`, `hostname`, `uname` y huevos de pascua dirigidos por datos.
 - Blog en Markdown (`/blog`, `/blog/<slug>`, RSS), oculto mientras no haya entradas publicadas. Solo hay una entrada de ejemplo en borrador.
 - La 404 ya no declara canonical.
-- 67 tests de la lógica pura con `node --test`.
+
+En la rama `sobre-mi` (parte de `fase-2`), sin fusionar:
+
+- `/sobre-mi` reestructurada por etapas (ver «Páginas»), con la carpeta `sobre-mi/` del terminal adaptada: `recorrido.txt`, `lo-que-se-hacer.txt`, `fuera-del-teclado.txt`, `codigo-de-honor.txt` y `perfiles.txt`.
+- 77 tests de la lógica pura con `node --test`.
 - `SEGURIDAD.md`: auditoría de seguridad (cero peticiones externas). Resueltos:
   - R1: `wrangler` 4.171.0, `npm audit` con 0 vulnerabilidades;
   - R2: comprobación de la CSP en el build;
@@ -174,7 +189,7 @@ En la rama `fase-2` (parte de `fase-2-terminal`), sin fusionar con `main`:
 - `DECISIONES.md`: decisiones tomadas sin supervisión, con su motivo.
 - Lighthouse 12.8.2 y axe-core 4.14.1 en todas las páginas, en móvil y escritorio (con una entrada de blog de prueba):
   - 100 en rendimiento, accesibilidad y buenas prácticas, salvo `/terminal` en móvil (99, igual que antes de los cambios);
-  - SEO 100 en las indexables;
+  - SEO 100 en las indexables (antes de cerrar `connect-src`; ahora 92, ver «Falta»);
   - axe sin infracciones, también con el terminal abierto.
 
 Falta, a cargo del dueño:
@@ -194,6 +209,9 @@ Falta, a cargo del dueño:
   - R7: correo de `security.txt`;
   - R9–R11: configuración de Cloudflare, DNS y correo.
 - `[PENDIENTE]` Activar en GitHub *Dependabot alerts* y *security updates* cuando el repositorio esté subido.
+- `[REVISAR]` Textos de `/sobre-mi` marcados en `src/content/sobre-mi.ts`: niveles de idiomas y el enlace acortado de la guía (mejor la URL completa).
+- `[DECIDIR]` Lighthouse da SEO 92 en todas las páginas porque `connect-src 'none'` (R3) le impide descargar `robots.txt`: lo pide con `fetch` desde la página. Los buscadores lo leen sin problema (responde 200). Con `connect-src 'self'` vuelve a 100.
+- `[DECIDIR]` Fusionar la rama `sobre-mi` después de revisarla.
 - `[DECIDIR]` «Puntuación total» de `/retos` es la suma de puntos de los eventos CTF; si se quieren los puntos generales del perfil, se añade un campo.
 
 ## Git
