@@ -23,3 +23,30 @@ Decisiones tomadas sin supervisión durante el trabajo autónomo del 5 de diciem
 - **Solo informe.** Las propuestas (actualizar `wrangler`, endurecer `connect-src`, Trusted Types, Dependabot…) quedan en `SEGURIDAD.md` sin aplicar. Motivo: la tarea pedía no cambiar cabeceras ni CSP, y actualizar dependencias es una decisión del dueño.
 - **Herramientas fuera del proyecto y con versión fijada:** Lighthouse 12.8.2 con `npx -y lighthouse@12.8.2`; axe-core 4.14.1 y puppeteer-core 26.0.0 en una carpeta temporal, con Edge. No se usa `@axe-core/cli` porque necesita un chromedriver que case con el navegador; inyectar axe-core con puppeteer da el mismo resultado sin descargar más binarios.
 - **`npm audit` sí consulta el registro de npm.** Solo envía la lista de paquetes del `package-lock.json`, sin datos personales.
+
+## Tarea 3: SEO técnico
+
+Revisado sobre `dist/` con y sin entradas del blog publicadas:
+
+- `title` y description únicos en cada página;
+- canonical y `og:url` iguales;
+- `og:title` y `og:description` iguales a los de la página;
+- un solo `h1` y `lang="es-ES"`;
+- JSON-LD válido;
+- ningún enlace interno roto;
+- el sitemap sin páginas `noindex` ni URLs que no existan.
+
+**Corregido (error objetivo):**
+
+- **La página 404 declaraba `canonical` y `og:url` = `https://sshinobi.com/404`.** Esa plantilla se sirve en cualquier URL inexistente, y `/404` responde **200**: cada error apuntaba como canónica a un «soft 404». Ahora la 404 no lleva canonical ni `og:url` (prop `canonica={false}` en `SEO.astro`).
+
+**Opinable (sin cambiar):**
+
+- **Título de la portada: 69 caracteres** (`SSHinobi · Ciberseguridad cercana para negocios de Pamplona y Navarra`). Google suele cortar hacia los 60, así que se vería «…Pamplona y Nav…». Es texto de marca (`site.titular`) y no se toca. Si se quiere acortar, una opción es quitar «SSHinobi · » del principio en la portada.
+- **Títulos de las entradas del blog:** el esquema admite hasta 90 caracteres y se añade « · SSHinobi». La guía del README recomienda ahora no pasar de unos 55. No se baja el límite del esquema para no rechazar títulos que el dueño quiera largos.
+- **Descriptions cortas en `/404` (31) y `/aviso-legal` (39).** Ambas llevan `noindex`, así que no influyen en los buscadores. La de `/aviso-legal` es de una página legal y no se toca.
+- **`/terminal` es indexable pero no está en el sitemap.** Ya estaba decidido (CLAUDE.md): es otra forma de ver el mismo contenido.
+- **El sitemap no lleva `<lastmod>`.** `@astrojs/sitemap` no conoce la fecha real de cambio de cada página, y una fecha falsa (la del build) es peor que ninguna. Se podría añadir en las entradas del blog, que sí tienen fecha.
+- **Las páginas `noindex` usan `noindex, nofollow`.** El `nofollow` no hace falta (los enlaces de las páginas legales van a páginas propias), pero no perjudica.
+- **JSON-LD solo en `/`, `/sobre-mi` y las entradas del blog.** Se podrían añadir `WebSite` o `BreadcrumbList`, pero en una web de pocas páginas apenas aportan.
+- **La misma imagen para compartir en todas las páginas.** Una por entrada del blog sería mejor para redes, pero exige generarlas; se deja para cuando haya entradas.

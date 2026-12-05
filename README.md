@@ -107,7 +107,7 @@ Cada entrada es un archivo Markdown en [`src/content/blog/`](src/content/blog/).
 
    | Campo | Obligatorio | Qué es |
    | --- | --- | --- |
-   | `title` | sí | Título (el `<h1>` y el `<title>`). Hasta 90 caracteres. |
+   | `title` | sí | Título (el `<h1>` y el `<title>`). Hasta 90 caracteres; mejor unos 55, porque Google corta los títulos largos y se añade « · SSHinobi». |
    | `description` | sí | Resumen. Hasta 160 caracteres. |
    | `date` | sí | Fecha de publicación, `AAAA-MM-DD`. Ordena el listado y el RSS. |
    | `tags` | no | Etiquetas en minúsculas y con guiones. Hasta 8. |
