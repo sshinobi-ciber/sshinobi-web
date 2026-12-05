@@ -2,15 +2,19 @@
 /**
  * Cabecera fija con logo y navegación.
  * En móvil, el menú es un <details>: funciona sin JavaScript.
+ * «Modo terminal» es un enlace a /terminal; con JavaScript abre el terminal en un
+ * diálogo y descarga su código solo entonces (src/scripts/terminal/abrir.ts).
  */
 import Logo from './Logo.astro';
 import { site } from '../config/site';
 import { rutaLimpia } from '../lib/ruta';
 import { navegacionVisible } from '../lib/navegacion';
+import { interfaz } from '../content/terminal';
 
 // Ruta actual limpia, para marcar el enlace activo (aria-current).
 const rutaActual = rutaLimpia(Astro.url.pathname);
 const esActual = (href: string) => href === rutaActual;
+const enTerminal = esActual('/terminal');
 ---
 
 <header class="cabecera">
@@ -23,6 +27,9 @@ const esActual = (href: string) => href === rutaActual;
       <ul role="list">
         {navegacionVisible.map((enlace) => <li><a href={enlace.href} aria-current={esActual(enlace.href) ? 'page' : undefined}>{enlace.etiqueta}</a></li>)}
       </ul>
+      <a class="interruptor-terminal" href="/terminal" data-abrir-terminal aria-current={enTerminal ? 'page' : undefined}>
+        <span class="interruptor-terminal__icono" aria-hidden="true">&gt;_</span>{interfaz.interruptor}
+      </a>
     </nav>
 
     <details class="nav-movil" data-menu-movil>
@@ -33,6 +40,11 @@ const esActual = (href: string) => href === rutaActual;
       <nav aria-label="Principal (móvil)">
         <ul role="list">
           {navegacionVisible.map((enlace) => <li><a href={enlace.href} aria-current={esActual(enlace.href) ? 'page' : undefined}>{enlace.etiqueta}</a></li>)}
+          <li class="nav-movil__terminal">
+            <a class="interruptor-terminal" href="/terminal" data-abrir-terminal aria-current={enTerminal ? 'page' : undefined}>
+              <span class="interruptor-terminal__icono" aria-hidden="true">&gt;_</span>{interfaz.interruptor}
+            </a>
+          </li>
         </ul>
       </nav>
     </details>
@@ -40,10 +52,12 @@ const esActual = (href: string) => href === rutaActual;
 </header>
 
 <script>
+  import '../scripts/terminal/abrir';
+
   // Cierra el menú móvil al elegir un enlace (mejora progresiva: sin JS sigue funcionando).
   const menu = document.querySelector<HTMLDetailsElement>('[data-menu-movil]');
   menu?.addEventListener('click', (evento) => {
-    if (evento.target instanceof HTMLAnchorElement) menu.open = false;
+    if (evento.target instanceof Element && evento.target.closest('a')) menu.open = false;
   });
   document.addEventListener('keydown', (evento) => {
     if (evento.key === 'Escape' && menu?.open) {
@@ -107,6 +121,30 @@ const esActual = (href: string) => href === rutaActual;
       text-decoration: underline;
       text-underline-offset: 0.3em;
     }
+  }
+
+  /* Interruptor «Modo terminal»: discreto, en mono y separado del menú */
+  .interruptor-terminal {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+  }
+
+  .interruptor-terminal__icono {
+    color: var(--c-acento);
+  }
+
+  .nav-escritorio .interruptor-terminal {
+    margin-left: var(--e-2);
+    border: var(--linea);
+  }
+
+  .nav-movil__terminal {
+    margin-top: var(--e-2);
+    padding-top: var(--e-2);
+    border-top: var(--linea);
   }
 
   /* Escritorio */
@@ -195,7 +233,8 @@ const esActual = (href: string) => href === rutaActual;
 
   @media (min-width: 48rem) {
     .nav-escritorio {
-      display: block;
+      display: flex;
+      align-items: center;
     }
 
     .nav-movil {
