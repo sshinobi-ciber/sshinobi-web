@@ -93,9 +93,11 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
     display: grid;
     gap: var(--e-8);
     padding-left: var(--hueco);
-    /* El efecto de entrada desplaza en horizontal: que nunca cree barra de scroll lateral. */
-    overflow-x: clip;
-    overflow-clip-margin: var(--e-4); /* deja ver el halo de los nodos */
+    /*
+      Sin overflow: clip a propósito: recortaba el halo de los nodos, que están en el borde.
+      El deslizamiento de los títulos va hacia la izquierda y como mucho llega a ese borde,
+      así que no crea scroll horizontal (comprobado a 360, 390 y 1280 px).
+    */
   }
 
   /*
