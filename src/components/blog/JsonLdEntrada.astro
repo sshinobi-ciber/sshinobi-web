@@ -1,0 +1,34 @@
+---
+/**
+ * Datos estructurados (schema.org BlogPosting) de una entrada publicada.
+ * Un <script type="application/ld+json"> no se ejecuta, así que no choca con la CSP.
+ */
+import { site } from '../../config/site';
+import { fechaIso, jsonParaHtml, rutaEntrada } from '../../lib/blog';
+import type { Entrada } from '../../lib/blog-coleccion';
+
+interface Props {
+  entrada: Entrada;
+}
+
+const { entrada } = Astro.props;
+const url = `${site.url}${rutaEntrada(entrada.id)}`;
+
+const datos = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  '@id': `${url}#entrada`,
+  headline: entrada.data.title,
+  description: entrada.data.description,
+  datePublished: fechaIso(entrada.data.date),
+  inLanguage: site.idioma,
+  url,
+  mainEntityOfPage: url,
+  image: `${site.url}/og-image.png`,
+  ...(entrada.data.tags.length > 0 ? { keywords: entrada.data.tags.join(', ') } : {}),
+  author: { '@type': 'Person', '@id': `${site.url}/#persona`, name: site.persona, url: site.url },
+  publisher: { '@type': 'Organization', '@id': `${site.url}/#organizacion`, name: site.nombre, url: site.url },
+};
+---
+
+<script type="application/ld+json" set:html={jsonParaHtml(datos)} />

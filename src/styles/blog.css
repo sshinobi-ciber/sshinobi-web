@@ -1,0 +1,208 @@
+/*
+  Estilos del blog (/blog y /blog/<slug>). Solo los importan esas páginas.
+  Colores: únicamente tokens de src/styles/tokens.css.
+*/
+
+/* --- Listado ------------------------------------------------------------------ */
+
+.blog-rss {
+  margin-top: var(--e-4);
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+}
+
+.blog-rss a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.blog-lista {
+  display: grid;
+  gap: var(--e-4);
+  max-width: var(--ancho-texto);
+  margin-top: var(--e-6);
+}
+
+.blog-tarjeta {
+  padding: var(--e-5);
+  background: var(--c-superficie);
+  border: var(--linea);
+  border-radius: var(--radio);
+}
+
+.blog-tarjeta__titulo {
+  font-size: var(--t-xl);
+}
+
+.blog-tarjeta__titulo a {
+  color: var(--c-texto);
+  text-decoration: none;
+}
+
+.blog-tarjeta__titulo a:hover {
+  color: var(--c-acento-hover);
+  text-decoration: underline;
+}
+
+.blog-tarjeta__descripcion {
+  margin-top: var(--e-3);
+  color: var(--c-texto-2);
+}
+
+/* --- Fecha, lectura y etiquetas ----------------------------------------------- */
+
+.blog-meta {
+  margin-top: var(--e-3);
+  font-size: var(--t-xs);
+  color: var(--c-texto-2);
+}
+
+.blog-meta__linea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--e-1);
+}
+
+.blog-meta__borrador {
+  margin-left: var(--e-2);
+  padding: 0 var(--e-2);
+  color: var(--c-aviso);
+  border: 1px solid currentColor;
+  border-radius: var(--radio-sm);
+}
+
+.blog-meta__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+  margin-top: var(--e-2);
+}
+
+.blog-meta__etiquetas li {
+  padding: 0 var(--e-2);
+  border: var(--linea);
+  border-radius: var(--radio-sm);
+}
+
+/* --- Artículo ----------------------------------------------------------------- */
+
+.prosa {
+  max-width: var(--ancho-texto);
+  margin-top: var(--e-6);
+}
+
+.prosa > * + * {
+  margin-top: var(--e-4);
+}
+
+.prosa h2 {
+  margin-top: var(--e-7);
+  font-size: var(--t-xl);
+}
+
+.prosa h3 {
+  margin-top: var(--e-6);
+  font-size: var(--t-lg);
+}
+
+.prosa ul,
+.prosa ol {
+  padding-left: var(--e-5);
+}
+
+.prosa li + li {
+  margin-top: var(--e-2);
+}
+
+.prosa blockquote {
+  padding-left: var(--e-4);
+  color: var(--c-texto-2);
+  border-left: 2px solid var(--c-acento);
+}
+
+.prosa hr {
+  border: 0;
+  border-top: var(--linea);
+}
+
+.prosa img {
+  border-radius: var(--radio);
+}
+
+.prosa :not(pre) > code {
+  padding: 0.1em 0.35em;
+  font-size: 0.9em;
+  background: var(--c-superficie);
+  border: var(--linea);
+  border-radius: var(--radio-sm);
+}
+
+/* Bloques de código: se ajustan a la línea, sin desplazamiento horizontal (ver DECISIONES.md). */
+.prosa pre {
+  padding: var(--e-4);
+  font-size: var(--t-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--c-superficie);
+  border: var(--linea);
+  border-radius: var(--radio);
+}
+
+.prosa pre code {
+  font-size: inherit;
+}
+
+/* Resaltado de Prism (clases, sin estilos en línea). Contraste AA sobre la superficie. */
+.prosa .token.comment,
+.prosa .token.prolog,
+.prosa .token.doctype,
+.prosa .token.cdata {
+  color: var(--c-texto-2);
+  font-style: italic;
+}
+
+.prosa .token.keyword,
+.prosa .token.builtin,
+.prosa .token.function,
+.prosa .token.selector,
+.prosa .token.tag,
+.prosa .token.important {
+  color: var(--c-acento);
+}
+
+.prosa .token.string,
+.prosa .token.char,
+.prosa .token.attr-value,
+.prosa .token.regex,
+.prosa .token.number,
+.prosa .token.boolean,
+.prosa .token.constant {
+  color: var(--c-aviso);
+}
+
+.prosa .token.operator,
+.prosa .token.punctuation {
+  color: var(--c-texto-2);
+}
+
+.prosa .token.variable,
+.prosa .token.property,
+.prosa .token.attr-name,
+.prosa .token.parameter {
+  color: var(--c-acento-hover);
+}
+
+.blog-volver {
+  max-width: var(--ancho-texto);
+  margin-top: var(--e-7);
+}
+
+.blog-volver a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: 44px;
+}

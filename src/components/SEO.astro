@@ -14,9 +14,11 @@ export interface Props {
   noindex?: boolean;
   /** Ruta de la imagen para redes (en public/). */
   imagen?: string;
+  /** Fecha de publicación: la página es un artículo (og:type article). */
+  publicado?: Date;
 }
 
-const { titulo, descripcion = site.descripcion, noindex = false, imagen = '/og-image.png' } = Astro.props;
+const { titulo, descripcion = site.descripcion, noindex = false, imagen = '/og-image.png', publicado } = Astro.props;
 
 const tituloCompleto = titulo ? `${titulo} · ${site.nombre}` : `${site.nombre} · ${site.titular}`;
 const canonica = new URL(rutaLimpia(Astro.url.pathname), site.url).href;
@@ -28,7 +30,8 @@ const imagenAbsoluta = new URL(imagen, site.url).href;
 <link rel="canonical" href={canonica} />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 
-<meta property="og:type" content="website" />
+<meta property="og:type" content={publicado ? 'article' : 'website'} />
+{publicado && <meta property="article:published_time" content={publicado.toISOString()} />}
 <meta property="og:locale" content={site.locale} />
 <meta property="og:site_name" content={site.nombre} />
 <meta property="og:title" content={tituloCompleto} />

@@ -36,6 +36,11 @@ export default defineConfig({
       assetsInlineLimit: 0,
     },
   },
+  markdown: {
+    // Prism pinta el código con clases (estilos en src/styles/blog.css). Shiki, el valor
+    // por defecto, usa atributos style="", que la CSP bloquea. Ver DECISIONES.md.
+    syntaxHighlight: 'prism',
+  },
   devToolbar: { enabled: false },
   integrations: [
     // /.well-known/security.txt (ver src/config/seguridad.ts)

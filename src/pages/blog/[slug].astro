@@ -1,0 +1,44 @@
+---
+/**
+ * /blog/<slug>: una entrada. El slug es el nombre del archivo .md en src/content/blog/.
+ * En producción no se generan los borradores.
+ */
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import MetaEntrada from '../../components/blog/MetaEntrada.astro';
+import JsonLdEntrada from '../../components/blog/JsonLdEntrada.astro';
+import { entradasVisibles, minutos, type Entrada } from '../../lib/blog-coleccion';
+import { RUTA_BLOG } from '../../lib/blog';
+import { cabecera, textos } from '../../content/blog';
+import '../../styles/blog.css';
+
+export async function getStaticPaths() {
+  const entradas = await entradasVisibles();
+  return entradas.map((entrada) => ({ params: { slug: entrada.id }, props: { entrada } }));
+}
+
+interface Props {
+  entrada: Entrada;
+}
+
+const { entrada } = Astro.props;
+const { title, description, date, tags, draft } = entrada.data;
+const { Content } = await render(entrada);
+---
+
+<BaseLayout titulo={title} descripcion={description} noindex={draft} publicado={date}>
+  {!draft && <JsonLdEntrada slot="head" entrada={entrada} />}
+  <PageHeader etiqueta={cabecera.etiqueta} titulo={title} entradilla={description}>
+    <MetaEntrada fecha={date} minutos={minutos(entrada)} borrador={draft} etiquetas={tags} />
+  </PageHeader>
+
+  <div class="contenedor">
+    <article class="prosa">
+      <Content />
+    </article>
+    <p class="blog-volver">
+      <a href={RUTA_BLOG}><span aria-hidden="true">←</span>{textos.volver}</a>
+    </p>
+  </div>
+</BaseLayout>

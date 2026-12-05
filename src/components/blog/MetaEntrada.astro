@@ -1,0 +1,32 @@
+---
+/**
+ * Fecha, tiempo de lectura, marca de borrador y etiquetas de una entrada del blog.
+ */
+import { fechaIso, fechaLegible } from '../../lib/blog';
+import { textos } from '../../content/blog';
+
+interface Props {
+  fecha: Date;
+  minutos: number;
+  borrador: boolean;
+  etiquetas?: readonly string[];
+}
+
+const { fecha, minutos, borrador, etiquetas = [] } = Astro.props;
+---
+
+<div class="blog-meta">
+  <p class="blog-meta__linea mono">
+    <time datetime={fechaIso(fecha)}>{fechaLegible(fecha)}</time>
+    <span aria-hidden="true"> · </span>
+    <span>{textos.lectura(minutos)}</span>
+    {borrador && <span class="blog-meta__borrador">{textos.borrador}</span>}
+  </p>
+  {
+    etiquetas.length > 0 && (
+      <ul role="list" class="blog-meta__etiquetas" aria-label={textos.etiquetas}>
+        {etiquetas.map((etiqueta) => <li class="mono">#{etiqueta}</li>)}
+      </ul>
+    )
+  }
+</div>

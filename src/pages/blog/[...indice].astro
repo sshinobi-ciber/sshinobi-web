@@ -1,0 +1,46 @@
+---
+/**
+ * /blog: listado de entradas. Si no hay ninguna visible, la ruta no se genera
+ * (no se publican rutas vacías). En producción no salen los borradores.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import MetaEntrada from '../../components/blog/MetaEntrada.astro';
+import { entradasVisibles, minutos } from '../../lib/blog-coleccion';
+import { rutaEntrada, RUTA_RSS } from '../../lib/blog';
+import { seo, cabecera, textos } from '../../content/blog';
+import '../../styles/blog.css';
+
+export async function getStaticPaths() {
+  const entradas = await entradasVisibles();
+  return entradas.length > 0 ? [{ params: { indice: undefined } }] : [];
+}
+
+const entradas = await entradasVisibles();
+// En producción nunca hay borradores aquí; en desarrollo, si solo hay borradores, no se indexa.
+const soloBorradores = entradas.every((e) => e.data.draft);
+---
+
+<BaseLayout titulo={seo.titulo} descripcion={seo.descripcion} noindex={soloBorradores}>
+  <PageHeader etiqueta={cabecera.etiqueta} titulo={cabecera.titulo} entradilla={cabecera.entradilla}>
+    {!soloBorradores && <p class="blog-rss"><a href={RUTA_RSS} aria-label={textos.rssAccesible}>{textos.rss}</a></p>}
+  </PageHeader>
+
+  <div class="contenedor">
+    <ul role="list" class="blog-lista" aria-label={textos.lista}>
+      {
+        entradas.map((entrada) => (
+          <li>
+            <article class="blog-tarjeta">
+              <h2 class="blog-tarjeta__titulo">
+                <a href={rutaEntrada(entrada.id)}>{entrada.data.title}</a>
+              </h2>
+              <MetaEntrada fecha={entrada.data.date} minutos={minutos(entrada)} borrador={entrada.data.draft} />
+              <p class="blog-tarjeta__descripcion">{entrada.data.description}</p>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>

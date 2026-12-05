@@ -1,9 +1,15 @@
 ---
 /**
- * Pie de página con zona de trabajo y enlaces legales.
+ * Pie de página con zona de trabajo, enlaces legales y, si hay entradas
+ * publicadas, el blog y su feed RSS.
  */
 import Logo from './Logo.astro';
 import { site } from '../config/site';
+import { hayBlogPublicado } from '../lib/blog-coleccion';
+import { RUTA_BLOG, RUTA_RSS } from '../lib/blog';
+import { textos as textosBlog } from '../content/blog';
+
+const blog = (await hayBlogPublicado()) ? site.navegacion.find((enlace) => enlace.href === RUTA_BLOG) : undefined;
 
 const anio = new Date().getFullYear();
 ---
@@ -15,12 +21,24 @@ const anio = new Date().getFullYear();
       <p class="pie__zona mono">{site.zona.ciudad} · {site.zona.region} · presencial</p>
     </div>
 
-    <nav aria-label="Legal">
-      <ul role="list" class="pie__enlaces">
-        <li><a href="/aviso-legal">Aviso legal</a></li>
-        <li><a href="/privacidad">Privacidad</a></li>
-      </ul>
-    </nav>
+    <div class="pie__navs">
+      {
+        blog && (
+          <nav aria-label={blog.etiqueta}>
+            <ul role="list" class="pie__enlaces">
+              <li><a href={blog.href}>{blog.etiqueta}</a></li>
+              <li><a href={RUTA_RSS} aria-label={textosBlog.rssAccesible}>{textosBlog.rss}</a></li>
+            </ul>
+          </nav>
+        )
+      }
+      <nav aria-label="Legal">
+        <ul role="list" class="pie__enlaces">
+          <li><a href="/aviso-legal">Aviso legal</a></li>
+          <li><a href="/privacidad">Privacidad</a></li>
+        </ul>
+      </nav>
+    </div>
 
     <p class="pie__copy">© {anio} {site.nombre}. Sin cookies ni rastreadores.</p>
   </div>
@@ -47,6 +65,12 @@ const anio = new Date().getFullYear();
 
   .pie__zona {
     font-size: var(--t-xs);
+  }
+
+  .pie__navs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2) var(--e-7);
   }
 
   .pie__enlaces {
