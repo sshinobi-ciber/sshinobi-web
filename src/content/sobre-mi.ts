@@ -174,7 +174,7 @@ export const codigoHonor = {
   principios: [
     {
       titulo: 'Honestidad',
-      texto: 'Te digo lo que sé y lo que no sé. Si en ese momento algo supera mis medios, te lo digo y buscamos otra solución.',
+      texto: 'Te digo lo que sé y lo que no sé. Si en ese momento algo supera mis medios, te lo digo y buscamos una solución.',
     },
     {
       titulo: 'Confidencialidad',
