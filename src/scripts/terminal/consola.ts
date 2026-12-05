@@ -12,7 +12,7 @@
  */
 import { crearInterprete, LARGO_MAXIMO_ENTRADA } from '../../lib/terminal/interprete';
 import type { Linea } from '../../lib/terminal/salida';
-import { bienvenida, interfaz } from '../../content/terminal';
+import { atajos, bienvenida, interfaz } from '../../content/terminal';
 import { crearDatos } from './datos';
 
 /** Respuestas que se conservan en pantalla (las más antiguas se borran). */
@@ -83,7 +83,18 @@ export function montarConsola({ contenedor, alSalir, alAbrir }: OpcionesConsola)
   entrada.setAttribute('autocorrect', 'off');
   formulario.append(etiqueta, entrada);
 
-  raiz.append(barra, salida, formulario);
+  // Botones con los comandos más útiles: escribir en una consola desde el móvil es incómodo.
+  const grupoAtajos = crear('div', 'terminal__atajos');
+  grupoAtajos.setAttribute('role', 'group');
+  grupoAtajos.setAttribute('aria-label', interfaz.atajos);
+  for (const comando of atajos) {
+    const boton = crear('button', 'terminal__atajo', comando);
+    boton.type = 'button';
+    boton.dataset['comando'] = comando;
+    grupoAtajos.append(boton);
+  }
+
+  raiz.append(barra, salida, formulario, grupoAtajos);
   contenedor.replaceChildren(raiz);
 
   // --- Salida -------------------------------------------------------------------
@@ -172,6 +183,11 @@ export function montarConsola({ contenedor, alSalir, alAbrir }: OpcionesConsola)
     if (evento.pointerType !== 'mouse' || evento.target instanceof HTMLButtonElement || evento.target instanceof HTMLAnchorElement) return;
     if (window.getSelection()?.toString()) return;
     entrada.focus({ preventScroll: true });
+  });
+
+  grupoAtajos.addEventListener('click', (evento) => {
+    const comando = evento.target instanceof HTMLButtonElement ? evento.target.dataset['comando'] : undefined;
+    if (comando) ejecutar(comando);
   });
 
   volver.addEventListener('click', alSalir);

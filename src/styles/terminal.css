@@ -53,12 +53,15 @@
   transition: border-color var(--transicion), background-color var(--transicion), color var(--transicion);
 }
 
-.terminal__volver:hover,
-.terminal__opcion:hover,
-.terminal__atajo:hover {
-  color: var(--c-acento);
-  background: var(--c-acento-suave);
-  border-color: var(--c-acento);
+/* Solo con ratón: en táctil el hover se queda «pegado» tras pulsar */
+@media (hover: hover) {
+  .terminal__volver:hover,
+  .terminal__opcion:hover,
+  .terminal__atajo:hover {
+    color: var(--c-acento);
+    background: var(--c-acento-suave);
+    border-color: var(--c-acento);
+  }
 }
 
 /* Salida */
@@ -170,13 +173,9 @@
 /* Atajos táctiles */
 .terminal__atajos {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--e-2);
   padding: 0 var(--e-4) var(--e-3);
-  overflow-x: auto;
-}
-
-.terminal__atajo {
-  flex: none;
 }
 
 /* --- Diálogo (abierto desde la cabecera) ------------------------------------ */
