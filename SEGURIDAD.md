@@ -1,6 +1,15 @@
 # Auditoría de seguridad de la web
 
-Fecha: 5 de diciembre de 2026. Rama `fase-2` (con el blog y el modo terminal). Es **solo un informe**: no se ha cambiado ninguna cabecera ni la CSP.
+Fecha: 5 de diciembre de 2026. Rama `fase-2` (con el blog y el modo terminal). La auditoría fue **solo un informe**.
+
+> **Actualización (5 de diciembre de 2026): R1, R2, R3 y R8 están resueltos** (ver la tabla del apartado 6):
+>
+> - `wrangler` actualizado a 4.171.0: `npm audit` da 0 vulnerabilidades;
+> - el build falla si el HTML incumple la CSP;
+> - `connect-src` y `manifest-src` pasan a `'none'`;
+> - Dependabot semanal para npm y acciones.
+>
+> Del resto de cabeceras y de la CSP no ha cambiado nada. Lo demás del informe describe el estado en el momento de la auditoría.
 
 **Resumen.** La web está en muy buen estado para ser un sitio estático:
 
@@ -47,9 +56,11 @@ Los únicos avisos de npm afectan a una herramienta de desarrollo (`wrangler`), 
 
 ```
 default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self';
-connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self';
+connect-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'self';
 frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 ```
+
+(`connect-src` y `manifest-src` eran `'self'` en la auditoría; se cerraron después, por R3.)
 
 **Se cumple en todo el HTML generado:**
 
@@ -63,7 +74,7 @@ frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 
 **Margen de mejora (opcional, ver riesgos):**
 
-- `connect-src 'self'` y `manifest-src 'self'` son más abiertas de lo necesario. La web no hace ninguna petición desde JS (la carga diferida del terminal es `import()`, que depende de `script-src`) y no tiene manifiesto. Ambas podrían ser `'none'` (R3).
+- ~~`connect-src 'self'` y `manifest-src 'self'` son más abiertas de lo necesario~~. **Resuelto (R3):** ahora son `'none'`. La web no hace ninguna petición desde JS (la carga diferida del terminal es `import()`, que depende de `script-src`) y no tiene manifiesto.
 - Falta `require-trusted-types-for 'script'`, que bloquearía en el navegador cualquier uso de `innerHTML` y similares. El código ya no los usa, así que encaja bien (R4).
 - No hay `report-to`. Para recibir informes de violaciones haría falta un servicio externo, lo que choca con la regla de cero terceros. No se recomienda por ahora.
 
@@ -77,7 +88,7 @@ frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 
 - **El aviso de `ws` no afecta a la web publicada.** Solo está en el servidor local de pruebas (`wrangler dev`), que escucha en `127.0.0.1`. La web desplegada son archivos estáticos, sin código de Worker.
 - En el despliegue, `wrangler` solo sube archivos.
-- **Arreglo:** actualizar `wrangler` a 4.171.0 (versión menor) y mantenerla fijada. No se ha hecho porque esta tarea es solo de informe (R1).
+- **Resuelto (R1):** `wrangler` actualizado a 4.171.0, fijada de forma exacta. Trae `ws` 8.23.1 y `npm audit` da **0 vulnerabilidades**, tanto en total como con `--omit=dev`. El cambio en `package-lock.json` solo toca la cadena de wrangler: `miniflare`, `workerd` y `ws`.
 - La web solo depende en producción de `astro`, `@astrojs/sitemap` y las fuentes `@fontsource`, todas sin avisos. `package-lock.json` está versionado y el CI usa `npm ci`.
 
 ## 4. Peticiones externas
@@ -120,14 +131,14 @@ Ordenados por prioridad. Ninguno es un fallo explotable hoy en la web publicada.
 
 | # | Riesgo | Probabilidad / impacto | Propuesta |
 | --- | --- | --- | --- |
-| R1 | `wrangler` con un aviso alto de `ws` (solo en desarrollo). | Baja / bajo | Actualizar a `wrangler@4.171.0` (versión exacta), comprobar `npm audit` y el build, y anotar la versión en el README. |
-| R2 | Markdown del blog con HTML en bruto. Una entrada podría llevar `<script>`, `style=""` u `onclick=""`. La CSP lo bloquearía, pero la página se vería rota sin aviso. | Media / bajo | Añadir al build una comprobación que falle si `dist/` contiene `<style>`, `style=""`, `on*=""` o `<script>` ejecutable sin `src`. Así se protege la regla de la CSP en todo el sitio, no solo en el blog. |
-| R3 | `connect-src 'self'` y `manifest-src 'self'` permiten más de lo que se usa. | Baja / bajo | Pasarlas a `'none'` y comprobar el terminal, el blog y `/contacto` con la consola abierta. Si algún día hay formulario con `fetch`, abrir solo lo necesario. |
+| R1 | ~~`wrangler` con un aviso alto de `ws` (solo en desarrollo).~~ | Baja / bajo | **Resuelto.** `wrangler@4.171.0` exacta. `npm audit` da 0 vulnerabilidades, y el build, los tests y `wrangler dev` funcionan. La versión está anotada en el README. |
+| R2 | ~~Markdown del blog con HTML en bruto. Una entrada podría llevar `<script>`, `style=""` u `onclick=""`. La CSP lo bloquearía, pero la página se vería rota sin aviso.~~ | Media / bajo | **Resuelto.** La integración `src/integraciones/comprobar-csp.ts` revisa todo `dist/` al acabar el build. Si encuentra `<style>`, `style=""`, `on*=""` o `<script>` ejecutable sin `src`, el build falla con archivo, línea y motivo. Las reglas están en `src/lib/comprobar-csp.ts`, con tests. Probado con una entrada temporal con las tres infracciones: el build falló y detectó las tres. El mismo texto escrito como código no cuenta. |
+| R3 | ~~`connect-src 'self'` y `manifest-src 'self'` permiten más de lo que se usa.~~ | Baja / bajo | **Resuelto.** Las dos pasan a `'none'`. Se comprobó con `wrangler dev` en 390 y 1280 px, con una entrada de blog temporal: `/`, `/terminal`, `/blog`, la entrada, `/contacto` y `/contacto?situacion=plan`. En cada página se abrió el terminal y se recorrieron `ls`, `cd blog`, `cat`… Resultado: 0 violaciones de CSP, 0 errores de consola y 0 peticiones fallidas. Un `fetch` de control sí queda bloqueado. Si algún día hay formulario con `fetch`, abrir solo el origen exacto. |
 | R4 | Sin Trusted Types: si en el futuro alguien añade un `innerHTML`, el navegador no lo frenaría. | Baja / medio | Probar `require-trusted-types-for 'script'` primero con `Content-Security-Policy-Report-Only` en una vista previa. El código actual no usa esos métodos. |
 | R5 | El día que se active el formulario de contacto en otro dominio habrá que ampliar `form-action`. Es fácil abrirlo de más (`https:` o `*`). | Media / medio | Añadir solo el origen exacto del servicio, revisar su política de privacidad y su ubicación (RGPD) y actualizar `/privacidad`. Valorar también un campo trampa antispam en el formulario. |
 | R6 | HSTS sin `preload`: la primerísima visita podría hacerse por HTTP. | Baja / bajo | Cuando el dominio esté estable y todos los subdominios usen HTTPS: `max-age=63072000; includeSubDomains; preload` y registro en hstspreload.org. **Es difícil de deshacer**: decisión del dueño. |
 | R7 | Sin canal para avisar de vulnerabilidades (`security.txt` sin publicar). | Media / bajo | Crear el correo profesional y ponerlo en `src/config/seguridad.ts`. |
-| R8 | Cadena de suministro: no hay actualización automática de dependencias ni de las acciones fijadas por SHA, así que los parches llegan solo si alguien mira. | Media / medio | Activar Dependabot (o Renovate) para `npm` y `github-actions` con PR semanales; el CI ya comprueba cada PR. Revisar cada actualización antes de fusionar. |
+| R8 | ~~Cadena de suministro: no hay actualización automática de dependencias ni de las acciones fijadas por SHA, así que los parches llegan solo si alguien mira.~~ | Media / medio | **Resuelto en el repositorio.** `.github/dependabot.yml` abre PR semanales (los lunes) para `npm` y `github-actions`: menores y parches agrupados, y 7 días de espera para versiones nuevas. El CI comprueba cada PR. Falta activar en GitHub *Dependabot alerts* y *security updates*, y revisar cada PR antes de fusionarlo. |
 | R9 | Configuración de Cloudflare fuera del repositorio. Rocket Loader, Web Analytics, Zaraz y la ofuscación de correos inyectan scripts. | Media / medio | Ya está documentado en el README. Comprobarlo tras el primer despliegue con securityheaders.com, el Observatory de MDN y la consola del navegador. |
 | R10 | Dominio y correo: sin SPF/DKIM/DMARC, cualquiera podría enviar correos que parezcan de `@sshinobi.com`. | Media / medio | Al configurar el correo: SPF, DKIM y `DMARC p=quarantine` (luego `reject`). Además, registros CAA que limiten qué autoridades emiten certificados, DNSSEC si el registrador lo permite y bloqueo de transferencia del dominio. |
 | R11 | `npm ci` ejecuta los scripts de instalación de las dependencias en CI y en Cloudflare. | Baja / medio | Mantener las dependencias al mínimo, como hasta ahora, y revisar las nuevas antes de añadirlas. `--ignore-scripts` podría romper `sharp`, así que no se recomienda sin probarlo. |
