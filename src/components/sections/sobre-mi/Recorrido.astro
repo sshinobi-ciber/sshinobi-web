@@ -98,15 +98,28 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
     overflow-clip-margin: var(--e-2);
   }
 
-  /* La línea: decorativa (pseudo-elemento, sin contenido para lectores de pantalla). */
-  .recorrido::before {
+  /*
+    La línea, en dos capas decorativas (pseudo-elementos sin contenido: no existen para los
+    lectores de pantalla): ::before es el carril gris y ::after, el relleno cian.
+    Sin efecto de scroll (sin soporte o con movimiento reducido) el relleno se ve completo.
+  */
+  .recorrido::before,
+  .recorrido::after {
     content: '';
     position: absolute;
     top: 0.6rem;
     bottom: 0;
     left: calc((var(--punto) - 1px) / 2);
     width: 1px;
+  }
+
+  .recorrido::before {
     background: linear-gradient(to bottom, var(--c-borde-fuerte) 85%, transparent);
+  }
+
+  .recorrido::after {
+    background: linear-gradient(to bottom, var(--c-acento) 85%, transparent);
+    opacity: 0.8;
   }
 
   .etapa {
@@ -115,15 +128,23 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
     gap: var(--e-4);
   }
 
+  /* Nodo: encendido por defecto (cian). El efecto de scroll lo apaga hasta que llega su etapa. */
   .etapa__punto {
     position: absolute;
+    z-index: 1;
     top: 0.45rem;
     left: calc(-1 * var(--hueco));
     width: var(--punto);
     height: var(--punto);
-    background: var(--c-fondo);
+    background: var(--c-acento);
     border: 1px solid var(--c-acento);
     border-radius: 50%;
+    box-shadow: var(--sin-halo);
+  }
+
+  .recorrido {
+    --sin-halo: 0 0 0 0 rgb(76 212 227 / 0), 0 0 0 0 rgb(76 212 227 / 0);
+    --halo: 0 0 0 4px rgb(76 212 227 / 0.14), 0 0 10px 1px rgb(76 212 227 / 0.35);
   }
 
   /* --- Cabecera de la etapa: etiqueta, años y título ------------------------- */
@@ -246,6 +267,78 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
         animation-fill-mode: both;
         animation-timeline: view();
       }
+
+      /*
+        Línea y nodos: la «línea de lectura» es el centro de la pantalla. Con
+        view-timeline-inset: 50% 50%, la ventana de cada línea de tiempo se reduce a ese centro:
+        - --recorrido avanza mientras la lista cruza el centro: el relleno llega justo hasta él;
+        - --etapa avanza mientras cada etapa cruza el centro: es la etapa actual.
+        Al subir, todo vuelve atrás (las líneas de tiempo de scroll van en los dos sentidos).
+      */
+      .recorrido {
+        view-timeline-name: --recorrido;
+        view-timeline-axis: block;
+        view-timeline-inset: 50% 50%;
+      }
+
+      .recorrido::after {
+        animation-name: recorrido-relleno;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --recorrido;
+      }
+
+      .etapa {
+        view-timeline-name: --etapa;
+        view-timeline-axis: block;
+        view-timeline-inset: 50% 50%;
+      }
+
+      .etapa__punto {
+        animation-name: nodo-enciende;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --etapa;
+      }
+    }
+  }
+
+  /*
+    Se recorta con clip-path en vez de escalar: así el degradado del final se queda abajo
+    en lugar de comprimirse con el relleno.
+  */
+  @keyframes recorrido-relleno {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  /*
+    Antes de su etapa: apagado (gris). Al llegar: se enciende con un halo suave, que se
+    mantiene mientras es la etapa actual y se apaga al pasarla; el nodo sigue encendido.
+  */
+  @keyframes nodo-enciende {
+    0% {
+      background: var(--c-fondo);
+      border-color: var(--c-borde-fuerte);
+      box-shadow: var(--sin-halo);
+    }
+
+    6%,
+    90% {
+      background: var(--c-acento);
+      border-color: var(--c-acento);
+      box-shadow: var(--halo);
+    }
+
+    100% {
+      background: var(--c-acento);
+      border-color: var(--c-acento);
+      box-shadow: var(--sin-halo);
     }
   }
 
