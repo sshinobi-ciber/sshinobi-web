@@ -392,8 +392,9 @@ Pasos:
 
 Notas:
 
-- **`wrangler` está fijado en `package.json`** (versión exacta). Cloudflare usa esa versión al desplegar, así que no se descarga una nueva sin que tú la actualices.
-- `npm audit` avisa de un fallo en `ws`, que llega a través de wrangler. Solo afecta al servidor de pruebas local (`wrangler dev`), no a la web publicada, que son archivos estáticos.
+- **`wrangler` está fijado en `package.json`** a la versión exacta `4.171.0`. Cloudflare usa esa versión al desplegar, así que no se descarga una nueva sin que tú la actualices.
+- Con esa versión, `npm audit` da 0 vulnerabilidades. Las versiones anteriores, hasta la 4.166.0, arrastraban un aviso de `ws` que solo afectaba al servidor de pruebas local.
+- Para actualizarlo: `npm install --save-dev --save-exact wrangler@<versión>`, después `npm audit`, `npm run build` y probar con `npx wrangler dev`. Dependabot propone las versiones nuevas (ver «Actualizaciones automáticas»).
 - **`compatibility_date`** es obligatoria. Con un sitio sin código apenas influye. Si actualizas wrangler, puedes moverla a una fecha más reciente.
 - **`_headers` sí se aplica** con los archivos estáticos de Workers, incluida la página 404 ([documentación](https://developers.cloudflare.com/workers/static-assets/headers/)). Dejaría de aplicarse si algún día se añade código de Worker (`main` en `wrangler.jsonc`). En ese caso habría que poner las cabeceras desde el código.
 - Para probarlo en local tal como lo serviría Cloudflare: `npm run build` y luego `npx wrangler dev`.
