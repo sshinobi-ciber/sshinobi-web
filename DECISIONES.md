@@ -50,3 +50,18 @@ Revisado sobre `dist/` con y sin entradas del blog publicadas:
 - **Las páginas `noindex` usan `noindex, nofollow`.** El `nofollow` no hace falta (los enlaces de las páginas legales van a páginas propias), pero no perjudica.
 - **JSON-LD solo en `/`, `/sobre-mi` y las entradas del blog.** Se podrían añadir `WebSite` o `BreadcrumbList`, pero en una web de pocas páginas apenas aportan.
 - **La misma imagen para compartir en todas las páginas.** Una por entrada del blog sería mejor para redes, pero exige generarlas; se deja para cuando haya entradas.
+
+## Tarea 4: accesibilidad y rendimiento
+
+Revisadas todas las páginas en móvil (390 px) y escritorio (1280 px), con el blog publicado mediante una entrada temporal que no se ha commiteado:
+
+- páginas: `/`, `/sobre-mi`, `/contacto`, `/contacto?situacion=plan`, `/retos`, `/terminal`, `/aviso-legal`, `/privacidad`, la 404, `/blog` y una entrada;
+- **axe-core 4.14.1** (WCAG 2.0, 2.1 y 2.2 A/AA y buenas prácticas): **0 infracciones** en las 44 comprobaciones, contando cada página con el terminal abierto y tras ejecutar comandos;
+- **Lighthouse 12.8.2:** 100 en rendimiento, accesibilidad y buenas prácticas en todas, salvo `/terminal` en móvil (99).
+
+**No había regresiones objetivas, así que no se ha corregido nada.** Notas:
+
+- **`/terminal` en móvil: 99 de rendimiento** (LCP de 1,8 s en la entradilla). Ya pasaba antes de estos cambios, medido en las mismas condiciones.
+- **SEO de 63–66 en `/retos`, `/aviso-legal`, `/privacidad` y `/404`:** solo por el `noindex`, que es intencionado. La 404 da 63 y no 66 porque, sin canonical, Lighthouse reparte los pesos de otra forma; la única auditoría que falla es la misma (`is-crawlable`).
+- **Lighthouse no audita una URL inexistente** (responde 404, `ERRORED_DOCUMENT_REQUEST`). Se auditó `/404`, que sirve el mismo HTML.
+- **Lighthouse marca «recursos que bloquean el renderizado» en todas las páginas:** el CSS va en varios archivos pequeños (base, cabecera de página y página). No es una regresión y no baja la nota. Juntarlos exigiría tocar cómo Astro divide el CSS, sin ganancia medible. No se cambia.
