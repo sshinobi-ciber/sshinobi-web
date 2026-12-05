@@ -114,3 +114,14 @@ Tomadas durante el trabajo:
 - **La etiqueta del solape lleva `aria-hidden`,** como las demás etiquetas mono, porque la petición pedía que los textos no cambiaran para los lectores de pantalla. La información no se pierde: los años («2020 – 2023» y «2023 – 2024») ya muestran el solape.
 - **El terminal no muestra la etiqueta del solape:** `recorrido.txt` se queda como estaba, con los años.
 - **La lista ya no lleva `overflow-x: clip`.** Recortaba el halo de los nodos por la izquierda, porque están en su borde; ampliar `overflow-clip-margin` no sirvió, ya que con recorte en un solo eje no se aplica. El recorte no hacía falta: el deslizamiento de los títulos va hacia la izquierda y no sale de la lista, y lo que sobresale por la izquierda no crea scroll. Comprobado sin scroll horizontal a 360, 390 y 1280 px.
+
+## `connect-src 'self'` (rama `csp-self`, 6 de diciembre de 2026)
+
+- **`connect-src` vuelve de `'none'` a `'self'`.** Es la única directiva que cambia: `manifest-src` sigue en `'none'` y el resto de la CSP queda igual.
+- **Motivo:** Lighthouse descarga `robots.txt` con `fetch` desde la propia página. Con `connect-src 'none'` se lo bloqueaba, marcaba «robots.txt no válido» y el SEO bajaba a 92 en todas las páginas. Los buscadores reales piden `robots.txt` directamente, sin pasar por la página, y nunca tuvieron problema: responde 200.
+- **Riesgo residual: mínimo.**
+  - `'self'` sigue bloqueando cualquier conexión a otro dominio, así que no se pueden sacar datos fuera.
+  - La web no usa `fetch`, `XMLHttpRequest` ni WebSocket.
+  - El propio dominio solo sirve archivos estáticos, sin ningún punto que reciba datos.
+  - Para usar esa directiva, un atacante tendría que ejecutar código, y eso ya lo impide `script-src 'self'` sin `'unsafe-inline'`.
+- **La comprobación de CSP del build no cambia:** revisa estilos y scripts en línea en el HTML, no las cabeceras. Los tests tampoco dependen de `connect-src`.
