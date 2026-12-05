@@ -35,6 +35,7 @@ npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/fa
 | `tests/navegacion.test.ts` | Qué páginas salen en el menú según estén publicados `/retos` y el blog |
 | `tests/sitemap.test.ts` | Qué rutas quedan fuera del sitemap |
 | `tests/retos.test.ts` | Validación de `retos.json` (también el real), totales sin inventar y formatos |
+| `tests/comprobar-csp.test.ts` | La comprobación de la CSP del build: qué cuenta como `<style>`, `style=""`, `on*=""` o `<script>` en línea y qué no (texto escapado, comentarios, scripts de datos) |
 | `tests/utilidades.test.ts` | URLs limpias, frase del día, `[PENDIENTE]` e ids de situación |
 
 Para que `node` pueda cargarlos sin compilar, los módulos probados importan con extensión `.ts` (y los JSON con `with { type: 'json' }`).
@@ -292,8 +293,8 @@ Es la lista de orígenes desde los que la página puede cargar o ejecutar cosas.
 | `script-src` | `'self'` | Solo JavaScript desde archivos de este dominio. **Sin `'unsafe-inline'`**: no se ejecuta código metido en el HTML. |
 | `style-src` | `'self'` | Solo CSS desde archivos propios. Astro está configurado para no incrustar CSS en el HTML. |
 | `img-src` / `font-src` | `'self'` | Imágenes y fuentes solo del propio dominio (las fuentes están autoalojadas). |
-| `connect-src` | `'self'` | El JS solo puede hacer peticiones al propio dominio. |
-| `manifest-src` | `'self'` | Manifiesto de app, si algún día lo hay, solo propio. |
+| `connect-src` | `'none'` | El JS no puede hacer peticiones (`fetch`, `XMLHttpRequest`, WebSocket…): la web no las necesita. La carga diferida del terminal es `import()`, que depende de `script-src`. Si algún día hay un formulario que envíe con `fetch`, se abre solo el origen exacto. |
+| `manifest-src` | `'none'` | No hay manifiesto de app. Si algún día lo hay, pasar a `'self'`. |
 | `base-uri` | `'none'` | Impide que un `<base>` inyectado redirija todos los enlaces relativos. |
 | `form-action` | `'self'` | Los formularios solo pueden enviarse a este dominio. |
 | `frame-ancestors` | `'none'` | Nadie puede meter esta web dentro de un `<iframe>` (protege contra el *clickjacking*). |
@@ -301,6 +302,15 @@ Es la lista de orígenes desde los que la página puede cargar o ejecutar cosas.
 | `upgrade-insecure-requests` | | Si algo se pidiera por `http://`, el navegador lo pasa a `https://`. |
 
 El JSON-LD (`<script type="application/ld+json">`) no choca con la CSP: el navegador no lo ejecuta, solo lo leen los buscadores.
+
+**El build comprueba la CSP.** Al terminar, la integración [`src/integraciones/comprobar-csp.ts`](src/integraciones/comprobar-csp.ts) revisa todo el HTML de `dist/` y **hace fallar el build** si encuentra algo que la CSP bloquearía. El error indica archivo, línea y motivo. Las reglas están en `src/lib/comprobar-csp.ts`, con tests. Detecta:
+
+- bloques `<style>`;
+- atributos `style=""`;
+- atributos de evento (`onclick=""`, `onerror=""`…);
+- `<script>` ejecutables sin `src`. Solo se permiten sin `src` los de datos: `application/json` y `application/ld+json`.
+
+Así, una entrada del blog con HTML en bruto o un componente nuevo no se publica roto sin aviso.
 
 ### Strict-Transport-Security (HSTS)
 
