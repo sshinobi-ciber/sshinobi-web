@@ -367,7 +367,21 @@ Aíslan la web de otras pestañas y orígenes. Otra web no puede manipular la ve
 
 - No despliega nada: el despliegue lo hace Cloudflare Workers por su cuenta.
 - No usa secretos y solo tiene permiso de lectura sobre el repositorio.
-- Las acciones están fijadas a un commit concreto (SHA) en lugar de a una etiqueta como `v7`, que su autor podría mover a otro código. Para actualizarlas, cambia el SHA y el comentario con la versión.
+- Las acciones están fijadas a un commit concreto (SHA) en lugar de a una etiqueta como `v7`, que su autor podría mover a otro código. Para actualizarlas, cambia el SHA y el comentario con la versión (o acepta el PR de Dependabot).
+- El build incluye la comprobación de la CSP (ver «Cabeceras de seguridad»): un `style=""` o un `<script>` en línea lo hace fallar.
+
+### Actualizaciones automáticas (Dependabot)
+
+[`.github/dependabot.yml`](.github/dependabot.yml) hace que GitHub abra cada lunes PR con las versiones nuevas de:
+
+- las dependencias de npm: las menores y los parches van juntos en un PR y las mayores, por separado;
+- las acciones del workflow: actualiza el SHA y el comentario de versión.
+
+Cada PR pasa el workflow «Comprobar» (tipos, tests y build con la comprobación de la CSP).
+
+- **Nada se fusiona solo.** Antes de aceptar un PR, revisa qué cambia, sobre todo las versiones mayores y `wrangler`.
+- Las versiones recién publicadas esperan 7 días (`cooldown`) antes de proponerse, para dar tiempo a que se detecte un paquete comprometido. Los avisos de seguridad no esperan.
+- Para que funcione, el repositorio tiene que estar en GitHub. En **Settings → Advanced Security** se activan además *Dependabot alerts* y *Dependabot security updates* (no dependen de este archivo).
 
 ---
 
