@@ -9,11 +9,13 @@ import { retos } from './src/lib/retos.ts';
 // Si cambia el dominio, cámbialo aquí y en src/config/site.ts.
 const SITE = 'https://sshinobi.com';
 
-// Rutas que NO deben aparecer en el sitemap: 404; mientras estén en preparación
+// Rutas que NO deben aparecer en el sitemap: 404; /terminal (indexable, pero es otra
+// forma de ver el mismo contenido); mientras estén en preparación
 // (legal.indexable = false en src/config/legal.ts), las páginas legales; y /retos
 // mientras "publicar" sea false en src/content/retos.json.
 const RUTAS_FUERA_DEL_SITEMAP = [
   '/404',
+  '/terminal',
   ...(legal.indexable ? [] : ['/aviso-legal', '/privacidad']),
   ...(retos.publicar ? [] : ['/retos']),
 ];

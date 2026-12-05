@@ -1,0 +1,47 @@
+---
+/**
+ * /terminal: el modo terminal como página propia.
+ * Sin JavaScript muestra un aviso y un enlace a la web normal; con JavaScript,
+ * src/scripts/terminal/pagina.ts monta la consola. Indexable, pero fuera del
+ * sitemap (ver astro.config.mjs).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Button from '../components/Button.astro';
+import { seo, pagina } from '../content/terminal';
+---
+
+<BaseLayout titulo={seo.titulo} descripcion={seo.descripcion}>
+  <PageHeader etiqueta={pagina.etiqueta} titulo={pagina.titulo} entradilla={pagina.entradilla} />
+  <section class="contenedor terminal-seccion" aria-label={pagina.titulo}>
+    <div class="terminal-aviso" data-terminal-aviso>
+      <p>{pagina.sinJs}</p>
+      <Button href="/">{pagina.sinJsEnlace}</Button>
+    </div>
+    <div class="terminal-pagina" data-terminal-pagina hidden></div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../scripts/terminal/pagina';
+</script>
+
+<style>
+  .terminal-seccion {
+    padding-block: var(--e-5) var(--e-seccion);
+  }
+
+  .terminal-aviso {
+    display: grid;
+    justify-items: start;
+    gap: var(--e-4);
+    padding: var(--e-5);
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+  }
+
+  .terminal-aviso p {
+    color: var(--c-texto-2);
+  }
+</style>
