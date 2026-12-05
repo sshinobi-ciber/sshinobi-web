@@ -6,35 +6,22 @@
  * Seguridad:
  * - Solo existen los comandos de COMANDOS (y los huevos de pascua), buscados en un Map.
  * - Los argumentos se validan contra listas cerradas: rutas del árbol ficticio,
- *   páginas publicadas e ids de situación. Lo que escribe el usuario nunca se usa
+ *   y páginas publicadas. Lo que escribe el usuario nunca se usa
  *   para construir una URL; solo se devuelve como texto, que la vista pinta con textContent.
  */
 import { COMANDOS, HUEVOS, type Comando } from '../../content/terminal.ts';
 import type * as TextosTerminal from '../../content/terminal.ts';
-import { indiceDelDia } from '../frase.ts';
-import { error, tenue, texto, titulo, vacia, enlace, type Linea } from './salida.ts';
+import { error, tenue, texto, vacia, type Linea } from './salida.ts';
 import { buscar, resolver, rutaTexto, type Carpeta } from './sistema-archivos.ts';
 
 export const LARGO_MAXIMO_ENTRADA = 200;
 export const MAXIMO_HISTORIAL = 50;
 
-export interface Situacion {
-  readonly id: string;
-  readonly titulo: string;
-  readonly texto: string;
-}
-
 export interface DatosInterprete {
   raiz: Carpeta;
   /** Páginas publicadas: nombre (inicio, sobre-mi…) → ruta real. */
   paginas: ReadonlyMap<string, string>;
-  situaciones: readonly Situacion[];
-  frases: readonly string[];
-  /** Líneas del comando `contacto` (canal activo). */
-  contacto: readonly Linea[];
-  /** Líneas de `whoami` después de «invitado». */
-  quienSoy: readonly Linea[];
-  textos: Pick<typeof TextosTerminal, 'ayuda' | 'ayudaPie' | 'mensajes' | 'huevos' | 'interfaz' | 'quienSoy'>;
+  textos: Pick<typeof TextosTerminal, 'ayuda' | 'ayudaPie' | 'mensajes' | 'huevos' | 'interfaz'>;
   /** Reloj inyectable (los tests usan uno fijo). */
   ahora: () => Date;
 }
@@ -161,32 +148,7 @@ export function crearInterprete(d: DatosInterprete): Interprete {
         return { lineas: [tenue(mensajes.abriendo(href))], accion: { tipo: 'abrir', href } };
       },
     ],
-    ['whoami', (args) => sinArgumentos('whoami', args, () => soloLineas(texto(d.textos.quienSoy.tu), vacia(), ...d.quienSoy))],
-    ['contacto', (args) => sinArgumentos('contacto', args, () => ({ lineas: d.contacto }))],
-    [
-      'situaciones',
-      (args) => {
-        const [pedido] = args;
-        if (pedido === undefined) {
-          const ancho = Math.max(...d.situaciones.map((s) => s.id.length)) + 2;
-          return soloLineas(
-            ...d.situaciones.map((s) => texto(`${s.id.padEnd(ancho)}${s.titulo}`)),
-            vacia(),
-            tenue(mensajes.situacionesPie),
-            { tipo: 'opciones', elementos: d.situaciones.map((s) => ({ texto: s.id, comando: `situaciones ${s.id}` })) },
-          );
-        }
-        if (args.length > 1) return soloLineas(error(mensajes.demasiadosArgumentos('situaciones')));
-        const situacion = d.situaciones.find((s) => s.id === pedido);
-        if (!situacion) return soloLineas(error(mensajes.situacionDesconocida(pedido)));
-        // El id del enlace sale de la lista, no del texto escrito.
-        return soloLineas(titulo(`## ${situacion.titulo}`), texto(situacion.texto), vacia(), enlace(mensajes.situacionEnlace, `/contacto?situacion=${situacion.id}`));
-      },
-    ],
-    [
-      'frase',
-      (args) => sinArgumentos('frase', args, () => soloLineas(texto(d.frases[indiceDelDia(d.ahora(), d.frases.length)] ?? ''))),
-    ],
+    ['whoami', (args) => sinArgumentos('whoami', args, () => soloLineas(texto(d.textos.interfaz.usuario)))],
     [
       'history',
       (args) =>
@@ -232,8 +194,6 @@ export function crearInterprete(d: DatosInterprete): Interprete {
         return { valores: [...COMANDOS], base: '' };
       case 'open':
         return { valores: [...d.paginas.keys()], base: '' };
-      case 'situaciones':
-        return { valores: d.situaciones.map((s) => s.id), base: '' };
       case 'cd':
       case 'ls':
       case 'cat': {

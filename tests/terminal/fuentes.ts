@@ -31,6 +31,7 @@ export const retosDePrueba: FuentesRetos = {
 export function fuentes(cambios: Partial<FuentesSistema> = {}): FuentesSistema {
   return {
     inicio,
+    frase: 'Frase de prueba',
     sobreMi,
     perfiles: { github: null, hackTheBox: null },
     contacto,

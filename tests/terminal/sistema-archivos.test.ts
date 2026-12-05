@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buscar, construirSistema, lineasCanal, resolver, rutaTexto } from '../../src/lib/terminal/sistema-archivos.ts';
 import { canal } from '../../src/content/contacto.ts';
+import { situaciones } from '../../src/content/inicio.ts';
 import * as terminal from '../../src/content/terminal.ts';
 import { fuentes, retosDePrueba } from './fuentes.ts';
 
@@ -73,4 +74,24 @@ test('lineasCanal se adapta al canal activo', () => {
   assert.equal(correo.href, 'mailto:hola@ejemplo.com?subject=Hola%20%26%20adi%C3%B3s');
   const [externo] = lineasCanal({ canal: 'enlace', url: 'https://ejemplo.com', etiqueta: 'Agenda' }, canal, terminal.canal);
   assert.ok(externo?.tipo === 'enlace' && externo.externo === true);
+});
+
+test('cada situación enlaza a /contacto con su id de la lista cerrada', () => {
+  const archivo = buscar(construirSistema(fuentes()), ['inicio', 'situaciones.txt']);
+  assert.ok(archivo?.tipo === 'archivo');
+  const hrefs = archivo.lineas.flatMap((l) => (l.tipo === 'enlace' ? [l.href] : []));
+  assert.deepEqual(
+    hrefs,
+    situaciones.lista.map((s) => `/contacto?situacion=${s.id}`),
+  );
+});
+
+test('canal.txt enlaza a /contacto salvo si el canal ya es el formulario', () => {
+  const enlaces = (c: Parameters<typeof fuentes>[0]) => {
+    const archivo = buscar(construirSistema(fuentes(c)), ['contacto', 'canal.txt']);
+    assert.ok(archivo?.tipo === 'archivo');
+    return archivo.lineas.filter((l) => l.tipo === 'enlace' && l.href === '/contacto').length;
+  };
+  assert.equal(enlaces({}), 1);
+  assert.equal(enlaces({ canal: { canal: 'formulario', accion: 'https://ejemplo.com/enviar' } }), 1);
 });

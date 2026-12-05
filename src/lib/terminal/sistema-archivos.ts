@@ -98,12 +98,14 @@ export interface FuentesRetos {
 }
 
 export interface FuentesSistema {
-  inicio: Pick<typeof TextosInicio, 'situaciones' | 'comoTrabajo' | 'hablemos'>;
+  inicio: Pick<typeof TextosInicio, 'fraseDelDia' | 'situaciones' | 'comoTrabajo' | 'hablemos'>;
+  /** Frase del día ya elegida (src/lib/frase.ts), según la fecha del dispositivo. */
+  frase: string;
   sobreMi: Pick<typeof TextosSobreMi, 'historia' | 'formacion' | 'codigoHonor' | 'perfiles'>;
   perfiles: Perfiles;
   contacto: Pick<typeof TextosContacto, 'canal' | 'queContarme' | 'despues' | 'zona'>;
   canal: Contacto;
-  terminal: Pick<typeof TextosTerminal, 'archivos' | 'canal'>;
+  terminal: Pick<typeof TextosTerminal, 'archivos' | 'canal' | 'enlaces'>;
   /** null = /retos no está publicada: la carpeta retos/ no existe. */
   retos: FuentesRetos | null;
 }
@@ -111,10 +113,13 @@ export interface FuentesSistema {
 /** Cabecera común de cada archivo: «# Título» y una línea en blanco. */
 const cabecera = (t: string): Linea[] => [titulo(`# ${t}`), vacia()];
 
+/** «frase del día» → «Frase del día». */
+const mayuscula = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
+
 const valor = (v: string | null): string => v ?? PENDIENTE;
 const cifra = (v: number | null, numero: (n: number) => string): string => (v === null ? PENDIENTE : numero(v));
 
-/** Líneas del canal de contacto activo (también las usa el comando `contacto`). */
+/** Líneas del canal de contacto activo (contacto/canal.txt). */
 export function lineasCanal(canal: Contacto, textos: FuentesSistema['contacto']['canal'], terminal: FuentesSistema['terminal']['canal']): Linea[] {
   switch (canal.canal) {
     case 'placeholder':
@@ -129,15 +134,17 @@ export function lineasCanal(canal: Contacto, textos: FuentesSistema['contacto'][
 }
 
 function carpetaInicio(f: FuentesSistema): Carpeta {
-  const { situaciones, comoTrabajo, hablemos } = f.inicio;
+  const { fraseDelDia, situaciones, comoTrabajo, hablemos } = f.inicio;
   const nombres = f.terminal.archivos.inicio;
   return carpeta([
+    [nombres.fraseDelDia, archivo([...cabecera(mayuscula(fraseDelDia.etiqueta)), texto(f.frase)])],
     [
       nombres.situaciones,
       archivo([
         ...cabecera(situaciones.titulo),
         texto(situaciones.entradilla),
-        ...situaciones.lista.flatMap((s) => [vacia(), titulo(`## ${s.titulo}`), texto(s.texto), tenue(`id: ${s.id}`)]),
+        // El id del enlace sale de la lista cerrada de inicio.ts, igual que en la portada.
+        ...situaciones.lista.flatMap((s) => [vacia(), titulo(`## ${s.titulo}`), texto(s.texto), enlace(f.terminal.enlaces.situacion, `/contacto?situacion=${s.id}`)]),
       ]),
     ],
     [
@@ -185,7 +192,15 @@ function carpetaContacto(f: FuentesSistema): Carpeta {
   const { canal, queContarme, despues, zona } = f.contacto;
   const nombres = f.terminal.archivos.contacto;
   return carpeta([
-    [nombres.canal, archivo([...cabecera(canal.titulo), ...lineasCanal(f.canal, canal, f.terminal.canal)])],
+    [
+      nombres.canal,
+      archivo([
+        ...cabecera(canal.titulo),
+        ...lineasCanal(f.canal, canal, f.terminal.canal),
+        // Con el formulario, lineasCanal ya enlaza a /contacto.
+        ...(f.canal.canal === 'formulario' ? [] : [vacia(), enlace(f.terminal.canal.irAContacto, '/contacto')]),
+      ]),
+    ],
     [
       nombres.queContarme,
       archivo([...cabecera(queContarme.titulo), texto(queContarme.entradilla), vacia(), ...queContarme.puntos.map((p) => texto(`- ${p}`)), vacia(), tenue(queContarme.aviso)]),

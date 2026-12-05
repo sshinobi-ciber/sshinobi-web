@@ -16,9 +16,6 @@ export const COMANDOS = [
   'cat',
   'open',
   'whoami',
-  'contacto',
-  'situaciones',
-  'frase',
   'history',
   'clear',
   'date',
@@ -78,10 +75,7 @@ export const ayuda: Record<Comando, { uso: string; texto: string }> = {
   pwd: { uso: 'pwd', texto: 'dice en qué carpeta estás' },
   cat: { uso: 'cat <archivo>', texto: 'muestra un archivo' },
   open: { uso: 'open <página>', texto: 'abre la página de la web' },
-  whoami: { uso: 'whoami', texto: 'quién eres tú y quién soy yo' },
-  contacto: { uso: 'contacto', texto: 'cómo hablar conmigo' },
-  situaciones: { uso: 'situaciones [id]', texto: 'las situaciones con las que te ayudo' },
-  frase: { uso: 'frase', texto: 'la frase del día' },
+  whoami: { uso: 'whoami', texto: 'con qué usuario has entrado' },
   history: { uso: 'history', texto: 'los comandos que has escrito' },
   clear: { uso: 'clear', texto: 'limpia la pantalla' },
   date: { uso: 'date', texto: 'fecha y hora de tu dispositivo' },
@@ -91,7 +85,7 @@ export const ayuda: Record<Comando, { uso: string; texto: string }> = {
 export const ayudaPie = 'Tab autocompleta y las flechas ↑ ↓ recorren el historial.';
 
 /** Comandos de los botones táctiles (deben estar en COMANDOS). */
-export const atajos: readonly Comando[] = ['help', 'ls', 'whoami', 'situaciones', 'contacto', 'frase', 'exit'];
+export const atajos: readonly Comando[] = ['help', 'ls', 'pwd', 'exit'];
 
 /** Mensajes del intérprete. [PROVISIONAL] */
 export const mensajes = {
@@ -105,24 +99,21 @@ export const mensajes = {
   paginaDesconocida: (pagina: string) => `open: no hay ninguna página «${pagina}»`,
   paginasDisponibles: 'Páginas:',
   abriendo: (ruta: string) => `Abriendo ${ruta}…`,
-  situacionDesconocida: (id: string) => `situaciones: no hay ninguna situación «${id}»`,
-  situacionesPie: 'Escribe situaciones <id> (o pulsa una) para ver más:',
-  situacionEnlace: 'Contarme esta situación',
   historialVacio: 'Todavía no has escrito ningún comando.',
   demasiadoLargo: 'Ese comando es demasiado largo.',
   saliendo: 'Hasta pronto.',
 };
 
-/** Canal de contacto (`contacto` y contacto/canal.txt). [PROVISIONAL] */
+/** Canal de contacto (contacto/canal.txt). [PROVISIONAL] */
 export const canal = {
   formulario: 'El formulario está en la página de contacto:',
   irAContacto: 'Abrir la página de contacto',
 };
 
-/** whoami. [PROVISIONAL] */
-export const quienSoy = {
-  tu: 'invitado',
-  yo: 'Al otro lado:',
+/** Enlaces dentro de los archivos. [PROVISIONAL] */
+export const enlaces = {
+  /** Debajo de cada situación de inicio/situaciones.txt. */
+  situacion: 'Contarme esta situación',
 };
 
 /** Huevos de pascua. Originales y sin contenido de terceros. [PROVISIONAL] */
@@ -134,6 +125,7 @@ export const huevos: Record<Huevo, string[]> = {
 /** Nombres de los «archivos» del sistema ficticio. */
 export const archivos = {
   inicio: {
+    fraseDelDia: 'frase-del-dia.txt',
     situaciones: 'situaciones.txt',
     comoTrabajo: 'como-trabajo.txt',
     hablemos: 'hablemos.txt',

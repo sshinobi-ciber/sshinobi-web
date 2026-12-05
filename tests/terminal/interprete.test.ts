@@ -4,7 +4,6 @@ import { crearInterprete, LARGO_MAXIMO_ENTRADA, MAXIMO_HISTORIAL, type Resultado
 import { construirSistema } from '../../src/lib/terminal/sistema-archivos.ts';
 import type { Linea } from '../../src/lib/terminal/salida.ts';
 import * as terminal from '../../src/content/terminal.ts';
-import { situaciones } from '../../src/content/inicio.ts';
 import { fuentes } from './fuentes.ts';
 
 function nuevo() {
@@ -15,10 +14,6 @@ function nuevo() {
       ['sobre-mi', '/sobre-mi'],
       ['contacto', '/contacto'],
     ]),
-    situaciones: situaciones.lista,
-    frases: ['uno', 'dos'],
-    contacto: [{ tipo: 'texto', texto: 'canal' }],
-    quienSoy: [{ tipo: 'texto', texto: 'yo' }],
     textos: terminal,
     ahora: () => new Date(2026, 11, 5, 10, 30),
   });
@@ -96,30 +91,31 @@ test('open solo abre páginas de la lista cerrada', () => {
   }
 });
 
-test('situaciones solo enlaza ids de la lista cerrada', () => {
+test('los comandos informativos ya no existen: su contenido está en archivos', () => {
   const t = nuevo();
-  const r = t.ejecutar('situaciones plan');
-  const enlace = r.lineas.find((l) => l.tipo === 'enlace');
-  assert.ok(enlace?.tipo === 'enlace');
-  assert.equal(enlace.href, '/contacto?situacion=plan');
-  assert.ok(esError(t.ejecutar('situaciones plan&x=1')));
-  assert.ok(esError(t.ejecutar('situaciones "><script>')));
+  for (const c of ['contacto', 'situaciones', 'frase']) assert.ok(esError(t.ejecutar(c)), c);
+  assert.deepEqual(textos(t.ejecutar('ls inicio')), ['frase-del-dia.txt', 'situaciones.txt', 'como-trabajo.txt', 'hablemos.txt']);
+  assert.ok(textos(t.ejecutar('cat inicio/frase-del-dia.txt')).includes('Frase de prueba'));
+  assert.ok(!esError(t.ejecutar('cat contacto/canal.txt')));
+});
+
+test('whoami solo dice el usuario', () => {
+  assert.deepEqual(textos(nuevo().ejecutar('whoami')), ['invitado']);
 });
 
 test('los comandos sin argumentos los rechazan', () => {
   const t = nuevo();
-  for (const c of ['pwd', 'whoami', 'contacto', 'frase', 'history', 'clear', 'date', 'exit']) {
+  for (const c of ['pwd', 'whoami', 'history', 'clear', 'date', 'exit']) {
     const r = t.ejecutar(`${c} algo`);
     assert.ok(esError(r), c);
     assert.equal(r.accion, undefined, c);
   }
 });
 
-test('clear, exit, frase y date', () => {
+test('clear, exit y date', () => {
   const t = nuevo();
   assert.deepEqual(t.ejecutar('clear').accion, { tipo: 'limpiar' });
   assert.deepEqual(t.ejecutar('exit').accion, { tipo: 'salir' });
-  assert.ok(['uno', 'dos'].includes(textos(t.ejecutar('frase'))[0] ?? ''));
   assert.match(textos(t.ejecutar('date'))[0] ?? '', /5 de diciembre de 2026/);
 });
 
@@ -144,11 +140,11 @@ test('la entrada tiene un tamaño máximo y el historial también', () => {
 test('autocompletado de comandos y rutas', () => {
   const t = nuevo();
   assert.equal(t.completar('wh').entrada, 'whoami ');
-  assert.deepEqual(t.completar('c').opciones, ['cd', 'cat', 'contacto', 'clear']);
+  assert.deepEqual(t.completar('c').opciones, ['cd', 'cat', 'clear']);
   assert.equal(t.completar('cd so').entrada, 'cd sobre-mi/');
   assert.equal(t.completar('cat sobre-mi/hi').entrada, 'cat sobre-mi/historia.txt ');
   assert.equal(t.completar('open con').entrada, 'open contacto ');
-  assert.equal(t.completar('situaciones inc').entrada, 'situaciones incidente ');
+  assert.equal(t.completar('cat inicio/fr').entrada, 'cat inicio/frase-del-dia.txt ');
   // Los huevos de pascua no se autocompletan y lo desconocido no cambia.
   assert.equal(t.completar('su').entrada, 'su');
   assert.equal(t.completar('cat ../../x').entrada, 'cat ../../x');

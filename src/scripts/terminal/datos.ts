@@ -13,23 +13,20 @@ import { site } from '../../config/site';
 import { contacto as canal } from '../../config/contacto';
 import { retos, totales, fechaLarga, numero } from '../../lib/retos';
 import { navegacionVisible } from '../../lib/navegacion';
-import { construirSistema, lineasCanal } from '../../lib/terminal/sistema-archivos';
+import { indiceDelDia } from '../../lib/frase';
+import { construirSistema } from '../../lib/terminal/sistema-archivos';
 import type { DatosInterprete } from '../../lib/terminal/interprete';
-import { enlace, texto, vacia, type Linea } from '../../lib/terminal/salida';
 
 /** «/» → «inicio»; «/sobre-mi» → «sobre-mi». Solo páginas del menú ya publicadas. */
 const paginas = new Map(navegacionVisible.map((e) => [e.href === '/' ? 'inicio' : e.href.slice(1), e.href]));
 
-const lineasContacto: Linea[] = [
-  ...lineasCanal(canal, contacto.canal, terminal.canal),
-  // Con el formulario, lineasCanal ya enlaza a /contacto.
-  ...(canal.canal === 'formulario' ? [] : [vacia(), enlace(terminal.canal.irAContacto, '/contacto')]),
-];
-
 export function crearDatos(): DatosInterprete {
+  const ahora = () => new Date();
   return {
     raiz: construirSistema({
       inicio,
+      // La misma frase que la portada: la del día según la fecha del dispositivo.
+      frase: frases[indiceDelDia(ahora(), frases.length)] ?? '',
       sobreMi,
       perfiles: site.perfiles,
       contacto,
@@ -40,11 +37,7 @@ export function crearDatos(): DatosInterprete {
         : null,
     }),
     paginas,
-    situaciones: inicio.situaciones.lista,
-    frases,
-    contacto: lineasContacto,
-    quienSoy: [texto(`${terminal.quienSoy.yo} ${site.nombre} (${site.persona})`), texto(sobreMi.cabecera.entradilla), texto(sobreMi.formacion.destacado)],
     textos: terminal,
-    ahora: () => new Date(),
+    ahora,
   };
 }
