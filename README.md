@@ -88,13 +88,16 @@ Todos los textos están en [`src/content/sobre-mi.ts`](src/content/sobre-mi.ts).
   - `enlace` (siempre `https://`);
   - `tarjetas` (como en «Hoy»);
   - `cierre`;
-  - `solapaConAnterior: true`, que dibuja un corchete hacia la etapa anterior cuando empieza antes de que termine la otra.
+  - `solapaConAnterior: true`, cuando empieza antes de que termine la anterior. Bajo los años aparece la etiqueta «// en paralelo con la etapa N»; el texto está en `recorrido.etiquetaSolape` y el número se calcula solo.
 - La etiqueta `// 0N · etapa` se numera sola según el orden.
 - **Negritas:** `**así**`, solo en lo clave. Se pintan con `<strong>`, sin HTML en los textos. Si una negrita queda sin cerrar, o si un id está repetido, fallan `npm test` y el build, que indican qué etapa revisar.
-- **Efecto de scroll:** solo con CSS (`animation-timeline: view()`):
+- **Efecto de scroll:** solo con CSS (`animation-timeline`), sin JavaScript y sin tocar el scroll:
   - años y título entran deslizándose y se desvanecen al salir por arriba;
-  - sin JavaScript y sin tocar el scroll;
-  - en navegadores sin soporte o con «reducir movimiento» activado, todo se ve quieto y completo.
+  - la línea vertical se rellena en cian hasta el centro de la pantalla a medida que bajas, y se vacía al subir. Lo que falta por recorrer queda en gris;
+  - cada nodo se enciende cuando su etapa llega al centro de la pantalla. El de la etapa que lo está cruzando lleva un halo suave;
+  - en navegadores sin soporte o con «reducir movimiento» activado, todo se ve quieto y completo: línea entera en cian y todos los nodos encendidos.
+- **Separadores:** una raya corta y tenue entre etapa y etapa, que empieza donde empieza el texto, lejos de la línea.
+- Si tocas la animación, compruébala con el build (`npm run build` y `npm run preview`), no solo con `npm run dev`. El minificador de CSS ya rompió una vez el atajo `animation`; por eso se usan propiedades sueltas.
 - **«Dónde practico»** junta la tarjeta de `/retos` y los perfiles. La tarjeta solo aparece con `publicar: true`, y cada perfil solo si tiene URL en `site.ts`. Si no hay ninguna de las dos cosas, la sección no aparece.
 - Lo marcado `[REVISAR]` en los comentarios está pendiente de revisión.
 - El modo terminal usa los mismos textos (`cat ~/sobre-mi/recorrido.txt`).
