@@ -15,7 +15,11 @@ export const COMANDOS = [
   'pwd',
   'cat',
   'open',
+  'echo',
   'whoami',
+  'id',
+  'hostname',
+  'uname',
   'history',
   'clear',
   'date',
@@ -75,7 +79,11 @@ export const ayuda: Record<Comando, { uso: string; texto: string }> = {
   pwd: { uso: 'pwd', texto: 'dice en qué carpeta estás' },
   cat: { uso: 'cat <archivo>', texto: 'muestra un archivo' },
   open: { uso: 'open <página>', texto: 'abre la página de la web' },
+  echo: { uso: 'echo <texto>', texto: 'repite lo que escribas' },
   whoami: { uso: 'whoami', texto: 'con qué usuario has entrado' },
+  id: { uso: 'id', texto: 'tu usuario y tus grupos' },
+  hostname: { uso: 'hostname', texto: 'el nombre de esta máquina' },
+  uname: { uso: 'uname [-a]', texto: 'el sistema (ficticio) en el que estás' },
   history: { uso: 'history', texto: 'los comandos que has escrito' },
   clear: { uso: 'clear', texto: 'limpia la pantalla' },
   date: { uso: 'date', texto: 'fecha y hora de tu dispositivo' },
@@ -101,7 +109,19 @@ export const mensajes = {
   abriendo: (ruta: string) => `Abriendo ${ruta}…`,
   historialVacio: 'Todavía no has escrito ningún comando.',
   demasiadoLargo: 'Ese comando es demasiado largo.',
+  soloLectura: (comando: string) => `${comando}: no se puede escribir: este sistema es de solo lectura`,
   saliendo: 'Hasta pronto.',
+};
+
+/**
+ * Datos FICTICIOS de la máquina para id, hostname y uname. No describen ningún
+ * servidor real: todo corre en tu navegador. [PROVISIONAL]
+ */
+export const sistema = {
+  uid: 1000,
+  nucleo: 'SSHinobiOS',
+  version: '1.0-simulado',
+  arquitectura: 'navegador',
 };
 
 /** Canal de contacto (contacto/canal.txt). [PROVISIONAL] */

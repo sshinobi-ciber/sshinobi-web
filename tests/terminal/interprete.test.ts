@@ -103,9 +103,30 @@ test('whoami solo dice el usuario', () => {
   assert.deepEqual(textos(nuevo().ejecutar('whoami')), ['invitado']);
 });
 
+test('echo devuelve el texto tal cual, como dato y sin escribir nada', () => {
+  const t = nuevo();
+  assert.deepEqual(t.ejecutar('echo Hola   Mundo').lineas, [{ tipo: 'texto', texto: 'Hola Mundo' }]);
+  // Sale como texto plano: la vista lo pinta con textContent.
+  assert.deepEqual(t.ejecutar('echo <img src=x onerror=alert(1)').lineas, [{ tipo: 'texto', texto: '<img src=x onerror=alert(1)' }]);
+  assert.ok(esError(t.ejecutar('echo hola > inicio/hablemos.txt')));
+  assert.deepEqual(textos(t.ejecutar('echo')), ['']);
+  assert.equal(t.ejecutar('echo exit').accion, undefined);
+});
+
+test('id, hostname y uname dan datos ficticios', () => {
+  const t = nuevo();
+  assert.deepEqual(textos(t.ejecutar('id')), ['uid=1000(invitado) gid=1000(invitado) groups=1000(invitado)']);
+  assert.deepEqual(textos(t.ejecutar('hostname')), ['sshinobi']);
+  assert.deepEqual(textos(t.ejecutar('uname')), [terminal.sistema.nucleo]);
+  assert.ok(textos(t.ejecutar('uname -a'))[0]?.includes('sshinobi'));
+  assert.ok(esError(t.ejecutar('uname -x')));
+  assert.ok(esError(t.ejecutar('uname -a -r')));
+  assert.ok(esError(t.ejecutar('uname constructor')));
+});
+
 test('los comandos sin argumentos los rechazan', () => {
   const t = nuevo();
-  for (const c of ['pwd', 'whoami', 'history', 'clear', 'date', 'exit']) {
+  for (const c of ['pwd', 'whoami', 'id', 'hostname', 'history', 'clear', 'date', 'exit']) {
     const r = t.ejecutar(`${c} algo`);
     assert.ok(esError(r), c);
     assert.equal(r.accion, undefined, c);

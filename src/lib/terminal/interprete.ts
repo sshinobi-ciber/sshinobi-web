@@ -21,7 +21,7 @@ export interface DatosInterprete {
   raiz: Carpeta;
   /** Páginas publicadas: nombre (inicio, sobre-mi…) → ruta real. */
   paginas: ReadonlyMap<string, string>;
-  textos: Pick<typeof TextosTerminal, 'ayuda' | 'ayudaPie' | 'mensajes' | 'huevos' | 'interfaz'>;
+  textos: Pick<typeof TextosTerminal, 'ayuda' | 'ayudaPie' | 'mensajes' | 'huevos' | 'interfaz' | 'sistema'>;
   /** Reloj inyectable (los tests usan uno fijo). */
   ahora: () => Date;
 }
@@ -50,6 +50,9 @@ export interface Interprete {
 /** Opciones de ls que se aceptan (y se ignoran) por costumbre. */
 const OPCIONES_LS = new Set(['-a', '-l', '-la', '-al']);
 
+/** Redirección a un archivo (echo x > archivo): aquí no se puede escribir nada. */
+const REDIRECCION = />/;
+
 const soloLineas = (...lineas: Linea[]): Resultado => ({ lineas });
 
 /** Prefijo común de varias cadenas. */
@@ -67,7 +70,7 @@ function nombrePagina(valor: string): string {
 }
 
 export function crearInterprete(d: DatosInterprete): Interprete {
-  const { mensajes, ayuda } = d.textos;
+  const { mensajes, ayuda, interfaz, sistema } = d.textos;
   let actual: string[] = [];
   const historial: string[] = [];
 
@@ -81,6 +84,15 @@ export function crearInterprete(d: DatosInterprete): Interprete {
     const encontrado = segmentos ? buscar(d.raiz, segmentos) : null;
     return segmentos && encontrado ? { segmentos, nodo: encontrado } : { fallo: soloLineas(error(mensajes.noExiste(comando, ruta))) };
   }
+
+  /** Opciones de uname (lista cerrada) → salida ficticia. */
+  const opcionesUname: ReadonlyMap<string, string> = new Map([
+    ['-s', sistema.nucleo],
+    ['-n', interfaz.maquina],
+    ['-r', sistema.version],
+    ['-m', sistema.arquitectura],
+    ['-a', `${sistema.nucleo} ${interfaz.maquina} ${sistema.version} ${sistema.arquitectura}`],
+  ]);
 
   const comandos: ReadonlyMap<Comando, (args: readonly string[]) => Resultado> = new Map<Comando, (args: readonly string[]) => Resultado>([
     [
@@ -148,7 +160,30 @@ export function crearInterprete(d: DatosInterprete): Interprete {
         return { lineas: [tenue(mensajes.abriendo(href))], accion: { tipo: 'abrir', href } };
       },
     ],
-    ['whoami', (args) => sinArgumentos('whoami', args, () => soloLineas(texto(d.textos.interfaz.usuario)))],
+    [
+      'echo',
+      // Solo devuelve el texto: la vista lo pinta con textContent, nunca como HTML.
+      (args) => (args.some((a) => REDIRECCION.test(a)) ? soloLineas(error(mensajes.soloLectura('echo'))) : soloLineas(texto(args.join(' ')))),
+    ],
+    ['whoami', (args) => sinArgumentos('whoami', args, () => soloLineas(texto(interfaz.usuario)))],
+    [
+      'id',
+      (args) =>
+        sinArgumentos('id', args, () => {
+          const yo = `${sistema.uid}(${interfaz.usuario})`;
+          return soloLineas(texto(`uid=${yo} gid=${yo} groups=${yo}`));
+        }),
+    ],
+    ['hostname', (args) => sinArgumentos('hostname', args, () => soloLineas(texto(interfaz.maquina)))],
+    [
+      'uname',
+      (args) => {
+        if (args.length > 1) return soloLineas(error(mensajes.demasiadosArgumentos('uname')));
+        const [opcion = '-s'] = args;
+        const salida = opcionesUname.get(opcion);
+        return salida === undefined ? soloLineas(error(mensajes.opcionNoAdmitida('uname', opcion))) : soloLineas(texto(salida));
+      },
+    ],
     [
       'history',
       (args) =>
@@ -179,7 +214,10 @@ export function crearInterprete(d: DatosInterprete): Interprete {
     historial.push(limpia);
     if (historial.length > MAXIMO_HISTORIAL) historial.shift();
 
-    const [nombre = '', ...args] = limpia.toLowerCase().split(/\s+/);
+    // El nombre y los argumentos se comparan en minúsculas; echo recibe el texto tal cual.
+    const [primero = '', ...originales] = limpia.split(/\s+/);
+    const nombre = primero.toLowerCase();
+    const args = nombre === 'echo' ? originales : originales.map((a) => a.toLowerCase());
     const comando = comandos.get(nombre as Comando);
     if (comando) return comando(args);
     const huevo = huevos.get(nombre);
@@ -248,7 +286,7 @@ export function crearInterprete(d: DatosInterprete): Interprete {
   return {
     ejecutar,
     completar,
-    prompt: () => `${d.textos.interfaz.usuario}@${d.textos.interfaz.maquina}:${rutaTexto(actual)}$`,
+    prompt: () => `${interfaz.usuario}@${interfaz.maquina}:${rutaTexto(actual)}$`,
     historial: () => [...historial],
   };
 }
