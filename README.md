@@ -4,7 +4,7 @@ Portal de marca de **SSHinobi**: ciberseguridad cercana para autónomos y pymes 
 
 Es un sitio **100 % estático** hecho con [Astro](https://astro.build) y TypeScript. No tiene trackers, cookies, scripts de terceros ni fuentes externas.
 
-> Las reglas del proyecto (tono, paleta, honestidad, restricciones técnicas) están en [`CLAUDE.md`](CLAUDE.md).
+> Las reglas del proyecto (tono, paleta, honestidad, restricciones técnicas) están en [`CLAUDE.md`](CLAUDE.md). Las decisiones tomadas y sus motivos, en [`DECISIONES.md`](DECISIONES.md). La auditoría de seguridad, en [`SEGURIDAD.md`](SEGURIDAD.md).
 
 ---
 
@@ -16,13 +16,28 @@ Requisitos: Node.js 22.23 o superior (probado con Node 24).
 npm install        # instala dependencias
 npm run dev        # servidor de desarrollo en http://localhost:4321
 npm run build      # comprueba tipos y genera la web en dist/
-npm test           # tests de la lógica pura: terminal, blog y menú (node --test, sin dependencias)
+npm test           # tests de la lógica pura (node --test, sin dependencias; ver «Tests»)
 npm run preview    # sirve dist/ para revisarla
 npm run og         # regenera public/og-image.png (si cambias el título del hero, la zona o el logo)
 npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/favicon.svg
 ```
 
 **Qué es el *build*:** Astro convierte los componentes `.astro` en archivos HTML, CSS y JS normales dentro de `dist/`. Esa carpeta es la web entera y es lo único que se sube al servidor.
+
+### Tests
+
+`npm test` ejecuta con `node --test` (sin dependencias) los tests de la lógica pura, en `tests/`:
+
+| Archivo | Qué comprueba |
+| --- | --- |
+| `tests/terminal/` | Intérprete, rutas del sistema de archivos ficticio, validaciones y carpetas que aparecen o no (`retos/`, `blog/`, `perfiles.txt`) |
+| `tests/blog/` | Borradores, orden, tiempo de lectura, fechas, RSS (y su escapado) y las fichas que recibe el terminal |
+| `tests/navegacion.test.ts` | Qué páginas salen en el menú según estén publicados `/retos` y el blog |
+| `tests/sitemap.test.ts` | Qué rutas quedan fuera del sitemap |
+| `tests/retos.test.ts` | Validación de `retos.json` (también el real), totales sin inventar y formatos |
+| `tests/utilidades.test.ts` | URLs limpias, frase del día, `[PENDIENTE]` e ids de situación |
+
+Para que `node` pueda cargarlos sin compilar, los módulos probados importan con extensión `.ts` (y los JSON con `with { type: 'json' }`).
 
 ---
 
@@ -407,4 +422,8 @@ Notas:
   - el diálogo atrapa el foco y lo devuelve al interruptor al cerrar;
   - en pantallas táctiles el foco va a la salida, para no sacar el teclado de golpe;
   - no tiene animaciones.
-- Resultado de Lighthouse en local con las cabeceras de producción (`wrangler dev`): 100 en las 4 categorías en la portada, `/sobre-mi` y `/contacto`, en móvil y en escritorio. `/terminal` da 100 en escritorio y, en móvil, 99 de rendimiento (LCP de unos 1,8 s); el resto de categorías, 100. Las páginas legales bajan en SEO solo por el `noindex` intencionado.
+- Resultado del 5 de diciembre de 2026, en local con las cabeceras de producción (`wrangler dev`), en móvil y en escritorio, con una entrada del blog publicada de prueba:
+  - **Lighthouse 12.8.2:** 100 en rendimiento, accesibilidad y buenas prácticas en todas las páginas, salvo `/terminal` en móvil (99 de rendimiento, LCP de unos 1,8 s).
+  - En SEO, 100 en las páginas indexables. `/retos`, las páginas legales y la 404 bajan solo por su `noindex` intencionado.
+  - **axe-core 4.14.1:** sin infracciones en ninguna página, tampoco con el terminal abierto.
+  - El detalle está en `DECISIONES.md` («Tarea 4»).

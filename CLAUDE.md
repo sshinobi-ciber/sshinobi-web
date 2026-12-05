@@ -61,7 +61,7 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 
 - Astro con sitio 100 % estático, TypeScript `strictest` y CSS propio, sin frameworks CSS pesados.
 - Despliegue en Cloudflare Workers (solo archivos estáticos, `wrangler.jsonc`) desde GitHub. **No se hace push ni despliegue sin que el dueño lo pida.**
-  - Tests: `npm test`.
+  - Tests: `npm test` (`node --test`, sin dependencias). Cubren la lógica pura de `src/lib/` (terminal, blog, menú, sitemap y retos) y las validaciones. Los módulos probados importan con extensión `.ts` y los JSON con `with { type: 'json' }`.
   - Build: `npm run build` (incluye `astro check`). Despliegue: `npx wrangler deploy`. Node 24 (`.node-version`).
   - GitHub Actions (`.github/workflows/comprobar.yml`) comprueba tipos, tests y build en cada push, con acciones fijadas por hash y sin secretos.
 - Cero trackers, analítica, scripts de terceros, CDNs y fuentes externas. Sin cookies.
@@ -138,7 +138,7 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
   - Tab solo autocompleta si hay algo que completar;
   - botones táctiles de 44 px como mínimo;
   - sin animaciones.
-- La lógica pura está en `src/lib/terminal/`, con imports `.ts` explícitos para que `npm test` (`node --test`, sin dependencias) la cargue. Los tests están en `tests/terminal/`.
+- La lógica pura está en `src/lib/terminal/`, con imports `.ts` explícitos para que `npm test` la cargue. Los tests están en `tests/terminal/`.
 
 ## Páginas legales
 
@@ -154,14 +154,20 @@ Analítica, mascota o minijuego, talleres y bot de contacto. (El modo terminal y
 
 ## Estado actual (5 de diciembre de 2026)
 
-Hecho (fase 1 y mejoras): portada, `/sobre-mi`, `/contacto`, `/retos` (oculta), páginas legales (con `noindex`), 404 propia, favicon, imagen para compartir, `security.txt`, fondo de pantallas anchas, workflow de GitHub Actions y configuración de Workers. Lighthouse 100 y axe sin infracciones en las comprobaciones hechas. Aún no se ha desplegado.
+Hecho (fase 1 y mejoras): portada, `/sobre-mi`, `/contacto`, `/retos` (oculta), páginas legales (con `noindex`), 404 propia, favicon, imagen para compartir, `security.txt`, fondo de pantallas anchas, workflow de GitHub Actions y configuración de Workers. Aún no se ha desplegado.
 
-Fase 2, en la rama `fase-2-terminal` y sin fusionar con `main`: modo terminal (`/terminal` y diálogo desde la cabecera).
+En la rama `fase-2` (parte de `fase-2-terminal`), sin fusionar con `main`:
 
-- Tests de la lógica con `node --test`.
-- Terminal «de verdad» (5 de diciembre de 2026): contenido en archivos, `echo`, `id`, `hostname`, `uname` y huevos de pascua dirigidos por datos.
-- Lighthouse (5 de diciembre de 2026, con `wrangler dev`): 100 en las cuatro categorías en `/`, `/sobre-mi` y `/contacto`, en móvil y en escritorio, y en `/terminal` en escritorio. `/terminal` en móvil da 99 de rendimiento (LCP de 1,8 s en la entradilla), igual que la versión anterior medida en las mismas condiciones.
-- axe sin infracciones en `/`, `/sobre-mi`, `/contacto` y `/terminal`, también con el diálogo abierto y tras ejecutar comandos.
+- Modo terminal (`/terminal` y diálogo desde la cabecera), «de verdad»: contenido en archivos, `echo`, `id`, `hostname`, `uname` y huevos de pascua dirigidos por datos.
+- Blog en Markdown (`/blog`, `/blog/<slug>`, RSS), oculto mientras no haya entradas publicadas. Solo hay una entrada de ejemplo en borrador.
+- La 404 ya no declara canonical.
+- 59 tests de la lógica pura con `node --test`.
+- `SEGURIDAD.md`: auditoría de seguridad (cero peticiones externas; avisos de npm solo en `wrangler`, que es de desarrollo).
+- `DECISIONES.md`: decisiones tomadas sin supervisión, con su motivo.
+- Lighthouse 12.8.2 y axe-core 4.14.1 en todas las páginas, en móvil y escritorio (con una entrada de blog de prueba):
+  - 100 en rendimiento, accesibilidad y buenas prácticas, salvo `/terminal` en móvil (99, igual que antes de los cambios);
+  - SEO 100 en las indexables;
+  - axe sin infracciones, también con el terminal abierto.
 
 Falta, a cargo del dueño:
 
@@ -172,7 +178,8 @@ Falta, a cargo del dueño:
 - `[PENDIENTE]` Datos de `src/config/legal.ts`, revisión del gestor y después `indexable: true`.
 - `[PROVISIONAL]` Textos de `src/content/blog.ts` y la entrada de ejemplo `src/content/blog/copias-de-seguridad-3-2-1.md` (borrador). Escribir y publicar entradas es cosa del dueño.
 - `[PROVISIONAL]` Todos los textos de `src/content/`, incluidos los del modo terminal (bienvenida, ayuda, datos ficticios de `sistema` y huevos de pascua).
-- `[DECIDIR]` Fusionar `fase-2-terminal` con `main` después de revisarla.
+- `[DECIDIR]` Fusionar `fase-2` con `main` después de revisarla.
+- `[DECIDIR]` Propuestas de `SEGURIDAD.md`. La más sencilla: actualizar `wrangler` a 4.171.0 para quitar el aviso de `ws`.
 - `[DECIDIR]` «Puntuación total» de `/retos` es la suma de puntos de los eventos CTF; si se quieren los puntos generales del perfil, se añade un campo.
 
 ## Git
