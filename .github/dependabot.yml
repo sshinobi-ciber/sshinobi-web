@@ -1,0 +1,37 @@
+# Dependabot: propone cada semana, con PR, actualizaciones de las dependencias de npm
+# y de las acciones de GitHub (fijadas por SHA). No fusiona nada solo: cada PR pasa el
+# workflow «Comprobar» y se revisa antes de aceptarlo. Ver README («Actualizaciones automáticas»).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '08:00'
+      timezone: Europe/Madrid
+    # Las versiones recién publicadas esperan 7 días (las de seguridad, no): da tiempo
+    # a que se detecte un paquete comprometido antes de proponerlo.
+    cooldown:
+      default-days: 7
+    # Las versiones menores y los parches van juntos en un solo PR; las mayores, por separado.
+    groups:
+      menores-y-parches:
+        update-types:
+          - minor
+          - patch
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '08:00'
+      timezone: Europe/Madrid
+    cooldown:
+      default-days: 7
+    groups:
+      acciones:
+        patterns:
+          - '*'
