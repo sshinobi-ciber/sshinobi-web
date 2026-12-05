@@ -15,5 +15,8 @@
     // URLs limpias como en astro.config.mjs (trailingSlash: 'never', format: 'file'):
     // /sobre-mi sirve sobre-mi.html; /sobre-mi.html y /sobre-mi/ redirigen a /sobre-mi.
     "html_handling": "auto-trailing-slash"
-  }
+  },
+  // Despliegues de vista previa (ramas que no son main). Cloudflare exige el bloque;
+  // vacío, las vistas previas heredan assets y compatibilidad del nivel superior.
+  "previews": {}
 }
