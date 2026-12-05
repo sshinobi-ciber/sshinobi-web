@@ -4,7 +4,7 @@ import Button from '../components/Button.astro';
 import { noEncontrada } from '../content/no-encontrada';
 ---
 
-<BaseLayout titulo={noEncontrada.seo.titulo} descripcion={noEncontrada.seo.descripcion} noindex>
+<BaseLayout titulo={noEncontrada.seo.titulo} descripcion={noEncontrada.seo.descripcion} noindex canonica={false}>
   <section class="contenedor no-encontrada" aria-labelledby="titulo-404">
     <p class="mono no-encontrada__codigo" aria-hidden="true">// {noEncontrada.etiqueta}</p>
     <h1 id="titulo-404">{noEncontrada.titulo}</h1>

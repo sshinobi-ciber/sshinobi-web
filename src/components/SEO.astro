@@ -16,9 +16,14 @@ export interface Props {
   imagen?: string;
   /** Fecha de publicación: la página es un artículo (og:type article). */
   publicado?: Date;
+  /**
+   * false = sin canonical ni og:url. Para la página de error, que se sirve en cualquier
+   * URL que no existe: no debe declarar como canónica /404, que responde 200.
+   */
+  canonica?: boolean;
 }
 
-const { titulo, descripcion = site.descripcion, noindex = false, imagen = '/og-image.png', publicado } = Astro.props;
+const { titulo, descripcion = site.descripcion, noindex = false, imagen = '/og-image.png', publicado, canonica: conCanonica = true } = Astro.props;
 
 const tituloCompleto = titulo ? `${titulo} · ${site.nombre}` : `${site.nombre} · ${site.titular}`;
 const canonica = new URL(rutaLimpia(Astro.url.pathname), site.url).href;
@@ -27,7 +32,7 @@ const imagenAbsoluta = new URL(imagen, site.url).href;
 
 <title>{tituloCompleto}</title>
 <meta name="description" content={descripcion} />
-<link rel="canonical" href={canonica} />
+{conCanonica && <link rel="canonical" href={canonica} />}
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 
 <meta property="og:type" content={publicado ? 'article' : 'website'} />
@@ -36,7 +41,7 @@ const imagenAbsoluta = new URL(imagen, site.url).href;
 <meta property="og:site_name" content={site.nombre} />
 <meta property="og:title" content={tituloCompleto} />
 <meta property="og:description" content={descripcion} />
-<meta property="og:url" content={canonica} />
+{conCanonica && <meta property="og:url" content={canonica} />}
 <meta property="og:image" content={imagenAbsoluta} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
