@@ -92,7 +92,7 @@ Todos los textos están en [`src/content/sobre-mi.ts`](src/content/sobre-mi.ts).
 - La etiqueta `// 0N · etapa` se numera sola según el orden.
 - **Negritas:** `**así**`, solo en lo clave. Se pintan con `<strong>`, sin HTML en los textos. Si una negrita queda sin cerrar, o si un id está repetido, fallan `npm test` y el build, que indican qué etapa revisar.
 - **Efecto de scroll:** solo con CSS (`animation-timeline`), sin JavaScript y sin tocar el scroll:
-  - años y título entran deslizándose y se desvanecen al salir por arriba;
+  - años, título y la etiqueta del solape entran deslizándose y se desvanecen al salir por arriba;
   - la línea vertical se rellena en cian hasta el centro de la pantalla a medida que bajas, y se vacía al subir. Lo que falta por recorrer queda en gris;
   - cada nodo se enciende cuando su etapa llega al centro de la pantalla. El de la etapa que lo está cruzando lleva un halo suave;
   - en navegadores sin soporte o con «reducir movimiento» activado, todo se ve quieto y completo: línea entera en cian y todos los nodos encendidos.
