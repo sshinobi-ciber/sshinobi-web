@@ -2,9 +2,8 @@
 /**
  * «Mi recorrido»: etapas en una línea vertical (<ol>). Textos en src/content/sobre-mi.ts.
  *
- * - La línea, los puntos y el tramo de solape son decorativos (aria-hidden o pseudo-elementos).
- * - Una etapa con solapaConAnterior dibuja un tramo paralelo que sube hasta la anterior:
- *   empieza antes de que termine la otra.
+ * - La línea y los puntos son decorativos (aria-hidden o pseudo-elementos sin contenido).
+ * - Una etapa con solapaConAnterior lleva la etiqueta «// en paralelo con la etapa N» bajo los años.
  * - Efecto de scroll como mejora progresiva, solo con CSS (animation-timeline: view()):
  *   el año y el título entran desde la izquierda y se desvanecen al salir. Sin JS y sin tocar
  *   el scroll. Si el navegador no lo soporta o hay prefers-reduced-motion, todo se ve estático.
@@ -13,7 +12,7 @@ import Section from '../../Section.astro';
 import Negritas from '../../Negritas.astro';
 import Icono from '../../Icono.astro';
 import { recorrido } from '../../../content/sobre-mi';
-import { etiquetaEtapa, problemasEtapas } from '../../../lib/sobre-mi';
+import { etiquetaEtapa, etiquetaSolape, problemasEtapas } from '../../../lib/sobre-mi';
 
 // Una errata en las etapas (negrita sin cerrar, id repetido…) hace fallar el build.
 const problemas = problemasEtapas(recorrido.etapas);
@@ -26,11 +25,15 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
       recorrido.etapas.map((etapa, i) => (
         <li id={`etapa-${etapa.id}`} class:list={['etapa', { 'etapa--solapa': etapa.solapaConAnterior }]}>
           <span class="etapa__punto" aria-hidden="true" />
-          {etapa.solapaConAnterior && <span class="etapa__solape" aria-hidden="true" />}
 
           <div class="etapa__cabecera">
             <h3 class="etapa__titulo">{etapa.titulo}</h3>
             <p class="etapa__anios">{etapa.anios}</p>
+            {etapa.solapaConAnterior && (
+              <p class="etapa__solape mono" aria-hidden="true">
+                // {etiquetaSolape(i, recorrido.etiquetaSolape)}
+              </p>
+            )}
             <p class="etapa__etiqueta mono" aria-hidden="true">
               // {etiquetaEtapa(i, recorrido.etiquetaEtapa)}
             </p>
@@ -90,8 +93,7 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
     display: grid;
     gap: var(--e-8);
     padding-left: var(--hueco);
-    /* El efecto de entrada desplaza en horizontal: que nunca cree barra de scroll lateral.
-       El margen deja ver el corchete del solape, que sobresale un poco por arriba. */
+    /* El efecto de entrada desplaza en horizontal: que nunca cree barra de scroll lateral. */
     overflow-x: clip;
     overflow-clip-margin: var(--e-2);
   }
@@ -124,24 +126,6 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
     border-radius: 50%;
   }
 
-  /*
-    Solape: un corchete junto a la línea que sube desde el punto de esta etapa hasta dentro
-    de la anterior. Se lee como «esta etapa empezó antes de que terminara la otra».
-  */
-  .etapa__solape {
-    --alto-solape: 6rem;
-
-    position: absolute;
-    top: calc(0.45rem + var(--punto) / 2 - var(--alto-solape));
-    left: calc(-1 * var(--hueco) + var(--punto) / 2);
-    width: calc(var(--punto) / 2 + 6px);
-    height: var(--alto-solape);
-    border: 1px solid var(--c-acento);
-    border-left: 0;
-    border-radius: 0 var(--radio-sm) var(--radio-sm) 0;
-    opacity: 0.7;
-  }
-
   /* --- Cabecera de la etapa: etiqueta, años y título ------------------------- */
 
   .etapa__cabecera {
@@ -158,8 +142,12 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
     letter-spacing: 0.04em;
   }
 
-  .etapa__anios {
+  .etapa__anios,
+  .etapa__solape {
     order: -1;
+  }
+
+  .etapa__anios {
     font-size: var(--t-2xl);
     font-weight: 700;
     line-height: 1.1;
@@ -167,6 +155,13 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
     color: var(--c-texto);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  /* «// en paralelo con la etapa 2»: bajo los años, mismo estilo que la etiqueta de la etapa. */
+  .etapa__solape {
+    font-size: var(--t-xs);
+    color: var(--c-texto-2);
+    letter-spacing: 0.04em;
   }
 
   .etapa__titulo {

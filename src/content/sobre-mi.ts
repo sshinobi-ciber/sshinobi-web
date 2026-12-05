@@ -35,7 +35,7 @@ export interface Etapa {
   tarjetas?: readonly Tarjeta[];
   /** Párrafo de cierre opcional, después de las tarjetas. Admite **negritas**. */
   cierre?: string;
-  /** true = empieza antes de que termine la anterior; la línea vertical lo muestra. */
+  /** true = empieza antes de que termine la anterior; se muestra con una etiqueta («en paralelo con la etapa N»). */
   solapaConAnterior?: boolean;
 }
 
@@ -48,7 +48,7 @@ export const seo = {
 
 export const cabecera = {
   etiqueta: 'sobre mí',
-  titulo: 'Soy Ángel Ochoa y esto es SSHinobi.',
+  titulo: 'Soy Ángel y esto es SSHinobi.',
   /** [PROVISIONAL] */
   entradilla: 'Te cuento de dónde vengo y cómo he llegado hasta aquí, por etapas.',
   /**
@@ -63,6 +63,8 @@ export const recorrido = {
   titulo: 'Mi recorrido',
   /** Micro-etiqueta de cada etapa: «// 01 · etapa». */
   etiquetaEtapa: 'etapa',
+  /** Etiqueta de una etapa con solapaConAnterior: «// en paralelo con la etapa 2». */
+  etiquetaSolape: 'en paralelo con la etapa',
   etapas: [
     {
       id: 'trasteando',

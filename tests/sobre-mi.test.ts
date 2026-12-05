@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { trozos } from '../src/lib/negritas.ts';
-import { etiquetaEtapa, perfilesVisibles, practicaVisible, problemasEtapas } from '../src/lib/sobre-mi.ts';
+import { etiquetaEtapa, etiquetaSolape, perfilesVisibles, practicaVisible, problemasEtapas } from '../src/lib/sobre-mi.ts';
 import { fueraDelTeclado, loQueSeHacer, recorrido, type Etapa } from '../src/content/sobre-mi.ts';
 
 const descripciones = { github: 'Código.', hackTheBox: 'Retos.' };
@@ -31,6 +31,19 @@ test('etiquetaEtapa numera con dos cifras desde 1', () => {
   assert.equal(etiquetaEtapa(0, 'etapa'), '01 · etapa');
   assert.equal(etiquetaEtapa(4, 'etapa'), '05 · etapa');
   assert.equal(etiquetaEtapa(11, 'etapa'), '12 · etapa');
+});
+
+test('etiquetaSolape nombra la etapa anterior, contada desde 1', () => {
+  assert.equal(etiquetaSolape(2, 'en paralelo con la etapa'), 'en paralelo con la etapa 2');
+  assert.equal(etiquetaSolape(1, 'en paralelo con la etapa'), 'en paralelo con la etapa 1');
+  assert.throws(() => etiquetaSolape(0, 'x'));
+  assert.throws(() => etiquetaSolape(-1, 'x'));
+});
+
+test('en los datos reales, la etapa 3 se solapa con la 2', () => {
+  const i = recorrido.etapas.findIndex((e) => e.solapaConAnterior === true);
+  assert.equal(i, 2);
+  assert.equal(etiquetaSolape(i, recorrido.etiquetaSolape), 'en paralelo con la etapa 2');
 });
 
 test('problemasEtapas detecta erratas en las etapas', () => {

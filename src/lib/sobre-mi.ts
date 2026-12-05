@@ -40,6 +40,15 @@ export function etiquetaEtapa(indice: number, palabra: string): string {
   return `${String(indice + 1).padStart(2, '0')} · ${palabra}`;
 }
 
+/**
+ * «en paralelo con la etapa 2» para la etapa de índice 2 (la tercera): la anterior es la número
+ * `indice` contada desde 1. Solo tiene sentido a partir de la segunda etapa.
+ */
+export function etiquetaSolape(indice: number, texto: string): string {
+  if (!Number.isInteger(indice) || indice < 1) throw new Error(`La etapa ${indice + 1} no tiene etapa anterior con la que solaparse`);
+  return `${texto} ${indice}`;
+}
+
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
