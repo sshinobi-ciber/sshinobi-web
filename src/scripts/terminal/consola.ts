@@ -3,11 +3,13 @@
  * intérprete. La usan /terminal (src/scripts/terminal/pagina.ts) y el diálogo que
  * abre la cabecera (src/scripts/terminal/dialogo.ts).
  *
+ * El CSS (src/styles/terminal.css) NO se importa aquí: Astro lo añadiría a todas las
+ * páginas. Lo importa /terminal y lo carga dialogo.ts solo al abrir el terminal.
+ *
  * Seguridad: todo el DOM se crea con createElement y el texto se escribe SIEMPRE con
  * textContent. Nada de innerHTML, eval ni estilos en línea. Los enlaces solo aceptan
  * rutas propias, https: y mailto:.
  */
-import '../../styles/terminal.css';
 import { crearInterprete, LARGO_MAXIMO_ENTRADA } from '../../lib/terminal/interprete';
 import type { Linea } from '../../lib/terminal/salida';
 import { bienvenida, interfaz } from '../../content/terminal';
