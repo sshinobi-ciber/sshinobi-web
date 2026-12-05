@@ -1,0 +1,15 @@
+---
+/**
+ * Pinta un texto de src/content/ con sus **negritas** como <strong>.
+ * Sin set:html: cada trozo se escapa como texto normal (src/lib/negritas.ts).
+ */
+import { trozos } from '../lib/negritas';
+
+interface Props {
+  texto: string;
+}
+
+const { texto } = Astro.props;
+---
+
+{trozos(texto).map((t) => (t.negrita ? <strong>{t.texto}</strong> : t.texto))}

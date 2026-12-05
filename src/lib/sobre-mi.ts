@@ -1,0 +1,72 @@
+/**
+ * Lógica pura de /sobre-mi (la usan los componentes y el modo terminal; se prueba con `npm test`).
+ */
+import { tieneValor } from './pendiente.ts';
+import { trozos } from './negritas.ts';
+import type { Etapa } from '../content/sobre-mi.ts';
+
+export interface Perfil {
+  readonly nombre: string;
+  readonly url: string;
+  readonly descripcion: string;
+}
+
+/** Solo los perfiles con URL (site.perfiles), en orden: GitHub y Hack The Box. */
+export function perfilesVisibles(
+  urls: { readonly github: string | null; readonly hackTheBox: string | null },
+  descripciones: { readonly github: string; readonly hackTheBox: string },
+): Perfil[] {
+  const todos = [
+    { nombre: 'GitHub', url: urls.github, descripcion: descripciones.github },
+    { nombre: 'Hack The Box', url: urls.hackTheBox, descripcion: descripciones.hackTheBox },
+  ];
+  return todos.filter((p): p is Perfil => tieneValor(p.url));
+}
+
+export interface Practica {
+  /** Tarjeta resumen de /retos: solo si "publicar" es true en retos.json. */
+  readonly retos: boolean;
+  readonly perfiles: readonly Perfil[];
+}
+
+/** Qué muestra «Dónde practico»; null = la sección no aparece (ni retos ni perfiles). */
+export function practicaVisible(retosPublicados: boolean, perfiles: readonly Perfil[]): Practica | null {
+  if (!retosPublicados && perfiles.length === 0) return null;
+  return { retos: retosPublicados, perfiles };
+}
+
+/** «// 01 · etapa»: número de la etapa con dos cifras (empieza en 1). */
+export function etiquetaEtapa(indice: number, palabra: string): string {
+  return `${String(indice + 1).padStart(2, '0')} · ${palabra}`;
+}
+
+const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * Comprueba que las etapas están bien escritas y devuelve los problemas (vacío = correcto):
+ * ids válidos y únicos, título y años, negritas cerradas, enlaces https, la primera no puede
+ * solaparse con una anterior y cada etapa tiene algo que contar.
+ */
+export function problemasEtapas(etapas: readonly Etapa[]): string[] {
+  const problemas: string[] = [];
+  const ids = new Set<string>();
+  etapas.forEach((e, i) => {
+    const donde = `etapa ${i + 1} (${e.id})`;
+    if (!ID.test(e.id)) problemas.push(`${donde}: id inválido`);
+    if (ids.has(e.id)) problemas.push(`${donde}: id repetido`);
+    ids.add(e.id);
+    if (e.titulo.trim() === '' || e.anios.trim() === '') problemas.push(`${donde}: falta el título o los años`);
+    if (i === 0 && e.solapaConAnterior === true) problemas.push(`${donde}: la primera etapa no puede solaparse`);
+    if (e.parrafos.length === 0 && (e.tarjetas ?? []).length === 0) problemas.push(`${donde}: sin párrafos ni tarjetas`);
+    if (e.enlace !== undefined && !e.enlace.href.startsWith('https://')) problemas.push(`${donde}: el enlace no es https`);
+    const textos = [...e.parrafos, ...(e.tarjetas ?? []).flatMap((t) => (t.texto === undefined ? [] : [t.texto])), ...(e.cierre === undefined ? [] : [e.cierre])];
+    for (const t of textos) {
+      try {
+        trozos(t);
+      } catch (error) {
+        problemas.push(`${donde}: ${(error as Error).message}`);
+      }
+    }
+  });
+  return problemas;
+}

@@ -175,8 +175,9 @@ export const archivos = {
     hablemos: 'hablemos.txt',
   },
   sobreMi: {
-    historia: 'historia.txt',
-    formacion: 'formacion.txt',
+    recorrido: 'recorrido.txt',
+    loQueSeHacer: 'lo-que-se-hacer.txt',
+    fueraDelTeclado: 'fuera-del-teclado.txt',
     codigoHonor: 'codigo-de-honor.txt',
     perfiles: 'perfiles.txt',
   },

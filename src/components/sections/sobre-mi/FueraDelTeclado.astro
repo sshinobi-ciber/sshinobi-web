@@ -1,0 +1,43 @@
+---
+/**
+ * «Fuera del teclado»: bloque corto con las aficiones.
+ */
+import Section from '../../Section.astro';
+import { fueraDelTeclado } from '../../../content/sobre-mi';
+---
+
+<Section id="fuera-del-teclado" etiqueta={fueraDelTeclado.etiqueta} titulo={fueraDelTeclado.titulo}>
+  <div class="fuera">
+    <p class="fuera__texto">{fueraDelTeclado.texto}</p>
+    <ul role="list" class="fuera__lista">
+      {fueraDelTeclado.aficiones.map((a) => <li class="fuera__aficion">{a}</li>)}
+    </ul>
+  </div>
+</Section>
+
+<style>
+  .fuera {
+    display: grid;
+    gap: var(--e-4);
+    max-width: var(--ancho-texto);
+  }
+
+  .fuera__texto {
+    font-size: var(--t-lg);
+    color: var(--c-texto-2);
+  }
+
+  .fuera__lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+  }
+
+  .fuera__aficion {
+    padding: var(--e-1) var(--e-3);
+    font-family: var(--f-mono);
+    font-size: var(--t-sm);
+    border: var(--linea);
+    border-radius: var(--radio-sm);
+  }
+</style>

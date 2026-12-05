@@ -10,7 +10,7 @@ import { fuentes, retosDePrueba } from './fuentes.ts';
 test('resolver entiende ~, /, . y ..', () => {
   assert.deepEqual(resolver([], 'inicio'), ['inicio']);
   assert.deepEqual(resolver(['inicio'], '..'), []);
-  assert.deepEqual(resolver(['inicio'], '../sobre-mi/./historia.txt'), ['sobre-mi', 'historia.txt']);
+  assert.deepEqual(resolver(['inicio'], '../sobre-mi/./recorrido.txt'), ['sobre-mi', 'recorrido.txt']);
   assert.deepEqual(resolver(['inicio'], '~'), []);
   assert.deepEqual(resolver(['inicio'], '~/contacto'), ['contacto']);
   assert.deepEqual(resolver(['inicio'], '/contacto/'), ['contacto']);
@@ -36,7 +36,7 @@ test('buscar solo encuentra nodos que existen de verdad', () => {
 
 test('rutaTexto', () => {
   assert.equal(rutaTexto([]), '~');
-  assert.equal(rutaTexto(['sobre-mi', 'historia.txt']), '~/sobre-mi/historia.txt');
+  assert.equal(rutaTexto(['sobre-mi', 'recorrido.txt']), '~/sobre-mi/recorrido.txt');
 });
 
 test('retos/ solo existe si /retos está publicada', () => {
@@ -63,9 +63,22 @@ test('perfiles.txt solo existe si hay algún perfil', () => {
 
 test('el contenido sale de src/content, sin copiarlo', () => {
   const raiz = construirSistema(fuentes());
-  const formacion = buscar(raiz, ['sobre-mi', 'formacion.txt']);
-  assert.ok(formacion?.tipo === 'archivo');
-  assert.ok(formacion.lineas.some((l) => 'texto' in l && l.texto.includes('ISO 27001')));
+  const recorrido = buscar(raiz, ['sobre-mi', 'recorrido.txt']);
+  assert.ok(recorrido?.tipo === 'archivo');
+  assert.ok(recorrido.lineas.some((l) => 'texto' in l && l.texto.includes('ISO/IEC 27001')));
+});
+
+test('recorrido.txt cuenta las etapas sin marcas de negrita y con el enlace externo', () => {
+  const recorrido = buscar(construirSistema(fuentes()), ['sobre-mi', 'recorrido.txt']);
+  assert.ok(recorrido?.tipo === 'archivo');
+  const textos = recorrido.lineas.map((l) => ('texto' in l ? l.texto : ''));
+  assert.ok(textos.every((t) => !t.includes('**')));
+  assert.ok(textos.includes('## hasta 2020 · Trasteando'));
+  assert.ok(textos.includes('// 05 · etapa'));
+  assert.ok(recorrido.lineas.some((l) => l.tipo === 'enlace' && l.externo === true && l.href.startsWith('https://')));
+  for (const nombre of ['lo-que-se-hacer.txt', 'fuera-del-teclado.txt', 'codigo-de-honor.txt']) {
+    assert.equal(buscar(construirSistema(fuentes()), ['sobre-mi', nombre])?.tipo, 'archivo', nombre);
+  }
 });
 
 test('lineasCanal se adapta al canal activo', () => {

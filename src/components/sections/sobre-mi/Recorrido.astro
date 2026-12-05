@@ -1,0 +1,276 @@
+---
+/**
+ * «Mi recorrido»: etapas en una línea vertical (<ol>). Textos en src/content/sobre-mi.ts.
+ *
+ * - La línea, los puntos y el tramo de solape son decorativos (aria-hidden o pseudo-elementos).
+ * - Una etapa con solapaConAnterior dibuja un tramo paralelo que sube hasta la anterior:
+ *   empieza antes de que termine la otra.
+ * - Efecto de scroll como mejora progresiva, solo con CSS (animation-timeline: view()):
+ *   el año y el título entran desde la izquierda y se desvanecen al salir. Sin JS y sin tocar
+ *   el scroll. Si el navegador no lo soporta o hay prefers-reduced-motion, todo se ve estático.
+ */
+import Section from '../../Section.astro';
+import Negritas from '../../Negritas.astro';
+import Icono from '../../Icono.astro';
+import { recorrido } from '../../../content/sobre-mi';
+import { etiquetaEtapa, problemasEtapas } from '../../../lib/sobre-mi';
+
+// Una errata en las etapas (negrita sin cerrar, id repetido…) hace fallar el build.
+const problemas = problemasEtapas(recorrido.etapas);
+if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- ${problemas.join('\n- ')}`);
+---
+
+<Section id="recorrido" etiqueta={recorrido.etiqueta} titulo={recorrido.titulo}>
+  <ol role="list" class="recorrido">
+    {
+      recorrido.etapas.map((etapa, i) => (
+        <li id={`etapa-${etapa.id}`} class:list={['etapa', { 'etapa--solapa': etapa.solapaConAnterior }]}>
+          <span class="etapa__punto" aria-hidden="true" />
+          {etapa.solapaConAnterior && <span class="etapa__solape" aria-hidden="true" />}
+
+          <div class="etapa__cabecera">
+            <h3 class="etapa__titulo">{etapa.titulo}</h3>
+            <p class="etapa__anios">{etapa.anios}</p>
+            <p class="etapa__etiqueta mono" aria-hidden="true">
+              // {etiquetaEtapa(i, recorrido.etiquetaEtapa)}
+            </p>
+          </div>
+
+          <div class="etapa__cuerpo">
+            {etapa.parrafos.map((p) => (
+              <p>
+                <Negritas texto={p} />
+              </p>
+            ))}
+
+            {etapa.enlace && (
+              <p>
+                <a class="etapa__enlace" href={etapa.enlace.href} rel="noopener noreferrer">
+                  {etapa.enlace.texto}
+                  <Icono nombre="enlace" tamano={18} />
+                </a>
+              </p>
+            )}
+
+            {etapa.tarjetas && (
+              <ul role="list" class="etapa__tarjetas">
+                {etapa.tarjetas.map((t) => (
+                  <li class="etapa__tarjeta">
+                    <h4 class="etapa__tarjeta-titulo">{t.titulo}</h4>
+                    {t.texto && (
+                      <p>
+                        <Negritas texto={t.texto} />
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {etapa.cierre && (
+              <p class="etapa__cierre">
+                <Negritas texto={etapa.cierre} />
+              </p>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</Section>
+
+<style>
+  /* --- Línea vertical (mobile-first) ----------------------------------------- */
+
+  .recorrido {
+    --hueco: var(--e-6); /* espacio entre la línea y el texto */
+    --punto: 11px;
+
+    position: relative;
+    display: grid;
+    gap: var(--e-8);
+    padding-left: var(--hueco);
+    /* El efecto de entrada desplaza en horizontal: que nunca cree barra de scroll lateral.
+       El margen deja ver el corchete del solape, que sobresale un poco por arriba. */
+    overflow-x: clip;
+    overflow-clip-margin: var(--e-2);
+  }
+
+  /* La línea: decorativa (pseudo-elemento, sin contenido para lectores de pantalla). */
+  .recorrido::before {
+    content: '';
+    position: absolute;
+    top: 0.6rem;
+    bottom: 0;
+    left: calc((var(--punto) - 1px) / 2);
+    width: 1px;
+    background: linear-gradient(to bottom, var(--c-borde-fuerte) 85%, transparent);
+  }
+
+  .etapa {
+    position: relative;
+    display: grid;
+    gap: var(--e-4);
+  }
+
+  .etapa__punto {
+    position: absolute;
+    top: 0.45rem;
+    left: calc(-1 * var(--hueco));
+    width: var(--punto);
+    height: var(--punto);
+    background: var(--c-fondo);
+    border: 1px solid var(--c-acento);
+    border-radius: 50%;
+  }
+
+  /*
+    Solape: un corchete junto a la línea que sube desde el punto de esta etapa hasta dentro
+    de la anterior. Se lee como «esta etapa empezó antes de que terminara la otra».
+  */
+  .etapa__solape {
+    --alto-solape: 6rem;
+
+    position: absolute;
+    top: calc(0.45rem + var(--punto) / 2 - var(--alto-solape));
+    left: calc(-1 * var(--hueco) + var(--punto) / 2);
+    width: calc(var(--punto) / 2 + 6px);
+    height: var(--alto-solape);
+    border: 1px solid var(--c-acento);
+    border-left: 0;
+    border-radius: 0 var(--radio-sm) var(--radio-sm) 0;
+    opacity: 0.7;
+  }
+
+  /* --- Cabecera de la etapa: etiqueta, años y título ------------------------- */
+
+  .etapa__cabecera {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-1);
+  }
+
+  /* Orden visual: etiqueta, años, título. En el HTML el título va primero (navegación por encabezados). */
+  .etapa__etiqueta {
+    order: -2;
+    font-size: var(--t-xs);
+    color: var(--c-acento);
+    letter-spacing: 0.04em;
+  }
+
+  .etapa__anios {
+    order: -1;
+    font-size: var(--t-2xl);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--c-texto);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .etapa__titulo {
+    font-size: var(--t-xl);
+    font-weight: 600;
+    color: var(--c-acento);
+  }
+
+  /* --- Cuerpo ------------------------------------------------------------------- */
+
+  .etapa__cuerpo {
+    display: grid;
+    gap: var(--e-4);
+    max-width: var(--ancho-texto);
+    color: var(--c-texto-2);
+  }
+
+  .etapa__cuerpo :global(strong) {
+    font-weight: 600;
+    color: var(--c-texto);
+  }
+
+  .etapa__enlace {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: 44px;
+  }
+
+  .etapa__tarjetas {
+    display: grid;
+    gap: var(--e-3);
+  }
+
+  .etapa__tarjeta {
+    padding: var(--e-5);
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+  }
+
+  .etapa__tarjeta-titulo {
+    margin-bottom: var(--e-2);
+    font-size: var(--t-base);
+    font-weight: 600;
+    color: var(--c-texto);
+  }
+
+  .etapa__cierre {
+    padding-left: var(--e-4);
+    font-size: var(--t-lg);
+    color: var(--c-texto);
+    border-left: 2px solid var(--c-acento);
+  }
+
+  /* --- Pantallas medianas y anchas -------------------------------------------- */
+
+  @media (min-width: 48rem) {
+    .recorrido {
+      --hueco: var(--e-7);
+    }
+
+    .etapa {
+      grid-template-columns: 15rem 1fr;
+      gap: var(--e-6);
+    }
+  }
+
+  /* --- Efecto de scroll (mejora progresiva) ------------------------------------ */
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /*
+        Propiedades sueltas a propósito: el minificador junta el atajo «animation» con
+        animation-timeline en una sola declaración que el navegador descarta. El rango por
+        defecto de view() va de que el elemento empieza a entrar a que acaba de salir.
+      */
+      .etapa__anios,
+      .etapa__titulo {
+        animation-name: etapa-aparece;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+      }
+    }
+  }
+
+  @keyframes etapa-aparece {
+    entry 0% {
+      opacity: 0;
+      translate: -2rem 0;
+    }
+
+    cover 25% {
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    cover 80% {
+      opacity: 1;
+    }
+
+    exit 100% {
+      opacity: 0;
+    }
+  }
+</style>

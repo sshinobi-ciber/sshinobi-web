@@ -19,6 +19,8 @@ import type { Perfiles } from '../../config/site.ts';
 import type { Retos } from '../retos.ts';
 import { PENDIENTE } from '../pendiente.ts';
 import { fechaLegible, rutaEntrada, type EntradaTerminal } from '../blog.ts';
+import { sinMarcas } from '../negritas.ts';
+import { etiquetaEtapa, perfilesVisibles } from '../sobre-mi.ts';
 import { enlace, tenue, texto, titulo, vacia, type Linea } from './salida.ts';
 
 // --- Árbol ---------------------------------------------------------------------
@@ -83,7 +85,7 @@ export function buscar(raiz: Carpeta, segmentos: readonly string[]): Nodo | null
   return nodo;
 }
 
-/** ['sobre-mi', 'historia.txt'] → «~/sobre-mi/historia.txt». */
+/** ['sobre-mi', 'recorrido.txt'] → «~/sobre-mi/recorrido.txt». */
 export function rutaTexto(segmentos: readonly string[]): string {
   return segmentos.length === 0 ? '~' : `~/${segmentos.join('/')}`;
 }
@@ -103,7 +105,7 @@ export interface FuentesSistema {
   inicio: Pick<typeof TextosInicio, 'fraseDelDia' | 'situaciones' | 'comoTrabajo' | 'hablemos'>;
   /** Frase del día ya elegida (src/lib/frase.ts), según la fecha del dispositivo. */
   frase: string;
-  sobreMi: Pick<typeof TextosSobreMi, 'historia' | 'formacion' | 'codigoHonor' | 'perfiles'>;
+  sobreMi: Pick<typeof TextosSobreMi, 'recorrido' | 'loQueSeHacer' | 'fueraDelTeclado' | 'codigoHonor' | 'perfiles'>;
   perfiles: Perfiles;
   contacto: Pick<typeof TextosContacto, 'canal' | 'queContarme' | 'despues' | 'zona'>;
   canal: Contacto;
@@ -170,31 +172,51 @@ function carpetaInicio(f: FuentesSistema): Carpeta {
 }
 
 function carpetaSobreMi(f: FuentesSistema): Carpeta {
-  const { historia, formacion, codigoHonor, perfiles } = f.sobreMi;
+  const { recorrido, loQueSeHacer, fueraDelTeclado, codigoHonor, perfiles } = f.sobreMi;
   const nombres = f.terminal.archivos.sobreMi;
   const hijos: [string, Nodo][] = [
-    [nombres.historia, archivo([...cabecera(historia.titulo), ...historia.parrafos.flatMap((p, i) => (i === 0 ? [texto(p)] : [vacia(), texto(p)]))])],
     [
-      nombres.formacion,
+      nombres.recorrido,
       archivo([
-        ...cabecera(formacion.titulo),
-        texto(formacion.destacado),
-        vacia(),
-        ...formacion.puntos.map((p) => texto(`- ${p}`)),
-        vacia(),
-        tenue(formacion.nota),
+        ...cabecera(recorrido.titulo),
+        // Mismas etapas que en la web; las **negritas** se quitan (el terminal es texto plano).
+        ...recorrido.etapas.flatMap((e, i) => [
+          ...(i === 0 ? [] : [vacia()]),
+          tenue(`// ${etiquetaEtapa(i, recorrido.etiquetaEtapa)}`),
+          titulo(`## ${e.anios} · ${e.titulo}`),
+          ...e.parrafos.map((p) => texto(sinMarcas(p))),
+          ...(e.enlace === undefined ? [] : [enlace(e.enlace.texto, e.enlace.href, true)]),
+          ...(e.tarjetas ?? []).flatMap((t) => [titulo(`- ${t.titulo}`), ...(t.texto === undefined ? [] : [texto(`  ${sinMarcas(t.texto)}`)])]),
+          ...(e.cierre === undefined ? [] : [texto(sinMarcas(e.cierre))]),
+        ]),
       ]),
     ],
+    [
+      nombres.loQueSeHacer,
+      archivo([
+        ...cabecera(loQueSeHacer.titulo),
+        ...loQueSeHacer.tarjetas.flatMap((t, i) => [
+          ...(i === 0 ? [] : [vacia()]),
+          titulo(`## ${t.titulo}`),
+          ...(t.texto === undefined ? [] : [texto(sinMarcas(t.texto))]),
+          ...(t.lista ?? []).map((l) => texto(`- ${l}`)),
+        ]),
+      ]),
+    ],
+    [nombres.fueraDelTeclado, archivo([...cabecera(fueraDelTeclado.titulo), texto(fueraDelTeclado.texto), ...fueraDelTeclado.aficiones.map((a) => texto(`- ${a}`))])],
     [
       nombres.codigoHonor,
       archivo([...cabecera(codigoHonor.titulo), ...codigoHonor.principios.flatMap((p, i) => [...(i === 0 ? [] : [vacia()]), titulo(`## ${p.titulo}`), texto(p.texto)])]),
     ],
   ];
   // Igual que en /sobre-mi: perfiles.txt solo existe si hay algún perfil configurado.
-  const enlaces: Linea[] = [];
-  if (f.perfiles.github) enlaces.push(texto(`GitHub · ${perfiles.github}`), enlace(f.perfiles.github, f.perfiles.github, true));
-  if (f.perfiles.hackTheBox) enlaces.push(texto(`Hack The Box · ${perfiles.hackTheBox}`), enlace(f.perfiles.hackTheBox, f.perfiles.hackTheBox, true));
-  if (enlaces.length > 0) hijos.push([nombres.perfiles, archivo([...cabecera(perfiles.titulo), texto(perfiles.entradilla), vacia(), ...enlaces])]);
+  const visibles = perfilesVisibles(f.perfiles, perfiles);
+  if (visibles.length > 0) {
+    hijos.push([
+      nombres.perfiles,
+      archivo([...cabecera(perfiles.titulo), texto(perfiles.entradilla), ...visibles.flatMap((p) => [vacia(), texto(`${p.nombre} · ${p.descripcion}`), enlace(p.url, p.url, true)])]),
+    ]);
+  }
   return carpeta(hijos);
 }
 

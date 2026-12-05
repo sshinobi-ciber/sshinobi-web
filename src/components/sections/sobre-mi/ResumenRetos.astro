@@ -1,9 +1,8 @@
 ---
 /**
- * Tarjeta resumen de /retos con botón hacia la página.
- * Solo se genera si "publicar" es true en src/content/retos.json.
+ * Tarjeta resumen de /retos con botón hacia la página. Va dentro de «Dónde practico»
+ * (Practica.astro), que solo la incluye si "publicar" es true en src/content/retos.json.
  */
-import Section from '../../Section.astro';
 import Dato from '../../Dato.astro';
 import Button from '../../Button.astro';
 import Icono from '../../Icono.astro';
@@ -20,28 +19,28 @@ const filas = [
 ];
 ---
 
-{
-  retos.publicar && (
-    <Section id="retos" etiqueta={textos.etiqueta} titulo={textos.titulo} entradilla={textos.entradilla}>
-      <div class="resumen-retos">
-        <dl class="resumen-retos__lista mono">
-          {filas.map((f) => (
-            <div class="resumen-retos__fila">
-              <dt>{f.clave}</dt>
-              <dd>
-                <Dato valor={f.valor} nombre={f.clave} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <Button href="/retos" variante="secundario">
-          {textos.cta}
-          <Icono nombre="flecha" tamano={20} />
-        </Button>
-      </div>
-    </Section>
-  )
-}
+<div class="resumen-retos">
+  <div class="resumen-retos__datos">
+    <h3 class="resumen-retos__titulo">{textos.titulo}</h3>
+    <p class="resumen-retos__entradilla">{textos.entradilla}</p>
+    <dl class="resumen-retos__lista mono">
+      {
+        filas.map((f) => (
+          <div class="resumen-retos__fila">
+            <dt>{f.clave}</dt>
+            <dd>
+              <Dato valor={f.valor} nombre={f.clave} />
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+  <Button href="/retos" variante="secundario">
+    {textos.cta}
+    <Icono nombre="flecha" tamano={20} />
+  </Button>
+</div>
 
 <style>
   .resumen-retos {
@@ -51,6 +50,17 @@ const filas = [
     background: var(--c-superficie);
     border: var(--linea);
     border-radius: var(--radio);
+  }
+
+  .resumen-retos__titulo {
+    font-size: var(--t-lg);
+    font-weight: 600;
+  }
+
+  .resumen-retos__entradilla {
+    margin-top: var(--e-1);
+    margin-bottom: var(--e-4);
+    color: var(--c-texto-2);
   }
 
   .resumen-retos__lista {

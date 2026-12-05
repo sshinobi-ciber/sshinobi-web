@@ -1,0 +1,46 @@
+---
+/**
+ * Foto opcional de la cabecera de /sobre-mi.
+ * Para ponerla: coloca src/assets/foto.jpg (o .jpeg/.png/.webp). Si no existe, no se pinta nada.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { cabecera } from '../../../content/sobre-mi';
+
+const fotos = import.meta.glob<{ default: ImageMetadata }>('../../../assets/foto.{jpg,jpeg,png,webp}', {
+  eager: true,
+});
+const foto = Object.values(fotos)[0]?.default;
+---
+
+{
+  foto && (
+    <Image
+      src={foto}
+      alt={cabecera.fotoAlt}
+      width={192}
+      height={192}
+      widths={[192, 384]}
+      sizes="192px"
+      loading="eager"
+      class="foto-cabecera"
+    />
+  )
+}
+
+<style>
+  :global(.foto-cabecera) {
+    width: 8rem;
+    aspect-ratio: 1;
+    margin-top: var(--e-5);
+    object-fit: cover;
+    border: var(--linea);
+    border-radius: var(--radio);
+  }
+
+  @media (min-width: 48rem) {
+    :global(.foto-cabecera) {
+      width: 12rem;
+    }
+  }
+</style>

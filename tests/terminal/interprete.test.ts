@@ -57,7 +57,7 @@ test('ls, cd y pwd recorren el árbol', () => {
   assert.equal(t.ejecutar('cd sobre-mi').lineas.length, 0);
   assert.equal(t.prompt(), 'invitado@sshinobi:~/sobre-mi$');
   assert.deepEqual(textos(t.ejecutar('pwd')), ['~/sobre-mi']);
-  assert.ok(textos(t.ejecutar('ls')).includes('historia.txt'));
+  assert.ok(textos(t.ejecutar('ls')).includes('recorrido.txt'));
   t.ejecutar('cd ..');
   assert.deepEqual(textos(t.ejecutar('pwd')), ['~']);
   t.ejecutar('cd contacto');
@@ -197,7 +197,7 @@ test('autocompletado de comandos y rutas', () => {
   assert.equal(t.completar('wh').entrada, 'whoami ');
   assert.deepEqual(t.completar('c').opciones, ['cd', 'cat', 'clear']);
   assert.equal(t.completar('cd so').entrada, 'cd sobre-mi/');
-  assert.equal(t.completar('cat sobre-mi/hi').entrada, 'cat sobre-mi/historia.txt ');
+  assert.equal(t.completar('cat sobre-mi/rec').entrada, 'cat sobre-mi/recorrido.txt ');
   assert.equal(t.completar('open con').entrada, 'open contacto ');
   assert.equal(t.completar('cat inicio/fr').entrada, 'cat inicio/frase-del-dia.txt ');
   // Los huevos de pascua no se autocompletan y lo desconocido no cambia.

@@ -1,0 +1,76 @@
+---
+/**
+ * «Lo que sé hacer»: tarjetas con texto (admite **negritas**) y, si la hay, una lista.
+ */
+import Section from '../../Section.astro';
+import Negritas from '../../Negritas.astro';
+import { loQueSeHacer } from '../../../content/sobre-mi';
+---
+
+<Section id="lo-que-se-hacer" etiqueta={loQueSeHacer.etiqueta} titulo={loQueSeHacer.titulo}>
+  <ul role="list" class="habilidades">
+    {
+      loQueSeHacer.tarjetas.map((t) => (
+        <li class="habilidad">
+          <h3 class="habilidad__titulo">{t.titulo}</h3>
+          {t.texto && (
+            <p class="habilidad__texto">
+              <Negritas texto={t.texto} />
+            </p>
+          )}
+          {t.lista && (
+            <ul role="list" class="habilidad__lista">
+              {t.lista.map((elemento) => (
+                <li>{elemento}</li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style>
+  .habilidades {
+    display: grid;
+    gap: var(--e-3);
+  }
+
+  .habilidad {
+    display: grid;
+    align-content: start;
+    gap: var(--e-2);
+    padding: var(--e-5);
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+  }
+
+  .habilidad__titulo {
+    font-size: var(--t-base);
+    font-weight: 600;
+  }
+
+  .habilidad__texto {
+    color: var(--c-texto-2);
+  }
+
+  .habilidad__lista {
+    display: grid;
+    gap: var(--e-1);
+    padding-left: var(--e-4);
+    color: var(--c-texto-2);
+    list-style: '›  ';
+  }
+
+  .habilidad__lista li::marker {
+    color: var(--c-acento);
+  }
+
+  @media (min-width: 40rem) {
+    .habilidades {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

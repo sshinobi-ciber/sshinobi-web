@@ -1,0 +1,94 @@
+---
+/**
+ * «Dónde practico»: tarjeta resumen de /retos y perfiles públicos.
+ * - La tarjeta de retos solo aparece si "publicar" es true en src/content/retos.json.
+ * - Los perfiles, solo si tienen URL en src/config/site.ts.
+ * - Si no hay ni una cosa ni otra, la sección entera no aparece (src/lib/sobre-mi.ts, con tests).
+ */
+import Section from '../../Section.astro';
+import Icono from '../../Icono.astro';
+import ResumenRetos from './ResumenRetos.astro';
+import { site } from '../../../config/site';
+import { perfiles as textos } from '../../../content/sobre-mi';
+import { retos } from '../../../lib/retos';
+import { perfilesVisibles, practicaVisible } from '../../../lib/sobre-mi';
+
+const practica = practicaVisible(retos.publicar, perfilesVisibles(site.perfiles, textos));
+---
+
+{
+  practica && (
+    <Section id="practica" etiqueta={textos.etiqueta} titulo={textos.titulo} entradilla={textos.entradilla}>
+      <div class="practica">
+        {practica.retos && <ResumenRetos />}
+        {practica.perfiles.length > 0 && (
+          <ul role="list" class="perfiles">
+            {practica.perfiles.map((p) => (
+              <li>
+                <a class="perfil" href={p.url} rel="me noopener noreferrer" target="_blank">
+                  <span class="perfil__nombre">
+                    {p.nombre}
+                    <Icono nombre="enlace" tamano={18} />
+                  </span>
+                  <span class="perfil__descripcion">{p.descripcion}</span>
+                  <span class="solo-lectores">(se abre en una pestaña nueva)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+<style>
+  .practica {
+    display: grid;
+    gap: var(--e-4);
+  }
+
+  .perfiles {
+    display: grid;
+    gap: var(--e-4);
+  }
+
+  .perfil {
+    display: grid;
+    gap: var(--e-1);
+    padding: var(--e-5);
+    color: var(--c-texto);
+    text-decoration: none;
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+    transition: border-color var(--transicion);
+  }
+
+  .perfil:hover {
+    color: var(--c-texto);
+    border-color: var(--c-acento);
+  }
+
+  .perfil__nombre {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    font-weight: 600;
+    font-size: var(--t-lg);
+  }
+
+  .perfil__nombre :global(svg) {
+    color: var(--c-acento);
+  }
+
+  .perfil__descripcion {
+    color: var(--c-texto-2);
+  }
+
+  @media (min-width: 40rem) {
+    .perfiles {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

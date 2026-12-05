@@ -1,21 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
-import Historia from '../components/sections/sobre-mi/Historia.astro';
-import Formacion from '../components/sections/sobre-mi/Formacion.astro';
+import Foto from '../components/sections/sobre-mi/Foto.astro';
+import Recorrido from '../components/sections/sobre-mi/Recorrido.astro';
+import LoQueSeHacer from '../components/sections/sobre-mi/LoQueSeHacer.astro';
+import FueraDelTeclado from '../components/sections/sobre-mi/FueraDelTeclado.astro';
 import CodigoHonor from '../components/sections/sobre-mi/CodigoHonor.astro';
-import Perfiles from '../components/sections/sobre-mi/Perfiles.astro';
-import ResumenRetos from '../components/sections/sobre-mi/ResumenRetos.astro';
+import Practica from '../components/sections/sobre-mi/Practica.astro';
 import Cierre from '../components/Cierre.astro';
 import { seo, cabecera, cierre } from '../content/sobre-mi';
 ---
 
 <BaseLayout titulo={seo.titulo} descripcion={seo.descripcion} datosEstructurados>
-  <PageHeader etiqueta={cabecera.etiqueta} titulo={cabecera.titulo} entradilla={cabecera.entradilla} />
-  <Historia />
-  <Formacion />
+  <PageHeader etiqueta={cabecera.etiqueta} titulo={cabecera.titulo} entradilla={cabecera.entradilla}>
+    <Foto />
+  </PageHeader>
+  <Recorrido />
+  <LoQueSeHacer />
+  <FueraDelTeclado />
   <CodigoHonor />
-  <Perfiles />
-  <ResumenRetos />
+  <Practica />
   <Cierre texto={cierre.texto} cta={cierre.cta} href="/contacto" />
 </BaseLayout>
