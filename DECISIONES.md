@@ -1,0 +1,19 @@
+# Decisiones
+
+Decisiones tomadas sin supervisión durante el trabajo autónomo del 5 de diciembre de 2026. Cada una lleva su motivo; cualquiera se puede revertir.
+
+## General
+
+- **Rama de trabajo: `fase-2`.** Es la rama que estaba activa (mismo commit que `fase-2-terminal`). No se toca `main` ni se hace push. Motivo: el blog necesita el modo terminal, que solo existe en esta línea de trabajo.
+
+## Tarea 1: blog
+
+- **Resaltado de código con Prism, no con Shiki.** Shiki (el valor por defecto de Astro) pinta cada token con un atributo `style="color:…"`, que la CSP (`style-src 'self'`, sin `'unsafe-inline'`) bloquea y CLAUDE.md prohíbe. Prism viene incluido en Astro (sin dependencias nuevas), genera clases (`token keyword`) y los colores salen de los tokens de la paleta en `src/styles/blog.css`.
+- **Los bloques de código se ajustan a la línea (`white-space: pre-wrap`)** en lugar de tener barra de desplazamiento horizontal. Motivo: un `<pre>` desplazable necesita `tabindex="0"` para usarse con teclado (regla de axe `scrollable-region-focusable`) y eso exigiría un plugin de Markdown propio.
+- **Rutas sin publicar = rutas que no existen.** `/blog`, `/blog/<slug>` y `/blog/rss.xml` se generan con `getStaticPaths`, que no devuelve nada si no hay entradas visibles. Así se cumple «no se publican rutas vacías» sin condicionales en la configuración.
+- **«Publicada» = `draft: false`, en cualquier entorno.** El menú, el pie, el sitemap, el RSS y el terminal solo cuentan entradas publicadas. En `npm run dev` las páginas de los borradores sí se generan (con la marca «borrador» y `noindex`) para poder revisarlas, pero no se enlazan desde ningún sitio. En el build de producción no se generan.
+- **El terminal recibe las entradas como JSON incrustado (`<script type="application/json">`)**, solo con los metadatos de las publicadas (título, descripción, fecha, etiquetas, minutos de lectura y slug). Motivo: `astro:content` no se puede importar desde el navegador, el terminal no puede hacer peticiones de red (CLAUDE.md) y un `import.meta.glob` del Markdown metería también los borradores en el JS. Un bloque JSON no se ejecuta, igual que el JSON-LD, así que no choca con la CSP. Mientras no haya entradas publicadas no se genera nada. El JSON se valida al leerlo y los `<` se escapan para que no pueda cerrar la etiqueta.
+- **Los archivos de `blog/` en el terminal solo muestran la ficha** (título, descripción, fecha, lectura, etiquetas y enlace), no el artículo entero. Motivo: el contenido completo engordaría el JS del terminal y la regla es no meter contenido que la web no muestre; la ficha es la misma que la de `/blog`.
+- **El feed está en `/blog/rss.xml`** (RSS 2.0) y se genera a mano con una función pura y probada, sin `@astrojs/rss`. Se anuncia con `<link rel="alternate">` en todas las páginas cuando hay entradas publicadas.
+- **Tiempo de lectura: 200 palabras por minuto, mínimo 1 minuto**, contando el Markdown completo (también el código).
+- **Esquema estricto:** un campo desconocido en el frontmatter hace fallar el build, para cazar erratas (`descripton`, `drfat`…). `title` hasta 90 caracteres y `description` hasta 160 (lo que suelen mostrar los buscadores). Las etiquetas van en minúsculas y con guiones.

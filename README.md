@@ -16,7 +16,7 @@ Requisitos: Node.js 22.23 o superior (probado con Node 24).
 npm install        # instala dependencias
 npm run dev        # servidor de desarrollo en http://localhost:4321
 npm run build      # comprueba tipos y genera la web en dist/
-npm test           # tests de la lógica del modo terminal (node --test, sin dependencias)
+npm test           # tests de la lógica pura: terminal, blog y menú (node --test, sin dependencias)
 npm run preview    # sirve dist/ para revisarla
 npm run og         # regenera public/og-image.png (si cambias el título del hero, la zona o el logo)
 npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/favicon.svg
@@ -43,6 +43,8 @@ npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/fa
 | Menú de navegación                      | `src/config/site.ts` → `navegacion`        |
 | Frases del día                          | `src/content/frases.json`                  |
 | Textos y comandos del modo terminal     | `src/content/terminal.ts`                  |
+| Entradas del blog                       | `src/content/blog/*.md` (ver «Blog»)       |
+| Textos de /blog y del feed RSS          | `src/content/blog.ts`                      |
 | Colores, tipografías, espaciados        | `src/styles/tokens.css`                    |
 | Fondo de pantallas anchas (≥1440 px)    | `src/styles/global.css` (al final)         |
 | Logo                                    | `src/assets/logo.svg` + `public/favicon.svg` (y `npm run iconos`) |
@@ -84,6 +86,71 @@ Las cifras están en [`src/content/retos.json`](src/content/retos.json) y se edi
 - Ejecutarlo con GitHub Actions de forma programada y que abra un *pull request* con los cambios, para revisarlos antes de publicar.
 - El token de Hack The Box iría como **secreto de GitHub Actions**, nunca en el repositorio ni en la web. La web seguiría siendo estática: el navegador no llama a ninguna API, así que la CSP no cambia.
 
+### Blog (/blog)
+
+Cada entrada es un archivo Markdown en [`src/content/blog/`](src/content/blog/). El nombre del archivo es la URL: `copias-de-seguridad-3-2-1.md` → `/blog/copias-de-seguridad-3-2-1`.
+
+**Escribir una entrada**
+
+1. Crea `src/content/blog/<slug>.md`. El slug solo admite minúsculas, números y guiones (sin tildes ni ñ).
+2. Empieza con este frontmatter:
+
+   ```markdown
+   ---
+   title: 'Título de la entrada'
+   description: 'Resumen de una o dos frases (buscadores, listado y RSS).'
+   date: 2026-12-05
+   tags: ['rgpd', 'pymes']
+   draft: true
+   ---
+   ```
+
+   | Campo | Obligatorio | Qué es |
+   | --- | --- | --- |
+   | `title` | sí | Título (el `<h1>` y el `<title>`). Hasta 90 caracteres. |
+   | `description` | sí | Resumen. Hasta 160 caracteres. |
+   | `date` | sí | Fecha de publicación, `AAAA-MM-DD`. Ordena el listado y el RSS. |
+   | `tags` | no | Etiquetas en minúsculas y con guiones. Hasta 8. |
+   | `draft` | no | `true` = borrador. Si no se pone, la entrada **se publica**. |
+
+3. Escribe debajo en Markdown. Usa `##` y `###` para los apartados: el `#` ya es el título.
+4. Para el código, usa bloques con el lenguaje (```` ```bash ````, ```` ```js ````…): se resalta en el build, sin JavaScript en la página.
+5. Revisa con `npm run dev` en `http://localhost:4321/blog`. Los borradores se ven ahí, con la marca «borrador» y `noindex`.
+6. Para publicar, cambia `draft` a `false` (o bórralo) y haz el build.
+
+Si algo del frontmatter está mal (falta un campo, sobra uno, una fecha mal escrita, una etiqueta con mayúsculas…), el build falla y dice qué entrada y qué campo es.
+
+**Qué se publica y dónde.**
+
+- En producción, los borradores no generan página ni aparecen en ningún sitio.
+- Con al menos una entrada publicada aparecen solos:
+  - «Blog» en el menú y en el pie (con el enlace al RSS);
+  - `/blog`, `/blog/<slug>` y `/blog/rss.xml` en el sitemap y en el feed;
+  - la carpeta `blog/` del modo terminal, con una ficha por entrada.
+- Sin entradas publicadas, ninguna de esas rutas existe.
+- Cada entrada lleva su `title`, `description`, `canonical`, Open Graph de tipo `article` y datos estructurados `BlogPosting`.
+- El tiempo de lectura se calcula solo, a 200 palabras por minuto.
+
+**Reglas de contenido.** Las mismas que el resto de la web (CLAUDE.md): primera persona, sin vender miedo, sin cifras ni casos inventados y sin términos como «experto» o «certificado».
+
+> **Hack The Box: nunca publiques soluciones, pasos, pistas ni *writeups* de máquinas, challenges o eventos que sigan activos.** Va contra sus normas y contra el código de honor de la web. Si escribes sobre algo retirado, comprueba antes que de verdad lo está.
+
+**Cómo está hecho** (por si hay que tocarlo):
+
+| Archivo | Qué hace |
+| --- | --- |
+| `src/content.config.ts` | La colección y su esquema |
+| `src/lib/blog.ts` | Lógica pura: borradores, orden, lectura, fechas, RSS y fichas del terminal (con tests) |
+| `src/lib/blog-coleccion.ts` | Lee la colección (solo en el build) |
+| `src/pages/blog/` | Listado, entrada y feed |
+| `src/components/blog/` | Fecha y etiquetas, y los datos estructurados |
+| `src/styles/blog.css` | Estilos del artículo y colores del código |
+
+- El código se resalta con Prism, que usa clases. Shiki, el que trae Astro por defecto, usa `style=""` y la CSP lo bloquearía.
+- El RSS se genera sin dependencias.
+- El terminal recibe las fichas de las entradas publicadas en un bloque JSON que no se ejecuta.
+- Los motivos de cada decisión están en [`DECISIONES.md`](DECISIONES.md).
+
 ### Modo terminal (/terminal)
 
 Una forma opcional de recorrer la web como si fuera una consola de Linux. La web normal sigue siendo la experiencia por defecto.
@@ -116,12 +183,13 @@ Es una terminal «de verdad»: la información no sale de comandos informativos,
 **Sistema de archivos ficticio y de solo lectura.**
 
 - Se genera en el build a partir de los mismos textos de la web. No duplica ningún texto: si cambias `inicio.ts`, cambia también `cat ~/inicio/situaciones.txt`.
-- Tiene las carpetas `inicio/`, `sobre-mi/`, `contacto/` y `retos/`:
+- Tiene las carpetas `inicio/`, `sobre-mi/`, `contacto/`, `retos/` y `blog/`:
   - `inicio/frase-del-dia.txt` tiene la misma frase que la portada, según la fecha del dispositivo;
   - `inicio/situaciones.txt` enlaza cada situación con `/contacto?situacion=<id>`, con el id de la lista cerrada;
   - `contacto/canal.txt` muestra el canal activo y enlaza a `/contacto`;
   - la presentación está en `sobre-mi/historia.txt`;
   - `retos/` solo aparece si `publicar` es `true`;
+  - `blog/` solo aparece si hay entradas publicadas, con un `<slug>.txt` por entrada (título, resumen, fecha, lectura, etiquetas y enlace);
   - `sobre-mi/perfiles.txt` solo aparece si hay algún perfil configurado.
 - `open <página>` solo acepta las páginas del menú que están publicadas.
 
@@ -165,7 +233,7 @@ public/            archivos que se copian tal cual (_headers, robots.txt, favico
 scripts/           utilidades de desarrollo (generar imagen OG)
 src/
   config/          configuración centralizada (site, contacto, legal)
-  content/         textos y frases
+  content/         textos, frases y entradas del blog (content/blog/)
   assets/          logo y foto
   styles/          tokens de diseño y estilos base
   layouts/         plantillas (BaseLayout, LegalLayout)
@@ -185,6 +253,7 @@ tests/             tests de la lógica pura (npm test)
 | `/contacto` | Canal de contacto, qué contarme, qué pasa después y zona de trabajo |
 | `/retos` | Estadísticas de Hack The Box: perfil, máquinas, challenges y eventos CTF (oculta mientras `publicar` sea `false`) |
 | `/terminal` | Modo terminal: la web en forma de consola (fuera del sitemap) |
+| `/blog`, `/blog/<slug>`, `/blog/rss.xml` | Blog y su feed (solo existen si hay entradas publicadas) |
 | `/aviso-legal`, `/privacidad` | Borradores legales con `noindex` |
 | `404` | Página no encontrada |
 

@@ -91,7 +91,8 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - `src/config/contacto.ts`: canal de contacto activo (`placeholder` | `email` | `formulario` | `enlace`). Cambiar de canal **no** debe exigir tocar componentes.
 - `src/config/legal.ts`: datos del titular para las páginas legales. Si un valor es `null`, se muestra `[PENDIENTE]`.
 - `src/config/seguridad.ts`: contacto de `/.well-known/security.txt`. Mientras sea `null`, el archivo no se publica en el build de Cloudflare.
-- `src/content/`: un archivo de textos por página (`inicio.ts`, `sobre-mi.ts`, `contacto.ts`, `retos.ts`, `terminal.ts`, `no-encontrada.ts`) y `frases.json`.
+- `src/content/`: un archivo de textos por página (`inicio.ts`, `sobre-mi.ts`, `contacto.ts`, `retos.ts`, `terminal.ts`, `blog.ts`, `no-encontrada.ts`) y `frases.json`.
+- `src/content/blog/*.md`: entradas del blog (colección de Astro, esquema en `src/content.config.ts`).
 - `src/content/retos.json`: cifras de Hack The Box, editadas a mano. Se leen solo a través de `src/lib/retos.ts`, que las valida (esquema en `retos.schema.json`).
 
 ## Páginas
@@ -105,7 +106,13 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
   - `null` se muestra como `[PENDIENTE]`; un total solo se calcula si todos sus datos existen. No se inventan cifras.
   - Mientras `"publicar": false`, lleva `noindex` y no aparece en el menú, el sitemap ni `/sobre-mi` (tarjeta y botón).
   - La sincronización automática está preparada (el JSON es la única fuente) pero no implementada.
-- Menú: Inicio, Sobre mí, Retos (solo si está publicada), Contacto (en `site.ts`, filtrado en `src/lib/navegacion.ts`). No existe `/como-trabajo`.
+- `/blog`, `/blog/<slug>` y `/blog/rss.xml`: blog en Markdown.
+  - Solo existen si hay al menos una entrada publicada (`draft: false`); entonces aparece también en el menú, el pie, el sitemap y la carpeta `blog/` del terminal.
+  - En producción los borradores no generan nada. En `npm run dev` se pueden revisar (con `noindex`), sin enlaces.
+  - Resaltado de código con Prism (clases), nunca Shiki (usa `style=""`).
+  - **Nunca soluciones, pasos ni pistas de contenido activo de Hack The Box.**
+  - Las entradas siguen las mismas reglas de honestidad y tono. No se publica ninguna entrada sin que lo pida el dueño.
+- Menú: Inicio, Sobre mí, Retos (solo si está publicada), Blog (solo si hay entradas publicadas), Contacto (en `site.ts`, filtrado en `src/lib/navegacion.ts`). No existe `/como-trabajo`.
 
 ## Modo terminal (fase 2)
 
@@ -118,7 +125,7 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - Comandos: solo la lista cerrada `COMANDOS` de `src/content/terminal.ts` (`help`, `ls`, `cd`, `pwd`, `cat`, `open`, `echo`, `whoami`, `id`, `hostname`, `uname`, `history`, `clear`, `date`, `exit`). `whoami` solo devuelve «invitado»; `id`, `hostname` y `uname` dan datos ficticios (`sistema` en `terminal.ts`); `echo` solo devuelve el texto y rechaza `>`.
 - Huevos de pascua: lista `huevos` de `terminal.ts` (patrón de comando → respuesta, una línea cada uno). Gana el patrón más largo y tienen prioridad sobre los comandos, así que un patrón nunca es un comando suelto. Solo mensajes: no ejecutan nada ni explican ataques reales. Originales y sin contenido de terceros.
 - Argumentos: se validan contra listas cerradas (árbol ficticio, páginas publicadas, opciones de `uname`).
-- El sistema de archivos es ficticio, de solo lectura y se genera desde `src/content/`. **Nunca se duplican textos** ni se mete contenido que la web no muestre: `retos/` solo existe si `publicar` es `true`, y no entran datos legales.
+- El sistema de archivos es ficticio, de solo lectura y se genera desde `src/content/`. **Nunca se duplican textos** ni se mete contenido que la web no muestre: `retos/` solo existe si `publicar` es `true`, `blog/` solo si hay entradas publicadas (solo la ficha, que llega en un bloque JSON validado), y no entran datos legales.
 - Seguridad (innegociable):
   - salida solo con `textContent` o nodos creados con `createElement`;
   - sin `innerHTML`, `eval` ni `new Function`;
@@ -140,10 +147,9 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 
 ## Fuera de alcance en la fase 1 (estructura preparada)
 
-Blog, analítica, mascota o minijuego, talleres y bot de contacto. (El modo terminal ya está hecho: ver arriba.)
+Analítica, mascota o minijuego, talleres y bot de contacto. (El modo terminal y el blog ya están hechos: ver arriba.)
 
 - Una sección nueva = un componente en `src/components/sections/<página>/`, sus textos en `src/content/<página>.ts` y, si es una página, su entrada en la navegación de `site.ts`.
-- El blog usará *content collections* en `src/content/blog/`.
 - No se publican rutas vacías.
 
 ## Estado actual (5 de diciembre de 2026)
@@ -164,6 +170,7 @@ Falta, a cargo del dueño:
 - `[PENDIENTE]` Correo profesional en `src/config/seguridad.ts` (hasta entonces `security.txt` no se despliega).
 - `[DECIDIR]` Canal de contacto en `src/config/contacto.ts` (ahora `placeholder`).
 - `[PENDIENTE]` Datos de `src/config/legal.ts`, revisión del gestor y después `indexable: true`.
+- `[PROVISIONAL]` Textos de `src/content/blog.ts` y la entrada de ejemplo `src/content/blog/copias-de-seguridad-3-2-1.md` (borrador). Escribir y publicar entradas es cosa del dueño.
 - `[PROVISIONAL]` Todos los textos de `src/content/`, incluidos los del modo terminal (bienvenida, ayuda, datos ficticios de `sistema` y huevos de pascua).
 - `[DECIDIR]` Fusionar `fase-2-terminal` con `main` después de revisarla.
 - `[DECIDIR]` «Puntuación total» de `/retos` es la suma de puntos de los eventos CTF; si se quieren los puntos generales del perfil, se añade un campo.
