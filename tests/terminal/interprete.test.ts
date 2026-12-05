@@ -32,6 +32,15 @@ test('help lista todos los comandos de la lista cerrada y ningún huevo de pascu
   for (const h of terminal.huevos) assert.ok(!listados.has(h.patron.split(' ')[0]), h.patron);
 });
 
+test('los botones táctiles son comandos de la lista cerrada que funcionan', () => {
+  const t = nuevo();
+  for (const atajo of terminal.atajos) {
+    const comandos: readonly string[] = terminal.COMANDOS;
+    assert.ok(comandos.includes(atajo.split(' ')[0] ?? ''), atajo);
+    assert.ok(!esError(t.ejecutar(atajo)), atajo);
+  }
+});
+
 test('un comando desconocido sugiere help y no rompe nada', () => {
   const t = nuevo();
   for (const entrada of ['rmdir', '__proto__', 'constructor', 'toString', 'hasOwnProperty', '<img src=x onerror=alert(1)>', 'eval(1)']) {

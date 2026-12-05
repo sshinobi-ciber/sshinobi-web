@@ -102,7 +102,7 @@ export function crearInterprete(d: DatosInterprete): Interprete {
         const pedido = args[0];
         const lista = pedido && (COMANDOS as readonly string[]).includes(pedido) ? [pedido as Comando] : COMANDOS;
         const ancho = Math.max(...lista.map((c) => ayuda[c].uso.length)) + 2;
-        return soloLineas(...lista.map((c) => texto(`${ayuda[c].uso.padEnd(ancho)}${ayuda[c].texto}`)), vacia(), tenue(d.textos.ayudaPie));
+        return soloLineas(...lista.map((c) => texto(`${ayuda[c].uso.padEnd(ancho)}${ayuda[c].texto}`)), vacia(), ...d.textos.ayudaPie.map(tenue));
       },
     ],
     [

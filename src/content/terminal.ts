@@ -38,7 +38,7 @@ export const pagina = {
   etiqueta: 'terminal',
   titulo: 'Modo terminal',
   /** [PROVISIONAL] */
-  entradilla: 'La misma web, en forma de consola. Escribe help para empezar.',
+  entradilla: 'La misma web, en forma de consola: explórala con ls, cd y cat.',
   /** Aviso que se ve sin JavaScript. */
   sinJs: 'El modo terminal necesita JavaScript. Toda la web funciona igual sin él.',
   sinJsEnlace: 'Ir a la web normal',
@@ -52,7 +52,7 @@ export const interfaz = {
   salida: 'Salida del terminal',
   entrada: 'Comando',
   /** Pista visible dentro del campo vacío. */
-  pista: 'escribe help',
+  pista: 'escribe ls o help',
   atajos: 'Comandos rápidos',
   volver: 'Volver a la web',
   /** Usuario y máquina del prompt: invitado@sshinobi:~$ */
@@ -64,7 +64,8 @@ export const interfaz = {
 export const bienvenida = [
   'SSHinobi · modo terminal',
   'Esto es una simulación: aquí no se ejecuta nada de verdad.',
-  'Escribe help para ver lo que puedes hacer.',
+  'Todo está en archivos. Mira qué hay con ls, entra en una carpeta con cd y lee un archivo con cat.',
+  'Si te pierdes, escribe help.',
 ];
 
 /** Descripción de cada comando en `help`. [PROVISIONAL] */
@@ -86,10 +87,16 @@ export const ayuda: Record<Comando, { uso: string; texto: string }> = {
   exit: { uso: 'exit', texto: 'vuelve a la web (también con Esc)' },
 };
 
-export const ayudaPie = 'Tab autocompleta y las flechas ↑ ↓ recorren el historial.';
+export const ayudaPie = [
+  'Para empezar: ls, cd <carpeta> y cat <archivo>. Las entradas de ls se pueden pulsar.',
+  'Tab autocompleta y las flechas ↑ ↓ recorren el historial.',
+];
 
-/** Comandos de los botones táctiles (deben estar en COMANDOS). */
-export const atajos: readonly Comando[] = ['help', 'ls', 'pwd', 'exit'];
+/**
+ * Botones táctiles: comandos completos que se ejecutan al pulsarlos. La primera
+ * palabra debe estar en COMANDOS (los tests lo comprueban).
+ */
+export const atajos: readonly string[] = ['help', 'ls', 'cd ..', 'cd ~', 'exit'];
 
 /** Mensajes del intérprete. [PROVISIONAL] */
 export const mensajes = {
