@@ -60,12 +60,12 @@ export const interfaz = {
   maquina: 'sshinobi',
 };
 
-/** [PROVISIONAL] Mensaje al abrir. */
+/** [PROVISIONAL] Mensaje al abrir. Líneas cortas: una larga se vuelve el LCP de /terminal en móvil. */
 export const bienvenida = [
   'SSHinobi · modo terminal',
   'Esto es una simulación: aquí no se ejecuta nada de verdad.',
-  'Todo está en archivos. Mira qué hay con ls, entra en una carpeta con cd y lee un archivo con cat.',
-  'Si te pierdes, escribe help.',
+  'Todo está en archivos: ls los lista y cat los muestra.',
+  'Con cd entras en una carpeta. Si te pierdes, help.',
 ];
 
 /** Descripción de cada comando en `help`. [PROVISIONAL] */
