@@ -205,5 +205,5 @@ html:has(.terminal-dialogo[open]) {
 /* --- Página /terminal --------------------------------------------------------- */
 
 .terminal-pagina {
-  height: min(40rem, 75dvh);
+  height: 100%;
 }

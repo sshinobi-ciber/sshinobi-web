@@ -15,11 +15,14 @@ import '../styles/terminal.css';
 <BaseLayout titulo={seo.titulo} descripcion={seo.descripcion}>
   <PageHeader etiqueta={pagina.etiqueta} titulo={pagina.titulo} entradilla={pagina.entradilla} />
   <section class="contenedor terminal-seccion" aria-label={pagina.titulo}>
-    <div class="terminal-aviso" data-terminal-aviso>
-      <p>{pagina.sinJs}</p>
-      <Button href="/">{pagina.sinJsEnlace}</Button>
+    <!-- Aviso y consola ocupan el mismo hueco: al cambiar uno por otro no se mueve nada (CLS). -->
+    <div class="terminal-marco">
+      <div class="terminal-aviso" data-terminal-aviso>
+        <p>{pagina.sinJs}</p>
+        <Button href="/">{pagina.sinJsEnlace}</Button>
+      </div>
+      <div class="terminal-pagina" data-terminal-pagina hidden></div>
     </div>
-    <div class="terminal-pagina" data-terminal-pagina hidden></div>
   </section>
 </BaseLayout>
 
@@ -32,9 +35,15 @@ import '../styles/terminal.css';
     padding-block: var(--e-5) var(--e-seccion);
   }
 
+  .terminal-marco {
+    height: min(40rem, 75dvh);
+  }
+
   .terminal-aviso {
     display: grid;
+    align-content: center;
     justify-items: start;
+    height: 100%;
     gap: var(--e-4);
     padding: var(--e-5);
     background: var(--c-superficie);
