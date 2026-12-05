@@ -128,6 +128,17 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
     gap: var(--e-4);
   }
 
+  /* Separador entre etapas: una raya corta que se apaga hacia la derecha, lejos de la línea. */
+  .etapa + .etapa::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--e-8) / -2);
+    left: 0;
+    width: min(12rem, 60%);
+    height: 1px;
+    background: linear-gradient(to right, var(--c-borde-fuerte), transparent);
+  }
+
   /* Nodo: encendido por defecto (cian). El efecto de scroll lo apaga hasta que llega su etapa. */
   .etapa__punto {
     position: absolute;
