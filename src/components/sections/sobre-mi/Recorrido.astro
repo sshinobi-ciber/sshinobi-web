@@ -5,7 +5,7 @@
  * - La línea y los puntos son decorativos (aria-hidden o pseudo-elementos sin contenido).
  * - Una etapa con solapaConAnterior lleva la etiqueta «// en paralelo con la etapa N» bajo los años.
  * - Efecto de scroll como mejora progresiva, solo con CSS (animation-timeline: view()):
- *   el año y el título entran desde la izquierda y se desvanecen al salir. Sin JS y sin tocar
+ *   el año, la etiqueta del solape y el título entran desde la izquierda y se desvanecen al salir. Sin JS y sin tocar
  *   el scroll. Si el navegador no lo soporta o hay prefers-reduced-motion, todo se ve estático.
  */
 import Section from '../../Section.astro';
@@ -274,6 +274,7 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
         defecto de view() va de que el elemento empieza a entrar a que acaba de salir.
       */
       .etapa__anios,
+      .etapa__solape,
       .etapa__titulo {
         animation-name: etapa-aparece;
         animation-timing-function: linear;
