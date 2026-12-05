@@ -12,7 +12,7 @@
  * (con "fuente": "sincronizacion") y la web no cambiaría. Ver README («/retos»).
  * El enlace al perfil oficial está en src/config/site.ts (perfiles.hackTheBox).
  */
-import datos from '../content/retos.json';
+import datos from '../content/retos.json' with { type: 'json' };
 
 export type Fuente = 'manual' | 'sincronizacion';
 
