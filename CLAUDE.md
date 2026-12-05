@@ -114,8 +114,10 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
   - el interruptor «Modo terminal» de la cabecera, que es un enlace a `/terminal` y, con JS, abre un `<dialog>` sobre la página actual;
   - la ruta `/terminal` (indexable, con su propio `title` y `description`, fuera del sitemap). Sin JS muestra un aviso con enlace a la web normal.
 - Salidas: `exit`, Esc y el botón «Volver a la web».
-- Comandos: solo la lista cerrada `COMANDOS` de `src/content/terminal.ts`, más los huevos de pascua `HUEVOS` (originales y sin contenido de terceros).
-- Argumentos: se validan contra listas cerradas (árbol ficticio, páginas publicadas, ids de situación).
+- Terminal «de verdad»: la información se descubre con `ls`, `cd` y `cat`, no con comandos informativos. No se añaden comandos que muestren contenido (nada de `contacto`, `situaciones` o `frase`): el contenido va en archivos.
+- Comandos: solo la lista cerrada `COMANDOS` de `src/content/terminal.ts` (`help`, `ls`, `cd`, `pwd`, `cat`, `open`, `echo`, `whoami`, `id`, `hostname`, `uname`, `history`, `clear`, `date`, `exit`). `whoami` solo devuelve «invitado»; `id`, `hostname` y `uname` dan datos ficticios (`sistema` en `terminal.ts`); `echo` solo devuelve el texto y rechaza `>`.
+- Huevos de pascua: lista `huevos` de `terminal.ts` (patrón de comando → respuesta, una línea cada uno). Gana el patrón más largo y tienen prioridad sobre los comandos, así que un patrón nunca es un comando suelto. Solo mensajes: no ejecutan nada ni explican ataques reales. Originales y sin contenido de terceros.
+- Argumentos: se validan contra listas cerradas (árbol ficticio, páginas publicadas, opciones de `uname`).
 - El sistema de archivos es ficticio, de solo lectura y se genera desde `src/content/`. **Nunca se duplican textos** ni se mete contenido que la web no muestre: `retos/` solo existe si `publicar` es `true`, y no entran datos legales.
 - Seguridad (innegociable):
   - salida solo con `textContent` o nodos creados con `createElement`;
@@ -151,8 +153,9 @@ Hecho (fase 1 y mejoras): portada, `/sobre-mi`, `/contacto`, `/retos` (oculta), 
 Fase 2, en la rama `fase-2-terminal` y sin fusionar con `main`: modo terminal (`/terminal` y diálogo desde la cabecera).
 
 - Tests de la lógica con `node --test`.
-- Lighthouse 100 en las cuatro categorías en `/`, `/sobre-mi` y `/terminal`, en móvil y en escritorio.
-- axe sin infracciones, también con el diálogo abierto.
+- Terminal «de verdad» (5 de diciembre de 2026): contenido en archivos, `echo`, `id`, `hostname`, `uname` y huevos de pascua dirigidos por datos.
+- Lighthouse (5 de diciembre de 2026, con `wrangler dev`): 100 en las cuatro categorías en `/`, `/sobre-mi` y `/contacto`, en móvil y en escritorio, y en `/terminal` en escritorio. `/terminal` en móvil da 99 de rendimiento (LCP de 1,8 s en la entradilla), igual que la versión anterior medida en las mismas condiciones.
+- axe sin infracciones en `/`, `/sobre-mi`, `/contacto` y `/terminal`, también con el diálogo abierto y tras ejecutar comandos.
 
 Falta, a cargo del dueño:
 
@@ -161,7 +164,7 @@ Falta, a cargo del dueño:
 - `[PENDIENTE]` Correo profesional en `src/config/seguridad.ts` (hasta entonces `security.txt` no se despliega).
 - `[DECIDIR]` Canal de contacto en `src/config/contacto.ts` (ahora `placeholder`).
 - `[PENDIENTE]` Datos de `src/config/legal.ts`, revisión del gestor y después `indexable: true`.
-- `[PROVISIONAL]` Todos los textos de `src/content/`, incluidos los del modo terminal (bienvenida, ayuda y huevos de pascua).
+- `[PROVISIONAL]` Todos los textos de `src/content/`, incluidos los del modo terminal (bienvenida, ayuda, datos ficticios de `sistema` y huevos de pascua).
 - `[DECIDIR]` Fusionar `fase-2-terminal` con `main` después de revisarla.
 - `[DECIDIR]` «Puntuación total» de `/retos` es la suma de puntos de los eventos CTF; si se quieren los puntos generales del perfil, se añade un campo.
 

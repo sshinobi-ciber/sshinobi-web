@@ -96,17 +96,31 @@ Una forma opcional de recorrer la web como si fuera una consola de Linux. La web
   - el interruptor es un enlace normal a `/terminal`;
   - `/terminal` muestra un aviso y un enlace a la web normal.
 
-**Comandos** (lista cerrada en `src/content/terminal.ts`): `help`, `ls`, `cd`, `pwd`, `cat`, `open`, `whoami`, `contacto`, `situaciones`, `frase`, `history`, `clear`, `date` y `exit`.
+Es una terminal «de verdad»: la información no sale de comandos informativos, se descubre recorriendo archivos con `ls`, `cd` y `cat`.
 
+**Comandos** (lista cerrada en `src/content/terminal.ts`): `help`, `ls`, `cd`, `pwd`, `cat`, `open`, `echo`, `whoami`, `id`, `hostname`, `uname`, `history`, `clear`, `date` y `exit`.
+
+- `whoami` solo responde `invitado`. `id`, `hostname` y `uname` (con `-a`, `-s`, `-n`, `-r` o `-m`) dan datos ficticios, definidos en `sistema` de `terminal.ts`.
+- `echo` devuelve el texto tal cual, como texto plano. Si lleva `>`, avisa de que el sistema es de solo lectura.
 - Tab autocompleta comandos y rutas; si no hay nada que completar, mueve el foco como siempre.
 - ↑ ↓ recorren el historial.
-- `sudo` y `rm` son huevos de pascua.
-- En móvil hay botones con los comandos más útiles. Las entradas de `ls` y de `situaciones` también son botones.
+- En móvil hay botones con `help`, `ls`, `cd ..`, `cd ~` y `exit`. Las entradas de `ls` también son botones: una carpeta hace `ls` y un archivo hace `cat`.
+
+**Huevos de pascua.** Son una lista de datos en `huevos` de `src/content/terminal.ts`: un patrón de comando y su respuesta. Ahora responden a intentos de escalada de privilegios (`sudo`, `sudo su`, `sudo -i`, `su`, `chmod +s`, `chmod u+s`) y a `rm`.
+
+- Un patrón encaja si la entrada empieza por sus palabras, sin distinguir mayúsculas. Si encajan varios, gana el más largo (`sudo su` antes que `sudo`).
+- Tienen prioridad sobre los comandos, así que un patrón no puede ser un comando suelto (los tests lo comprueban).
+- No salen en `help` ni en el autocompletado. Solo devuelven texto: no ejecutan nada.
+- **Añadir uno** es añadir una línea: `{ patron: 'chown root', respuesta: ['…'] }`.
 
 **Sistema de archivos ficticio y de solo lectura.**
 
 - Se genera en el build a partir de los mismos textos de la web. No duplica ningún texto: si cambias `inicio.ts`, cambia también `cat ~/inicio/situaciones.txt`.
 - Tiene las carpetas `inicio/`, `sobre-mi/`, `contacto/` y `retos/`:
+  - `inicio/frase-del-dia.txt` tiene la misma frase que la portada, según la fecha del dispositivo;
+  - `inicio/situaciones.txt` enlaza cada situación con `/contacto?situacion=<id>`, con el id de la lista cerrada;
+  - `contacto/canal.txt` muestra el canal activo y enlaza a `/contacto`;
+  - la presentación está en `sobre-mi/historia.txt`;
   - `retos/` solo aparece si `publicar` es `true`;
   - `sobre-mi/perfiles.txt` solo aparece si hay algún perfil configurado.
 - `open <página>` solo acepta las páginas del menú que están publicadas.
@@ -114,7 +128,7 @@ Una forma opcional de recorrer la web como si fuera una consola de Linux. La web
 **Seguridad.** Es una simulación: no ejecuta nada real, no hace peticiones de red y no guarda nada (ni cookies ni `localStorage`). El historial vive en memoria y desaparece al cerrar.
 
 - Toda la salida se escribe con `textContent` o con nodos creados uno a uno. No hay `innerHTML`, `eval` ni `new Function`, así que lo que escribe el usuario nunca se interpreta como HTML.
-- Los comandos y sus argumentos se validan contra listas cerradas: rutas del árbol ficticio, páginas publicadas e ids de situación. Las búsquedas usan `Map`, así que `__proto__` o `constructor` no encuentran nada.
+- Los comandos y sus argumentos se validan contra listas cerradas: rutas del árbol ficticio, páginas publicadas y opciones de `uname`. Las búsquedas usan `Map` o comparan palabra a palabra, nunca `objeto[entrada]`, así que `__proto__` o `constructor` no encuentran nada.
 - Ninguna URL se construye con texto del usuario. `open https://…` no hace nada.
 - La entrada tiene un máximo de 200 caracteres, el historial de 50 comandos y la pantalla de 200 respuestas.
 - No hace falta cambiar la CSP: no hay scripts ni estilos en línea.
@@ -129,7 +143,7 @@ Una forma opcional de recorrer la web como si fuera una consola de Linux. La web
 
 | Archivo | Qué hace |
 | --- | --- |
-| `src/content/terminal.ts` | Textos, lista de comandos, ayuda, atajos y nombres de los archivos |
+| `src/content/terminal.ts` | Textos, lista de comandos, ayuda, atajos, datos ficticios, huevos de pascua y nombres de los archivos |
 | `src/lib/terminal/sistema-archivos.ts` | Construye el árbol y resuelve rutas (lógica pura) |
 | `src/lib/terminal/interprete.ts` | Ejecuta comandos y autocompleta (lógica pura, sin DOM) |
 | `src/scripts/terminal/datos.ts` | Une la lógica con el contenido real |
@@ -322,4 +336,4 @@ Notas:
   - el diálogo atrapa el foco y lo devuelve al interruptor al cerrar;
   - en pantallas táctiles el foco va a la salida, para no sacar el teclado de golpe;
   - no tiene animaciones.
-- Resultado de Lighthouse en local con las cabeceras de producción: 100 en las 4 categorías en la portada. También en `/sobre-mi` y `/terminal`, en móvil y en escritorio. Las páginas legales bajan en SEO solo por el `noindex` intencionado.
+- Resultado de Lighthouse en local con las cabeceras de producción (`wrangler dev`): 100 en las 4 categorías en la portada, `/sobre-mi` y `/contacto`, en móvil y en escritorio. `/terminal` da 100 en escritorio y, en móvil, 99 de rendimiento (LCP de unos 1,8 s); el resto de categorías, 100. Las páginas legales bajan en SEO solo por el `noindex` intencionado.
