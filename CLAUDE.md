@@ -76,7 +76,7 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
   - el JS va en `src/scripts/` o en `<script>` procesados por Astro, que salen a un archivo propio;
   - la configuración de Astro fuerza CSS y JS externos;
   - **el build falla** si `dist/` incumple esto (`src/integraciones/comprobar-csp.ts`, reglas en `src/lib/comprobar-csp.ts`). Solo se permiten `<script>` sin `src` de datos (`application/json` y `application/ld+json`). No se desactiva la comprobación para que pase el build: se corrige el HTML.
-- `connect-src` y `manifest-src` son `'none'`: la web no hace peticiones desde JS ni tiene manifiesto. Si algún día hace falta (por ejemplo, un formulario con `fetch`), se abre solo el origen exacto.
+- `connect-src` es `'self'` (decidido: con `'none'`, Lighthouse no puede descargar `robots.txt` y baja el SEO a 92) y `manifest-src` es `'none'`. La web no hace peticiones desde JS ni tiene manifiesto. Si algún día hace falta otro origen (por ejemplo, un formulario con `fetch`), se añade solo ese origen exacto.
 - Las cabeceras de seguridad están en `public/_headers` y su explicación en el README.
 - Accesibilidad:
   - diseño mobile-first;
@@ -184,12 +184,12 @@ En la rama `sobre-mi` (parte de `fase-2`), sin fusionar:
 - `SEGURIDAD.md`: auditoría de seguridad (cero peticiones externas). Resueltos:
   - R1: `wrangler` 4.171.0, `npm audit` con 0 vulnerabilidades;
   - R2: comprobación de la CSP en el build;
-  - R3: `connect-src` y `manifest-src` a `'none'`;
+  - R3: `manifest-src` a `'none'` y `connect-src` a `'self'` (primero fue `'none'`; se reabrió al propio dominio por Lighthouse);
   - R8: Dependabot.
 - `DECISIONES.md`: decisiones tomadas sin supervisión, con su motivo.
 - Lighthouse 12.8.2 y axe-core 4.14.1 en todas las páginas, en móvil y escritorio (con una entrada de blog de prueba):
   - 100 en rendimiento, accesibilidad y buenas prácticas, salvo `/terminal` en móvil (99, igual que antes de los cambios);
-  - SEO 100 en las indexables (antes de cerrar `connect-src`; ahora 92, ver «Falta»);
+  - SEO 100 en las indexables;
   - axe sin infracciones, también con el terminal abierto.
 
 Falta, a cargo del dueño:
@@ -210,7 +210,6 @@ Falta, a cargo del dueño:
   - R9–R11: configuración de Cloudflare, DNS y correo.
 - `[PENDIENTE]` Activar en GitHub *Dependabot alerts* y *security updates* cuando el repositorio esté subido.
 - `[REVISAR]` Textos de `/sobre-mi` marcados en `src/content/sobre-mi.ts`: niveles de idiomas y el enlace acortado de la guía (mejor la URL completa).
-- `[DECIDIR]` Lighthouse da SEO 92 en todas las páginas porque `connect-src 'none'` (R3) le impide descargar `robots.txt`: lo pide con `fetch` desde la página. Los buscadores lo leen sin problema (responde 200). Con `connect-src 'self'` vuelve a 100.
 - `[DECIDIR]` Fusionar la rama `sobre-mi` después de revisarla.
 - `[DECIDIR]` «Puntuación total» de `/retos` es la suma de puntos de los eventos CTF; si se quieren los puntos generales del perfil, se añade un campo.
 

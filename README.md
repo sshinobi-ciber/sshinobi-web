@@ -317,7 +317,7 @@ Es la lista de orígenes desde los que la página puede cargar o ejecutar cosas.
 | `script-src` | `'self'` | Solo JavaScript desde archivos de este dominio. **Sin `'unsafe-inline'`**: no se ejecuta código metido en el HTML. |
 | `style-src` | `'self'` | Solo CSS desde archivos propios. Astro está configurado para no incrustar CSS en el HTML. |
 | `img-src` / `font-src` | `'self'` | Imágenes y fuentes solo del propio dominio (las fuentes están autoalojadas). |
-| `connect-src` | `'none'` | El JS no puede hacer peticiones (`fetch`, `XMLHttpRequest`, WebSocket…): la web no las necesita. La carga diferida del terminal es `import()`, que depende de `script-src`. Si algún día hay un formulario que envíe con `fetch`, se abre solo el origen exacto. |
+| `connect-src` | `'self'` | El JS solo puede hacer peticiones (`fetch`, `XMLHttpRequest`, WebSocket…) al propio dominio; a cualquier otro se bloquean. La web no hace ninguna, pero Lighthouse descarga `robots.txt` con `fetch` desde la página, y con `'none'` daba SEO 92. Si algún día hay un formulario que envíe con `fetch` a otro dominio, se añade solo ese origen exacto. |
 | `manifest-src` | `'none'` | No hay manifiesto de app. Si algún día lo hay, pasar a `'self'`. |
 | `base-uri` | `'none'` | Impide que un `<base>` inyectado redirija todos los enlaces relativos. |
 | `form-action` | `'self'` | Los formularios solo pueden enviarse a este dominio. |
