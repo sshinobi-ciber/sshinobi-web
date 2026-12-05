@@ -1,0 +1,210 @@
+/*
+  Modo terminal. Solo se carga en /terminal o al abrir el terminal desde la cabecera
+  (lo importa src/scripts/terminal/consola.ts). Sin animaciones: nada que respetar
+  con prefers-reduced-motion salvo las transiciones de los tokens.
+*/
+
+.terminal {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--c-fondo);
+  border: var(--linea);
+  border-radius: var(--radio);
+  font-family: var(--f-mono);
+  font-size: var(--t-sm);
+  line-height: 1.6;
+  overflow: hidden;
+}
+
+/* Barra superior: identidad y salida */
+.terminal__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  padding: var(--e-2) var(--e-2) var(--e-2) var(--e-4);
+  background: var(--c-superficie);
+  border-bottom: var(--linea);
+}
+
+.terminal__titulo {
+  overflow: hidden;
+  color: var(--c-texto-2);
+  font-size: var(--t-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Botones: volver, opciones de la salida y atajos */
+.terminal__volver,
+.terminal__opcion,
+.terminal__atajo {
+  min-height: 44px;
+  padding: var(--e-2) var(--e-3);
+  color: var(--c-texto);
+  font: inherit;
+  font-size: var(--t-xs);
+  background: transparent;
+  border: 1px solid var(--c-borde-fuerte);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+  transition: border-color var(--transicion), background-color var(--transicion), color var(--transicion);
+}
+
+.terminal__volver:hover,
+.terminal__opcion:hover,
+.terminal__atajo:hover {
+  color: var(--c-acento);
+  background: var(--c-acento-suave);
+  border-color: var(--c-acento);
+}
+
+/* Salida */
+.terminal__salida {
+  flex: 1;
+  min-height: 0;
+  padding: var(--e-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+.terminal__salida:focus-visible {
+  outline-offset: -2px;
+}
+
+.terminal__bloque + .terminal__bloque {
+  margin-top: var(--e-3);
+}
+
+.terminal__linea {
+  min-height: 1.6em;
+  white-space: pre-wrap;
+  color: var(--c-texto);
+}
+
+.terminal__linea--tenue {
+  color: var(--c-texto-2);
+}
+
+.terminal__linea--titulo {
+  color: var(--c-acento);
+}
+
+.terminal__linea--error {
+  color: var(--c-aviso);
+}
+
+.terminal__linea--eco {
+  color: var(--c-texto);
+}
+
+.terminal__eco-prompt {
+  color: var(--c-acento);
+}
+
+.terminal__opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+  padding-block: var(--e-1);
+}
+
+.terminal__opcion {
+  min-height: 36px;
+  padding-block: var(--e-1);
+}
+
+/* Entrada */
+.terminal__formulario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--e-2);
+  padding: var(--e-3) var(--e-4);
+  border-top: var(--linea);
+}
+
+.terminal__prompt {
+  color: var(--c-acento);
+  white-space: nowrap;
+}
+
+.terminal__entrada {
+  flex: 1 1 10rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  color: var(--c-texto);
+  font: inherit;
+  /* 16px como mínimo: iOS no hace zoom al enfocar */
+  font-size: max(1rem, var(--t-sm));
+  background: transparent;
+  border: 0;
+  caret-color: var(--c-acento);
+}
+
+.terminal__entrada::placeholder {
+  color: var(--c-texto-2);
+  opacity: 1;
+}
+
+.terminal__entrada:focus-visible {
+  outline: none;
+}
+
+/* El foco del campo se marca en toda la línea de entrada */
+.terminal__formulario:focus-within {
+  box-shadow: inset 0 0 0 2px var(--c-acento);
+}
+
+@media (forced-colors: active) {
+  .terminal__formulario:focus-within {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+}
+
+/* Atajos táctiles */
+.terminal__atajos {
+  display: flex;
+  gap: var(--e-2);
+  padding: 0 var(--e-4) var(--e-3);
+  overflow-x: auto;
+}
+
+.terminal__atajo {
+  flex: none;
+}
+
+/* --- Diálogo (abierto desde la cabecera) ------------------------------------ */
+
+.terminal-dialogo {
+  width: min(64rem, 100% - 2 * var(--margen-lateral));
+  max-width: none;
+  height: min(44rem, 100dvh - 2 * var(--margen-lateral));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  color: var(--c-texto);
+  background: transparent;
+  border: 0;
+}
+
+.terminal-dialogo::backdrop {
+  background: rgb(14 16 19 / 0.8);
+  backdrop-filter: blur(4px);
+}
+
+/* Sin desplazamiento de la página de fondo mientras el terminal está abierto */
+html:has(.terminal-dialogo[open]) {
+  overflow: hidden;
+}
+
+/* --- Página /terminal --------------------------------------------------------- */
+
+.terminal-pagina {
+  height: min(40rem, 75dvh);
+}
