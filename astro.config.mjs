@@ -4,21 +4,14 @@ import sitemap from '@astrojs/sitemap';
 import { legal } from './src/config/legal.ts';
 import { securityTxt } from './src/integraciones/security-txt.ts';
 import { retos } from './src/lib/retos.ts';
+import { filtroSitemap, rutasFueraDelSitemap } from './src/lib/sitemap.ts';
 
 // URL pública del sitio (también se usa para canonical, Open Graph y sitemap).
 // Si cambia el dominio, cámbialo aquí y en src/config/site.ts.
 const SITE = 'https://sshinobi.com';
 
-// Rutas que NO deben aparecer en el sitemap: 404; /terminal (indexable, pero es otra
-// forma de ver el mismo contenido); mientras estén en preparación
-// (legal.indexable = false en src/config/legal.ts), las páginas legales; y /retos
-// mientras "publicar" sea false en src/content/retos.json.
-const RUTAS_FUERA_DEL_SITEMAP = [
-  '/404',
-  '/terminal',
-  ...(legal.indexable ? [] : ['/aviso-legal', '/privacidad']),
-  ...(retos.publicar ? [] : ['/retos']),
-];
+// Rutas que NO deben aparecer en el sitemap: ver src/lib/sitemap.ts (con tests).
+const RUTAS_FUERA_DEL_SITEMAP = rutasFueraDelSitemap({ legalIndexable: legal.indexable, retosPublicados: retos.publicar });
 
 export default defineConfig({
   site: SITE,
@@ -45,9 +38,6 @@ export default defineConfig({
   integrations: [
     // /.well-known/security.txt (ver src/config/seguridad.ts)
     securityTxt(),
-    sitemap({
-      filter: (page) =>
-        !RUTAS_FUERA_DEL_SITEMAP.some((ruta) => new URL(page).pathname.replace(/\/$/, '') === ruta),
-    }),
+    sitemap({ filter: filtroSitemap(RUTAS_FUERA_DEL_SITEMAP) }),
   ],
 });
