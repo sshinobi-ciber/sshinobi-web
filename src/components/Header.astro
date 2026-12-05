@@ -123,8 +123,9 @@ const enTerminal = esActual('/terminal');
     }
   }
 
-  /* Interruptor «Modo terminal»: discreto, en mono y separado del menú */
-  .interruptor-terminal {
+  /* Interruptor «Modo terminal»: discreto, en mono y separado del menú.
+     (nav a.… para ganar a «nav a», que lo pondría en display: block) */
+  nav a.interruptor-terminal {
     display: flex;
     align-items: center;
     gap: var(--e-2);
