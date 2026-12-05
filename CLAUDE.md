@@ -61,14 +61,18 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 
 - Astro con sitio 100 % estático, TypeScript `strictest` y CSS propio, sin frameworks CSS pesados.
 - Despliegue en Cloudflare Workers (solo archivos estáticos, `wrangler.jsonc`) desde GitHub. **No se hace push ni despliegue sin que el dueño lo pida.**
-  - Tests: `npm test` (`node --test`, sin dependencias). Cubren la lógica pura de `src/lib/` (terminal, blog, menú, sitemap y retos) y las validaciones. Los módulos probados importan con extensión `.ts` y los JSON con `with { type: 'json' }`.
+  - Tests: `npm test` (`node --test`, sin dependencias). Cubren la lógica pura de `src/lib/` (terminal, blog, menú, sitemap, retos y comprobación de la CSP) y las validaciones. Los módulos probados importan con extensión `.ts` y los JSON con `with { type: 'json' }`.
   - Build: `npm run build` (incluye `astro check`). Despliegue: `npx wrangler deploy`. Node 24 (`.node-version`).
+  - `wrangler` va fijado a una versión exacta (ahora 4.171.0). Se actualiza a mano o con el PR de Dependabot, después de pasar `npm audit`, el build y `wrangler dev`.
   - GitHub Actions (`.github/workflows/comprobar.yml`) comprueba tipos, tests y build en cada push, con acciones fijadas por hash y sin secretos.
+  - Dependabot (`.github/dependabot.yml`) propone cada lunes las actualizaciones de npm y de las acciones, con 7 días de espera para las versiones nuevas. Ningún PR se fusiona sin revisarlo.
 - Cero trackers, analítica, scripts de terceros, CDNs y fuentes externas. Sin cookies.
 - CSP estricta sin `'unsafe-inline'`:
   - no se usan `<style>` ni `<script>` ejecutables dentro del HTML, ni atributos `style=""` u `on*=""`;
   - el JS va en `src/scripts/` o en `<script>` procesados por Astro, que salen a un archivo propio;
-  - la configuración de Astro fuerza CSS y JS externos.
+  - la configuración de Astro fuerza CSS y JS externos;
+  - **el build falla** si `dist/` incumple esto (`src/integraciones/comprobar-csp.ts`, reglas en `src/lib/comprobar-csp.ts`). Solo se permiten `<script>` sin `src` de datos (`application/json` y `application/ld+json`). No se desactiva la comprobación para que pase el build: se corrige el HTML.
+- `connect-src` y `manifest-src` son `'none'`: la web no hace peticiones desde JS ni tiene manifiesto. Si algún día hace falta (por ejemplo, un formulario con `fetch`), se abre solo el origen exacto.
 - Las cabeceras de seguridad están en `public/_headers` y su explicación en el README.
 - Accesibilidad:
   - diseño mobile-first;
@@ -161,8 +165,12 @@ En la rama `fase-2` (parte de `fase-2-terminal`), sin fusionar con `main`:
 - Modo terminal (`/terminal` y diálogo desde la cabecera), «de verdad»: contenido en archivos, `echo`, `id`, `hostname`, `uname` y huevos de pascua dirigidos por datos.
 - Blog en Markdown (`/blog`, `/blog/<slug>`, RSS), oculto mientras no haya entradas publicadas. Solo hay una entrada de ejemplo en borrador.
 - La 404 ya no declara canonical.
-- 59 tests de la lógica pura con `node --test`.
-- `SEGURIDAD.md`: auditoría de seguridad (cero peticiones externas; avisos de npm solo en `wrangler`, que es de desarrollo).
+- 67 tests de la lógica pura con `node --test`.
+- `SEGURIDAD.md`: auditoría de seguridad (cero peticiones externas). Resueltos:
+  - R1: `wrangler` 4.171.0, `npm audit` con 0 vulnerabilidades;
+  - R2: comprobación de la CSP en el build;
+  - R3: `connect-src` y `manifest-src` a `'none'`;
+  - R8: Dependabot.
 - `DECISIONES.md`: decisiones tomadas sin supervisión, con su motivo.
 - Lighthouse 12.8.2 y axe-core 4.14.1 en todas las páginas, en móvil y escritorio (con una entrada de blog de prueba):
   - 100 en rendimiento, accesibilidad y buenas prácticas, salvo `/terminal` en móvil (99, igual que antes de los cambios);
@@ -179,7 +187,13 @@ Falta, a cargo del dueño:
 - `[PROVISIONAL]` Textos de `src/content/blog.ts` y la entrada de ejemplo `src/content/blog/copias-de-seguridad-3-2-1.md` (borrador). Escribir y publicar entradas es cosa del dueño.
 - `[PROVISIONAL]` Todos los textos de `src/content/`, incluidos los del modo terminal (bienvenida, ayuda, datos ficticios de `sistema` y huevos de pascua).
 - `[DECIDIR]` Fusionar `fase-2` con `main` después de revisarla.
-- `[DECIDIR]` Propuestas de `SEGURIDAD.md`. La más sencilla: actualizar `wrangler` a 4.171.0 para quitar el aviso de `ws`.
+- `[DECIDIR]` Propuestas pendientes de `SEGURIDAD.md`:
+  - R4: Trusted Types;
+  - R5: `form-action` cuando haya formulario;
+  - R6: HSTS `preload`;
+  - R7: correo de `security.txt`;
+  - R9–R11: configuración de Cloudflare, DNS y correo.
+- `[PENDIENTE]` Activar en GitHub *Dependabot alerts* y *security updates* cuando el repositorio esté subido.
 - `[DECIDIR]` «Puntuación total» de `/retos` es la suma de puntos de los eventos CTF; si se quieren los puntos generales del perfil, se añade un campo.
 
 ## Git
