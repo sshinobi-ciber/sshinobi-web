@@ -6,7 +6,7 @@ Fecha: 5 de diciembre de 2026. Rama `fase-2` (con el blog y el modo terminal). L
 >
 > - `wrangler` actualizado a 4.171.0: `npm audit` da 0 vulnerabilidades;
 > - el build falla si el HTML incumple la CSP;
-> - `connect-src` y `manifest-src` pasan a `'none'`;
+> - `manifest-src` pasa a `'none'`. `connect-src` se cerró a `'none'` y el 6 de diciembre se reabrió al propio dominio (`'self'`) por Lighthouse (ver R3);
 > - Dependabot semanal para npm y acciones.
 >
 > Del resto de cabeceras y de la CSP no ha cambiado nada. Lo demás del informe describe el estado en el momento de la auditoría.
@@ -56,11 +56,11 @@ Los únicos avisos de npm afectan a una herramienta de desarrollo (`wrangler`), 
 
 ```
 default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self';
-connect-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'self';
+connect-src 'self'; manifest-src 'none'; base-uri 'none'; form-action 'self';
 frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 ```
 
-(`connect-src` y `manifest-src` eran `'self'` en la auditoría; se cerraron después, por R3.)
+(`manifest-src` era `'self'` en la auditoría y se cerró después, por R3. `connect-src` también se cerró a `'none'`, pero volvió a `'self'`: ver R3.)
 
 **Se cumple en todo el HTML generado:**
 
@@ -74,7 +74,7 @@ frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 
 **Margen de mejora (opcional, ver riesgos):**
 
-- ~~`connect-src 'self'` y `manifest-src 'self'` son más abiertas de lo necesario~~. **Resuelto (R3):** ahora son `'none'`. La web no hace ninguna petición desde JS (la carga diferida del terminal es `import()`, que depende de `script-src`) y no tiene manifiesto.
+- ~~`connect-src 'self'` y `manifest-src 'self'` son más abiertas de lo necesario~~. **Resuelto (R3):** `manifest-src` es `'none'`, porque no hay manifiesto. `connect-src` se queda en `'self'`: con `'none'`, Lighthouse no podía descargar `robots.txt` (lo pide con `fetch` desde la página) y el SEO bajaba a 92. La web no hace ninguna petición desde JS (la carga diferida del terminal es `import()`, que depende de `script-src`).
 - Falta `require-trusted-types-for 'script'`, que bloquearía en el navegador cualquier uso de `innerHTML` y similares. El código ya no los usa, así que encaja bien (R4).
 - No hay `report-to`. Para recibir informes de violaciones haría falta un servicio externo, lo que choca con la regla de cero terceros. No se recomienda por ahora.
 
@@ -133,7 +133,7 @@ Ordenados por prioridad. Ninguno es un fallo explotable hoy en la web publicada.
 | --- | --- | --- | --- |
 | R1 | ~~`wrangler` con un aviso alto de `ws` (solo en desarrollo).~~ | Baja / bajo | **Resuelto.** `wrangler@4.171.0` exacta. `npm audit` da 0 vulnerabilidades, y el build, los tests y `wrangler dev` funcionan. La versión está anotada en el README. |
 | R2 | ~~Markdown del blog con HTML en bruto. Una entrada podría llevar `<script>`, `style=""` u `onclick=""`. La CSP lo bloquearía, pero la página se vería rota sin aviso.~~ | Media / bajo | **Resuelto.** La integración `src/integraciones/comprobar-csp.ts` revisa todo `dist/` al acabar el build. Si encuentra `<style>`, `style=""`, `on*=""` o `<script>` ejecutable sin `src`, el build falla con archivo, línea y motivo. Las reglas están en `src/lib/comprobar-csp.ts`, con tests. Probado con una entrada temporal con las tres infracciones: el build falló y detectó las tres. El mismo texto escrito como código no cuenta. |
-| R3 | ~~`connect-src 'self'` y `manifest-src 'self'` permiten más de lo que se usa.~~ | Baja / bajo | **Resuelto.** Las dos pasan a `'none'`. Se comprobó con `wrangler dev` en 390 y 1280 px, con una entrada de blog temporal: `/`, `/terminal`, `/blog`, la entrada, `/contacto` y `/contacto?situacion=plan`. En cada página se abrió el terminal y se recorrieron `ls`, `cd blog`, `cat`… Resultado: 0 violaciones de CSP, 0 errores de consola y 0 peticiones fallidas. Un `fetch` de control sí queda bloqueado. Si algún día hay formulario con `fetch`, abrir solo el origen exacto. |
+| R3 | ~~`connect-src 'self'` y `manifest-src 'self'` permiten más de lo que se usa.~~ | Baja / bajo | **Resuelto.** `manifest-src` pasa a `'none'`. `connect-src` pasó a `'none'` y el 6 de diciembre de 2026 volvió a `'self'`:<br>- Lighthouse descarga `robots.txt` con `fetch` desde la propia página y `'none'` se lo bloqueaba (SEO 92 en todas las páginas). Los buscadores reales lo leen sin problema.<br>- `'self'` sigue bloqueando cualquier conexión a otros dominios.<br>- **Riesgo residual mínimo:** la web no usa `fetch` ni ninguna otra conexión desde JS. Un script inyectado (que la CSP ya impide ejecutar) solo podría hablar con el propio dominio estático, que no tiene ningún punto donde enviar datos.<br>La comprobación original con `'none'`: Se comprobó con `wrangler dev` en 390 y 1280 px, con una entrada de blog temporal: `/`, `/terminal`, `/blog`, la entrada, `/contacto` y `/contacto?situacion=plan`. En cada página se abrió el terminal y se recorrieron `ls`, `cd blog`, `cat`… Resultado: 0 violaciones de CSP, 0 errores de consola y 0 peticiones fallidas. Un `fetch` de control sí queda bloqueado. Si algún día hay formulario con `fetch`, abrir solo el origen exacto. |
 | R4 | Sin Trusted Types: si en el futuro alguien añade un `innerHTML`, el navegador no lo frenaría. | Baja / medio | Probar `require-trusted-types-for 'script'` primero con `Content-Security-Policy-Report-Only` en una vista previa. El código actual no usa esos métodos. |
 | R5 | El día que se active el formulario de contacto en otro dominio habrá que ampliar `form-action`. Es fácil abrirlo de más (`https:` o `*`). | Media / medio | Añadir solo el origen exacto del servicio, revisar su política de privacidad y su ubicación (RGPD) y actualizar `/privacidad`. Valorar también un campo trampa antispam en el formulario. |
 | R6 | HSTS sin `preload`: la primerísima visita podría hacerse por HTTP. | Baja / bajo | Cuando el dominio esté estable y todos los subdominios usen HTTPS: `max-age=63072000; includeSubDomains; preload` y registro en hstspreload.org. **Es difícil de deshacer**: decisión del dueño. |
