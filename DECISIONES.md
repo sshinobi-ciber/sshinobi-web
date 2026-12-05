@@ -17,3 +17,9 @@ Decisiones tomadas sin supervisión durante el trabajo autónomo del 5 de diciem
 - **El feed está en `/blog/rss.xml`** (RSS 2.0) y se genera a mano con una función pura y probada, sin `@astrojs/rss`. Se anuncia con `<link rel="alternate">` en todas las páginas cuando hay entradas publicadas.
 - **Tiempo de lectura: 200 palabras por minuto, mínimo 1 minuto**, contando el Markdown completo (también el código).
 - **Esquema estricto:** un campo desconocido en el frontmatter hace fallar el build, para cazar erratas (`descripton`, `drfat`…). `title` hasta 90 caracteres y `description` hasta 160 (lo que suelen mostrar los buscadores). Las etiquetas van en minúsculas y con guiones.
+
+## Tarea 2: auditoría de seguridad
+
+- **Solo informe.** Las propuestas (actualizar `wrangler`, endurecer `connect-src`, Trusted Types, Dependabot…) quedan en `SEGURIDAD.md` sin aplicar. Motivo: la tarea pedía no cambiar cabeceras ni CSP, y actualizar dependencias es una decisión del dueño.
+- **Herramientas fuera del proyecto y con versión fijada:** Lighthouse 12.8.2 con `npx -y lighthouse@12.8.2`; axe-core 4.14.1 y puppeteer-core 26.0.0 en una carpeta temporal, con Edge. No se usa `@axe-core/cli` porque necesita un chromedriver que case con el navegador; inyectar axe-core con puppeteer da el mismo resultado sin descargar más binarios.
+- **`npm audit` sí consulta el registro de npm.** Solo envía la lista de paquetes del `package-lock.json`, sin datos personales.

@@ -265,6 +265,8 @@ Las secciones de cada página están en `src/components/sections/<página>/`.
 
 Las cabeceras son instrucciones que el servidor envía al navegador junto con cada página. Cloudflare las lee del archivo [`public/_headers`](public/_headers).
 
+La última auditoría de seguridad (cabeceras, CSP, dependencias, peticiones externas y riesgos) está en [`SEGURIDAD.md`](SEGURIDAD.md).
+
 ### Content-Security-Policy (CSP)
 
 Es la lista de orígenes desde los que la página puede cargar o ejecutar cosas. Si alguien consiguiera inyectar código en la web (un ataque XSS), el navegador se negaría a ejecutarlo.
