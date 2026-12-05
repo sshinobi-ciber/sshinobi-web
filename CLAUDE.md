@@ -61,8 +61,9 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 
 - Astro con sitio 100 % estático, TypeScript `strictest` y CSS propio, sin frameworks CSS pesados.
 - Despliegue en Cloudflare Workers (solo archivos estáticos, `wrangler.jsonc`) desde GitHub. **No se hace push ni despliegue sin que el dueño lo pida.**
+  - Tests: `npm test`.
   - Build: `npm run build` (incluye `astro check`). Despliegue: `npx wrangler deploy`. Node 24 (`.node-version`).
-  - GitHub Actions (`.github/workflows/comprobar.yml`) comprueba tipos y build en cada push, con acciones fijadas por hash y sin secretos.
+  - GitHub Actions (`.github/workflows/comprobar.yml`) comprueba tipos, tests y build en cada push, con acciones fijadas por hash y sin secretos.
 - Cero trackers, analítica, scripts de terceros, CDNs y fuentes externas. Sin cookies.
 - CSP estricta sin `'unsafe-inline'`:
   - no se usan `<style>` ni `<script>` ejecutables dentro del HTML, ni atributos `style=""` u `on*=""`;
@@ -90,7 +91,7 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - `src/config/contacto.ts`: canal de contacto activo (`placeholder` | `email` | `formulario` | `enlace`). Cambiar de canal **no** debe exigir tocar componentes.
 - `src/config/legal.ts`: datos del titular para las páginas legales. Si un valor es `null`, se muestra `[PENDIENTE]`.
 - `src/config/seguridad.ts`: contacto de `/.well-known/security.txt`. Mientras sea `null`, el archivo no se publica en el build de Cloudflare.
-- `src/content/`: un archivo de textos por página (`inicio.ts`, `sobre-mi.ts`, `contacto.ts`, `retos.ts`, `no-encontrada.ts`) y `frases.json`.
+- `src/content/`: un archivo de textos por página (`inicio.ts`, `sobre-mi.ts`, `contacto.ts`, `retos.ts`, `terminal.ts`, `no-encontrada.ts`) y `frases.json`.
 - `src/content/retos.json`: cifras de Hack The Box, editadas a mano. Se leen solo a través de `src/lib/retos.ts`, que las valida (esquema en `retos.schema.json`).
 
 ## Páginas
@@ -106,6 +107,30 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
   - La sincronización automática está preparada (el JSON es la única fuente) pero no implementada.
 - Menú: Inicio, Sobre mí, Retos (solo si está publicada), Contacto (en `site.ts`, filtrado en `src/lib/navegacion.ts`). No existe `/como-trabajo`.
 
+## Modo terminal (fase 2)
+
+- Es opcional: la web normal es la experiencia por defecto y todo funciona sin JavaScript.
+- Entradas:
+  - el interruptor «Modo terminal» de la cabecera, que es un enlace a `/terminal` y, con JS, abre un `<dialog>` sobre la página actual;
+  - la ruta `/terminal` (indexable, con su propio `title` y `description`, fuera del sitemap). Sin JS muestra un aviso con enlace a la web normal.
+- Salidas: `exit`, Esc y el botón «Volver a la web».
+- Comandos: solo la lista cerrada `COMANDOS` de `src/content/terminal.ts`, más los huevos de pascua `HUEVOS` (originales y sin contenido de terceros).
+- Argumentos: se validan contra listas cerradas (árbol ficticio, páginas publicadas, ids de situación).
+- El sistema de archivos es ficticio, de solo lectura y se genera desde `src/content/`. **Nunca se duplican textos** ni se mete contenido que la web no muestre: `retos/` solo existe si `publicar` es `true`, y no entran datos legales.
+- Seguridad (innegociable):
+  - salida solo con `textContent` o nodos creados con `createElement`;
+  - sin `innerHTML`, `eval` ni `new Function`;
+  - ninguna URL construida con texto del usuario;
+  - sin red, sin cookies y sin `localStorage` (decidido: no se guarda ninguna preferencia).
+- Carga diferida: las páginas normales solo cargan `src/scripts/terminal/abrir.ts`. La consola y su CSS se cargan al abrir; el CSS con `?url`, nunca con un import normal desde un script.
+- Accesibilidad:
+  - salida con `role="log"`;
+  - foco al campo al entrar (a la salida en táctil) y de vuelta al interruptor al salir;
+  - Tab solo autocompleta si hay algo que completar;
+  - botones táctiles de 44 px como mínimo;
+  - sin animaciones.
+- La lógica pura está en `src/lib/terminal/`, con imports `.ts` explícitos para que `npm test` (`node --test`, sin dependencias) la cargue. Los tests están en `tests/terminal/`.
+
 ## Páginas legales
 
 - `/aviso-legal` y `/privacidad` tienen la estructura habitual y llevan `noindex` hasta que estén completas.
@@ -113,7 +138,7 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 
 ## Fuera de alcance en la fase 1 (estructura preparada)
 
-Blog, modo terminal, analítica, mascota o minijuego, talleres y bot de contacto.
+Blog, analítica, mascota o minijuego, talleres y bot de contacto. (El modo terminal ya está hecho: ver arriba.)
 
 - Una sección nueva = un componente en `src/components/sections/<página>/`, sus textos en `src/content/<página>.ts` y, si es una página, su entrada en la navegación de `site.ts`.
 - El blog usará *content collections* en `src/content/blog/`.
@@ -123,6 +148,12 @@ Blog, modo terminal, analítica, mascota o minijuego, talleres y bot de contacto
 
 Hecho (fase 1 y mejoras): portada, `/sobre-mi`, `/contacto`, `/retos` (oculta), páginas legales (con `noindex`), 404 propia, favicon, imagen para compartir, `security.txt`, fondo de pantallas anchas, workflow de GitHub Actions y configuración de Workers. Lighthouse 100 y axe sin infracciones en las comprobaciones hechas. Aún no se ha desplegado.
 
+Fase 2, en la rama `fase-2-terminal` y sin fusionar con `main`: modo terminal (`/terminal` y diálogo desde la cabecera).
+
+- Tests de la lógica con `node --test`.
+- Lighthouse 100 en las cuatro categorías en `/`, `/sobre-mi` y `/terminal`, en móvil y en escritorio.
+- axe sin infracciones, también con el diálogo abierto.
+
 Falta, a cargo del dueño:
 
 - `[PENDIENTE]` Rellenar `src/content/retos.json`, poner `perfiles.hackTheBox` en `site.ts` y cambiar `publicar` a `true`.
@@ -130,7 +161,8 @@ Falta, a cargo del dueño:
 - `[PENDIENTE]` Correo profesional en `src/config/seguridad.ts` (hasta entonces `security.txt` no se despliega).
 - `[DECIDIR]` Canal de contacto en `src/config/contacto.ts` (ahora `placeholder`).
 - `[PENDIENTE]` Datos de `src/config/legal.ts`, revisión del gestor y después `indexable: true`.
-- `[PROVISIONAL]` Todos los textos de `src/content/`.
+- `[PROVISIONAL]` Todos los textos de `src/content/`, incluidos los del modo terminal (bienvenida, ayuda y huevos de pascua).
+- `[DECIDIR]` Fusionar `fase-2-terminal` con `main` después de revisarla.
 - `[DECIDIR]` «Puntuación total» de `/retos` es la suma de puntos de los eventos CTF; si se quieren los puntos generales del perfil, se añade un campo.
 
 ## Git

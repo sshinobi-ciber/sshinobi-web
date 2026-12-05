@@ -16,6 +16,7 @@ Requisitos: Node.js 22.23 o superior (probado con Node 24).
 npm install        # instala dependencias
 npm run dev        # servidor de desarrollo en http://localhost:4321
 npm run build      # comprueba tipos y genera la web en dist/
+npm test           # tests de la lógica del modo terminal (node --test, sin dependencias)
 npm run preview    # sirve dist/ para revisarla
 npm run og         # regenera public/og-image.png (si cambias el título del hero, la zona o el logo)
 npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/favicon.svg
@@ -41,6 +42,7 @@ npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/fa
 | Textos de /retos                        | `src/content/retos.ts`                     |
 | Menú de navegación                      | `src/config/site.ts` → `navegacion`        |
 | Frases del día                          | `src/content/frases.json`                  |
+| Textos y comandos del modo terminal     | `src/content/terminal.ts`                  |
 | Colores, tipografías, espaciados        | `src/styles/tokens.css`                    |
 | Fondo de pantallas anchas (≥1440 px)    | `src/styles/global.css` (al final)         |
 | Logo                                    | `src/assets/logo.svg` + `public/favicon.svg` (y `npm run iconos`) |
@@ -82,6 +84,64 @@ Las cifras están en [`src/content/retos.json`](src/content/retos.json) y se edi
 - Ejecutarlo con GitHub Actions de forma programada y que abra un *pull request* con los cambios, para revisarlos antes de publicar.
 - El token de Hack The Box iría como **secreto de GitHub Actions**, nunca en el repositorio ni en la web. La web seguiría siendo estática: el navegador no llama a ninguna API, así que la CSP no cambia.
 
+### Modo terminal (/terminal)
+
+Una forma opcional de recorrer la web como si fuera una consola de Linux. La web normal sigue siendo la experiencia por defecto.
+
+- **Entradas:**
+  - el interruptor «Modo terminal» de la cabecera, que abre el terminal en un diálogo sobre la página actual;
+  - la ruta `/terminal`, que lo muestra como página.
+- **Salidas:** `exit`, la tecla Esc o el botón «Volver a la web». En `/terminal` llevan a `/`.
+- **Sin JavaScript:**
+  - el interruptor es un enlace normal a `/terminal`;
+  - `/terminal` muestra un aviso y un enlace a la web normal.
+
+**Comandos** (lista cerrada en `src/content/terminal.ts`): `help`, `ls`, `cd`, `pwd`, `cat`, `open`, `whoami`, `contacto`, `situaciones`, `frase`, `history`, `clear`, `date` y `exit`.
+
+- Tab autocompleta comandos y rutas; si no hay nada que completar, mueve el foco como siempre.
+- ↑ ↓ recorren el historial.
+- `sudo` y `rm` son huevos de pascua.
+- En móvil hay botones con los comandos más útiles. Las entradas de `ls` y de `situaciones` también son botones.
+
+**Sistema de archivos ficticio y de solo lectura.**
+
+- Se genera en el build a partir de los mismos textos de la web. No duplica ningún texto: si cambias `inicio.ts`, cambia también `cat ~/inicio/situaciones.txt`.
+- Tiene las carpetas `inicio/`, `sobre-mi/`, `contacto/` y `retos/`:
+  - `retos/` solo aparece si `publicar` es `true`;
+  - `sobre-mi/perfiles.txt` solo aparece si hay algún perfil configurado.
+- `open <página>` solo acepta las páginas del menú que están publicadas.
+
+**Seguridad.** Es una simulación: no ejecuta nada real, no hace peticiones de red y no guarda nada (ni cookies ni `localStorage`). El historial vive en memoria y desaparece al cerrar.
+
+- Toda la salida se escribe con `textContent` o con nodos creados uno a uno. No hay `innerHTML`, `eval` ni `new Function`, así que lo que escribe el usuario nunca se interpreta como HTML.
+- Los comandos y sus argumentos se validan contra listas cerradas: rutas del árbol ficticio, páginas publicadas e ids de situación. Las búsquedas usan `Map`, así que `__proto__` o `constructor` no encuentran nada.
+- Ninguna URL se construye con texto del usuario. `open https://…` no hace nada.
+- La entrada tiene un máximo de 200 caracteres, el historial de 50 comandos y la pantalla de 200 respuestas.
+- No hace falta cambiar la CSP: no hay scripts ni estilos en línea.
+
+**Carga diferida.**
+
+- Las páginas normales solo cargan el script del interruptor, unos 3 KB sin comprimir.
+- La consola, el contenido y su CSS se descargan al pulsar «Modo terminal».
+- El CSS se importa con `?url` en `src/scripts/terminal/dialogo.ts`. Un import normal haría que Astro lo enlazara en todas las páginas.
+
+**Dónde está cada pieza:**
+
+| Archivo | Qué hace |
+| --- | --- |
+| `src/content/terminal.ts` | Textos, lista de comandos, ayuda, atajos y nombres de los archivos |
+| `src/lib/terminal/sistema-archivos.ts` | Construye el árbol y resuelve rutas (lógica pura) |
+| `src/lib/terminal/interprete.ts` | Ejecuta comandos y autocompleta (lógica pura, sin DOM) |
+| `src/scripts/terminal/datos.ts` | Une la lógica con el contenido real |
+| `src/scripts/terminal/consola.ts` | La vista: DOM, teclado y foco |
+| `src/scripts/terminal/abrir.ts` / `dialogo.ts` | Interruptor de la cabecera y diálogo |
+| `src/pages/terminal.astro` + `src/scripts/terminal/pagina.ts` | La página `/terminal` |
+| `tests/terminal/` | Tests de la lógica pura (`npm test`) |
+
+**Añadir un comando:** añádelo a `COMANDOS` y a `ayuda` en `src/content/terminal.ts` y escribe su función en el `Map` de `interprete.ts`. TypeScript avisa si falta alguna de las tres cosas. Añade también un test.
+
+**SEO:** `/terminal` es indexable y tiene su propio `title` y `description`. Está fuera del sitemap porque es otra forma de ver el mismo contenido.
+
 ---
 
 ## Estructura
@@ -96,9 +156,10 @@ src/
   styles/          tokens de diseño y estilos base
   layouts/         plantillas (BaseLayout, LegalLayout)
   components/      piezas reutilizables, secciones por página y canales de contacto
-  scripts/         JS del navegador (frase del día, situación elegida)
-  lib/             funciones auxiliares
+  scripts/         JS del navegador (frase del día, situación elegida, modo terminal)
+  lib/             funciones auxiliares (y la lógica pura del modo terminal)
   pages/           cada archivo es una URL
+tests/             tests de la lógica pura (npm test)
 ```
 
 ### Páginas
@@ -109,6 +170,7 @@ src/
 | `/sobre-mi` | Historia, formación, código de honor y perfiles (GitHub / Hack The Box, si están configurados) |
 | `/contacto` | Canal de contacto, qué contarme, qué pasa después y zona de trabajo |
 | `/retos` | Estadísticas de Hack The Box: perfil, máquinas, challenges y eventos CTF (oculta mientras `publicar` sea `false`) |
+| `/terminal` | Modo terminal: la web en forma de consola (fuera del sitemap) |
 | `/aviso-legal`, `/privacidad` | Borradores legales con `noindex` |
 | `404` | Página no encontrada |
 
@@ -191,7 +253,7 @@ Aíslan la web de otras pestañas y orígenes. Otra web no puede manipular la ve
 
 ## Comprobación automática (GitHub Actions)
 
-`.github/workflows/comprobar.yml` se ejecuta en cada push: instala dependencias con `npm ci`, comprueba los tipos (`npm run check`) y genera la web (`astro build`). Si algo falla, GitHub lo marca con una ✗ roja en el commit.
+`.github/workflows/comprobar.yml` se ejecuta en cada push: instala dependencias con `npm ci`, comprueba los tipos (`npm run check`), ejecuta los tests (`npm test`) y genera la web (`astro build`). Si algo falla, GitHub lo marca con una ✗ roja en el commit.
 
 - No despliega nada: el despliegue lo hace Cloudflare Workers por su cuenta.
 - No usa secretos y solo tiene permiso de lectura sobre el repositorio.
@@ -254,4 +316,10 @@ Notas:
 - Menú móvil que funciona sin JavaScript.
 - Se respeta `prefers-reduced-motion`.
 - Fuentes autoalojadas (`@fontsource`), con precarga de la principal.
-- Resultado de Lighthouse en local con las cabeceras de producción: 100 en las 4 categorías en la portada. Las páginas legales bajan en SEO solo por el `noindex` intencionado.
+- Modo terminal:
+  - la salida es una región `role="log"`, que los lectores de pantalla anuncian;
+  - el campo tiene su etiqueta;
+  - el diálogo atrapa el foco y lo devuelve al interruptor al cerrar;
+  - en pantallas táctiles el foco va a la salida, para no sacar el teclado de golpe;
+  - no tiene animaciones.
+- Resultado de Lighthouse en local con las cabeceras de producción: 100 en las 4 categorías en la portada. También en `/sobre-mi` y `/terminal`, en móvil y en escritorio. Las páginas legales bajan en SEO solo por el `noindex` intencionado.
