@@ -173,6 +173,7 @@ const avatares = [
   /* --- Ficha compacta ------------------------------------------------------------ */
 
   .ficha-htb {
+    max-width: 24rem;
     background: var(--c-superficie);
     border: var(--linea);
     border-radius: var(--radio);
@@ -251,14 +252,7 @@ const avatares = [
     font-weight: 600;
   }
 
-  /* Pantallas anchas: identidad a la izquierda y ficha a la derecha, más estrecha */
   @media (min-width: 48rem) {
-    .perfil-htb {
-      grid-template-columns: auto minmax(0, 24rem);
-      justify-content: space-between;
-      align-items: center;
-    }
-
     .perfil-htb__identidad {
       gap: var(--e-4);
     }
@@ -266,6 +260,22 @@ const avatares = [
     .perfil-htb__avatar {
       width: 5.5rem;
       height: 5.5rem;
+    }
+  }
+
+  /*
+    Pantallas anchas: nombres a la izquierda y ficha a la derecha, centrada en el espacio que
+    queda, lejos del borde. Por debajo de 64rem no cabe bien al lado y va debajo, como en móvil.
+  */
+  @media (min-width: 64rem) {
+    .perfil-htb {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+    }
+
+    .ficha-htb {
+      justify-self: center;
+      width: 100%;
     }
   }
 </style>
