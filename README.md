@@ -40,6 +40,7 @@ npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/fa
 | `tests/sobre-mi.test.ts` | `/sobre-mi`: perfiles visibles, tarjeta de retos solo con `publicar: true`, numeración de etapas, erratas en las etapas y en las inspiraciones y términos prohibidos |
 | `tests/negritas.test.ts` | El marcado `**negrita**` de los textos (y que falle si no se cierra) |
 | `tests/utilidades.test.ts` | URLs limpias, frase del día, `[PENDIENTE]` e ids de situación |
+| `tests/malla.test.ts` | Malla de los laterales: nodos iguales con la misma semilla, aristas sin repetir, colina del cursor (cero fuera del radio, máxima debajo), nodo más cercano, muelle que llega sin pasarse y se para, y la lista de herramientas |
 
 Para que `node` pueda cargarlos sin compilar, los módulos probados importan con extensión `.ts` (y los JSON con `with { type: 'json' }`).
 
@@ -283,6 +284,30 @@ Es una terminal «de verdad»: la información no sale de comandos informativos,
 **Añadir un comando:** añádelo a `COMANDOS` y a `ayuda` en `src/content/terminal.ts` y escribe su función en el `Map` de `interprete.ts`. TypeScript avisa si falta alguna de las tres cosas. Añade también un test.
 
 **SEO:** `/terminal` es indexable y tiene su propio `title` y `description`. Está fuera del sitemap porque es otra forma de ver el mismo contenido.
+
+### Malla de los laterales
+
+Red de nodos muy tenue en los márgenes de las pantallas anchas. Es pura decoración: si se nota a la primera, sobra.
+
+- **Dónde:** solo desde **100rem (1600 px)** de ancho y con ratón (`(hover: hover) and (pointer: fine)`). Por debajo, en táctil o sin JavaScript no se ve nada y no se descarga el código del lienzo. Tampoco sale en `/terminal` (`malla={false}` en `BaseLayout`).
+- **Margen libre medido** (ventana con barra de scroll de 15 px): 24,5 px por lado a 1280 px, 104,5 px a 1440 px y 344,5 px a 1920 px. El lienzo va del borde de la ventana a 3rem de la línea guía, para no pisar las etiquetas `// sshinobi` y `// ciberseguridad`: 144 px por lado a 1600 px y unos 300 px a 1920 px.
+- **Qué hace:** 13 nodos por lado en posiciones fijas (semilla), unidos con sus 2 vecinos más cercanos. Al entrar el ratón en el margen, los nodos cercanos se elevan (más brillo) y se acercan al cursor con una caída suave, con un muelle amortiguado; al salir, vuelven despacio. El nodo con herramienta más cercano (a menos de 44 px) se ilumina en cian con un halo y muestra su nombre.
+- **Archivos:**
+
+  | Archivo | Qué hay |
+  | --- | --- |
+  | `src/content/herramientas.ts` | Herramientas (id, nombre, categoría, icono). Solo las que se usan de verdad; las pendientes de confirmar están comentadas. |
+  | `src/lib/malla.ts` | Lógica pura: semilla, nodos, aristas, colina del cursor, nodo más cercano y muelle (con tests). |
+  | `src/lib/malla-iconos.ts` | Iconos propios y genéricos por categoría, como rutas SVG para `Path2D`. Ningún logotipo de marca. |
+  | `src/components/Malla.astro` | Los dos `<canvas>` (`aria-hidden`, `hidden` hasta que el script los activa, sin eventos). |
+  | `src/scripts/malla/iniciar.ts` | Puerta: comprueba ancho y ratón y carga el lienzo. Se importa desde el script de `Header.astro` para no añadir peticiones al arranque. |
+  | `src/scripts/malla/lienzo.ts` | Dibujo, eventos y bucle. Los ajustes (radio, intensidad, opacidades, número de nodos) están en `AJUSTES`, al principio. |
+
+- **Rendimiento:** el bucle solo corre mientras algo se mueve. Con el ratón quieto o fuera de los márgenes se para en cuanto todo llega al reposo (medido: 0 % de CPU y 0 fotogramas en 5 s); moviendo el ratón por el margen, en torno al 4–5 % del hilo principal. Se pausa con la pestaña oculta y no reacciona con el terminal abierto. Resolución limitada a `devicePixelRatio` 2.
+- **Nitidez:** el tamaño interno del lienzo sale de `devicePixelContentBoxSize` (píxeles físicos exactos, también con el escalado de Windows); donde no existe, se redondea ancho × `devicePixelRatio`.
+- **Movimiento reducido:** la red se pinta una vez, quieta, y no sigue al ratón.
+- **Colores:** se leen de `tokens.css` (`--c-texto-2`, `--c-texto`, `--c-acento`, `--c-acento-hover` y `--f-mono`).
+- **Cambiar la lista:** edita `src/content/herramientas.ts`. Las herramientas se reparten alternando: la 1.ª a la izquierda, la 2.ª a la derecha, etc. Con 13 nodos por lado caben de sobra.
 
 ---
 

@@ -202,3 +202,27 @@ El dueño da por cerradas estas revisiones. Se quitan sus comentarios `[REVISAR]
 - **Frase de Yokoi Kenji:** se queda tal como la puso el dueño, también «más» con tilde.
 - **/retos:** el rango del perfil de labs sigue en inglés (`Apprentice`), sin `rangoClasico`. El perfil de CTF va aparte, con sus puntos. `publicar: true` se mantiene.
 - **Enlace de Hack The Box en `site.ts`:** se quita `?utm_medium=copy_url`, un parámetro de seguimiento que no hace falta. El enlace lleva al mismo perfil.
+
+## Malla de los laterales (rama `malla-laterales`, 6 de diciembre de 2026)
+
+Prueba visual en una rama aparte, sin push ni merge: la revisa el dueño.
+
+- **Desde 100rem (1600 px), no desde 90rem.** Medido en el navegador con barra de scroll: el hueco fuera del contenedor (76rem) es de 24,5 px por lado a 1280 px, 104,5 px a 1440 px y 344,5 px a 1920 px. Además hay que dejar libres las etiquetas mono del margen (unos 3rem desde la línea guía). A 1440 px quedarían unos 40 px de malla, que no da para nada; a 1600 px quedan 144 px por lado.
+- **Puerta pequeña y lienzo aparte.** `iniciar.ts` (unos 400 bytes) solo comprueba `matchMedia` y carga `lienzo.ts` (unos 4 KB comprimido) si toca. Va dentro del script de `Header.astro`, que ya carga cada página: como componente propio añadía una petición más y Vite sacaba `preload-helper` a otro archivo.
+- **Sin `round()` en el CSS.** Se usó `width: round(down, …, 1px)` para que el lienzo midiera píxeles enteros, pero con ese bloque Lighthouse móvil subía el primer pintado simulado de 1,23 s a 1,38 s (rendimiento 99). Se comprobó aislándolo: con el CSS de la rama en el build de `main` bajaba a 99, y quitando solo ese bloque volvía a 100. La nitidez la da `devicePixelContentBoxSize`.
+- **Solo se resaltan los nodos con herramienta.** Los demás forman la red; resaltar un punto sin nombre no aporta nada.
+- **Colina con elevación y atracción.** La «elevación» (de 0 a 1, máxima bajo el cursor) aumenta el brillo y el tamaño del nodo; además los nodos se acercan al cursor una fracción de la distancia (`atraccion`), con caída `(1 − (d/r)²)²`, que llega a cero en el borde sin escalón. Así la red se curva hacia el cursor «como si quisiera atraparlo».
+- **Muelle con amortiguamiento crítico** (amortiguación = 2·√rigidez): llega sin rebotar ni temblar. Más rígido con el cursor dentro y más blando al volver, para que la vuelta sea lenta. Paso fijo de 1/120 s, para que no dependa de la velocidad de los fotogramas.
+- **Al cambiar el tamaño de la ventana se conserva el estado** de los muelles y el último cursor, para que no parpadee.
+- **Las líneas se cortan antes de llegar a los iconos**, en lugar de tapar la red con un disco del color del fondo (se vería sobre la rejilla de puntos).
+- **Herramientas repartidas alternando** entre izquierda y derecha. Las 5 por confirmar (Kali Linux, Linux, Windows, máquina virtual, servidor casero) están comentadas en `src/content/herramientas.ts` con `[DECIDIR]`.
+- **Iconos propios y genéricos:** Burp Suite y Nmap con «red», John the Ripper con «terminal», Python con «código», OSINT con «lupa», Forense con «disco» y Reversing con «engranaje». Se dibujaron también portátil, servidor y máquina virtual para las pendientes.
+
+### Ideas tomadas y de dónde
+
+No se ha copiado código ni instalado nada; solo ideas, reescritas a nuestra manera:
+
+- Red de nodos que reacciona al cursor dentro de un radio y une vecinos cercanos: el patrón habitual de los fondos «constelación» en canvas, por ejemplo [este artículo de DEV Community](https://dev.to/rgerjeki/a-cursor-reactive-constellation-background-in-plain-canvas-3e1e) y [esta demo de CodePen](https://codepen.io/mavrK/pen/WMgvRN). Aquí, en cambio, los nodos no se mueven solos (reposo = consumo cero), se acercan al cursor en vez de huir y las aristas se calculan una vez (vecinos más cercanos), no en cada fotograma.
+- Muelle amortiguado con Euler semiimplícito (primero velocidad, luego posición), paso fijo y amortiguamiento crítico 2·√k: [apuntes de simulación física del MIT](https://web.mit.edu/1.124/LectureNotes/simulation.html) y [este artículo sobre animaciones con muelles](https://dev.to/hexshift/how-to-create-physics-based-spring-animations-with-custom-damping-in-javascript-1e08).
+- Lienzo nítido en pantallas de alta densidad (tamaño interno × `devicePixelRatio`): [MDN, Optimizing canvas](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas), [MDN, devicePixelRatio](https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio) y [web.dev, High DPI Canvas](https://web.dev/articles/canvas-hidipi). Lo del medio píxel en líneas de 1 px: [Konva, Canvas Blurry](https://konvajs.org/docs/posts/Canvas_Blurry.html). Como aquí las líneas son diagonales, el medio píxel no aplica; lo que importa es que el lienzo no se reescale, de ahí `devicePixelContentBoxSize`.
+
