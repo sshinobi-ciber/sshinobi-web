@@ -119,9 +119,12 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
     background: linear-gradient(to bottom, var(--c-borde-fuerte) 85%, transparent);
   }
 
+  /*
+    Relleno y nodos comparten un único color opaco (--c-linea): sin opacity en el elemento, el
+    cian no se mezcla con el carril gris de debajo y no cambia de tono en ningún punto.
+  */
   .recorrido::after {
-    background: linear-gradient(to bottom, var(--c-acento) 85%, transparent);
-    opacity: 0.8;
+    background: linear-gradient(to bottom, var(--c-linea) 85%, transparent);
   }
 
   .etapa {
@@ -149,15 +152,20 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
     left: calc(-1 * var(--hueco));
     width: var(--punto);
     height: var(--punto);
-    background: var(--c-acento);
-    border: 1px solid var(--c-acento);
+    background: var(--c-linea);
+    border: 1px solid var(--c-linea);
     border-radius: 50%;
     box-shadow: var(--sin-halo);
   }
 
   .recorrido {
+    /*
+      Cian al 80 % sobre el fondo, ya mezclado (#4cd4e3 · 0,8 + #0e1013 · 0,2): el mismo tono
+      en la línea y en los nodos. Valor fijo para no depender de color-mix().
+    */
+    --c-linea: #40adb9;
     --sin-halo: 0 0 0 0 rgb(76 212 227 / 0), 0 0 0 0 rgb(76 212 227 / 0);
-    --halo: 0 0 0 4px rgb(76 212 227 / 0.14), 0 0 10px 1px rgb(76 212 227 / 0.35);
+    --halo: 0 0 0 3px rgb(76 212 227 / 0.12), 0 0 8px 0 rgb(76 212 227 / 0.25);
   }
 
   /* --- Cabecera de la etapa: etiqueta, años y título ------------------------- */
@@ -344,14 +352,14 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
 
     6%,
     90% {
-      background: var(--c-acento);
-      border-color: var(--c-acento);
+      background: var(--c-linea);
+      border-color: var(--c-linea);
       box-shadow: var(--halo);
     }
 
     100% {
-      background: var(--c-acento);
-      border-color: var(--c-acento);
+      background: var(--c-linea);
+      border-color: var(--c-linea);
       box-shadow: var(--sin-halo);
     }
   }
