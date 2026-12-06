@@ -61,13 +61,17 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - Tipografía autoalojada: **Inter** (variable) para el texto y **JetBrains Mono** para los detalles técnicos.
 - El logo es un placeholder SVG en `src/assets/logo.svg` y se puede sustituir.
 - En pantallas anchas (≥ 90rem), solo con CSS en `global.css`: rejilla de puntos tenue, resplandor cian, líneas guía verticales y etiquetas mono en los márgenes (`// sshinobi` y `// ciberseguridad`), ocultas a lectores de pantalla. No afecta a móvil.
+- Malla de los laterales (desde 100rem y solo con ratón; no en `/terminal`): red de nodos muy tenue en dos `<canvas>` decorativos (`aria-hidden`, sin eventos).
+  - Lógica pura en `src/lib/malla.ts` (con tests), dibujo en `src/scripts/malla/lienzo.ts`, iconos propios en `src/lib/malla-iconos.ts` y herramientas en `src/content/herramientas.ts` (solo las confirmadas; las demás, comentadas con `[DECIDIR]`). Ningún logotipo de marca.
+  - Baldosa periódica con densidad de 16 nodos por 100 000 px², paralaje `FACTOR_PARALAJE` 0,2 con inercia `TAU_PARALAJE` 0,38 s. El ratón eleva los nodos cercanos y resalta en cian la herramienta más cercana con su nombre.
+  - El bucle solo corre mientras hay scroll, asentamiento o movimiento: en reposo, cero consumo. Con `prefers-reduced-motion`, red quieta. Opacidades en reposo: 7 %, 18 % y 16 %. Detalles y medidas en el README y en `DECISIONES.md`.
 - Imagen para compartir (`public/og-image.png`, 1200×630) e iconos se regeneran con `npm run og` y `npm run iconos`; no se editan a mano.
 
 ## Restricciones técnicas (innegociables)
 
 - Astro con sitio 100 % estático, TypeScript `strictest` y CSS propio, sin frameworks CSS pesados.
 - Despliegue en Cloudflare Workers (solo archivos estáticos, `wrangler.jsonc`) desde GitHub. **No se hace push ni despliegue sin que el dueño lo pida.**
-  - Tests: `npm test` (`node --test`, sin dependencias). Cubren la lógica pura de `src/lib/` (terminal, blog, menú, sitemap, retos y comprobación de la CSP) y las validaciones. Los módulos probados importan con extensión `.ts` y los JSON con `with { type: 'json' }`.
+  - Tests: `npm test` (`node --test`, sin dependencias). Cubren la lógica pura de `src/lib/` (terminal, blog, menú, sitemap, retos, malla y comprobación de la CSP) y las validaciones. Los módulos probados importan con extensión `.ts` y los JSON con `with { type: 'json' }`.
   - Build: `npm run build` (incluye `astro check`). Despliegue: `npx wrangler deploy`. Node 24 (`.node-version`).
   - `wrangler` va fijado a una versión exacta (ahora 4.171.0). Se actualiza a mano o con el PR de Dependabot, después de pasar `npm audit`, el build y `wrangler dev`.
   - GitHub Actions (`.github/workflows/comprobar.yml`) comprueba tipos, tests y build en cada push, con acciones fijadas por hash y sin secretos.
@@ -187,7 +191,9 @@ Hecho:
 - `/sobre-mi` por etapas, con la animación de scroll, «Inspiraciones» (Mario Alonso Puig y Yokoi Kenji, con sus fotos; hueco para 4) y la carpeta `sobre-mi/` del terminal: `recorrido.txt`, `lo-que-se-hacer.txt`, `inspiraciones.txt` (solo con las completas), `fuera-del-teclado.txt`, `codigo-de-honor.txt` y `perfiles.txt`.
 - `/retos` **publicada** (`publicar: true`) con los datos reales de Hack The Box: perfil de labs (con el logo de SSHinobi y el de Hack The Box como avatares), máquinas, challenges, perfil de CTF y eventos. Los puntos de CTF solo salen en el perfil de CTF, que no enlaza a HTB porque no se puede compartir.
 - Perfiles de GitHub y Hack The Box en `site.ts`.
-- 92 tests de la lógica pura con `node --test`.
+- Frase del día en todas las páginas (en `BaseLayout`) y sin puntos duplicados en las cabeceras de pantallas anchas.
+- Malla de los laterales con paralaje e inercia (desde 1600 px y con ratón).
+- 107 tests de la lógica pura con `node --test`.
 - `SEGURIDAD.md`: auditoría de seguridad (cero peticiones externas). Resueltos:
   - R1: `wrangler` 4.171.0, `npm audit` con 0 vulnerabilidades;
   - R2: comprobación de la CSP en el build;
