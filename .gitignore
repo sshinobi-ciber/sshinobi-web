@@ -23,6 +23,7 @@ npm-debug.log*
 
 # Claude Code (ajustes locales, pueden contener permisos o rutas)
 .claude/settings.local.json
+.claude/launch.json
 
 # Cloudflare (cuando uses sus herramientas en local)
 .wrangler/
