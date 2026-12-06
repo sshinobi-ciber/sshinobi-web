@@ -169,51 +169,48 @@ Analítica, mascota o minijuego, talleres y bot de contacto. (El modo terminal y
 - Una sección nueva = un componente en `src/components/sections/<página>/`, sus textos en `src/content/<página>.ts` y, si es una página, su entrada en la navegación de `site.ts`.
 - No se publican rutas vacías.
 
-## Estado actual (5 de diciembre de 2026)
+## Estado actual (6 de diciembre de 2026)
 
-Hecho (fase 1 y mejoras): portada, `/sobre-mi`, `/contacto`, `/retos` (oculta), páginas legales (con `noindex`), 404 propia, favicon, imagen para compartir, `security.txt`, fondo de pantallas anchas, workflow de GitHub Actions y configuración de Workers. Aún no se ha desplegado.
+Todo está fusionado en `main` y subido a GitHub. No quedan ramas de trabajo abiertas.
 
-En la rama `fase-2` (parte de `fase-2-terminal`), sin fusionar con `main`:
+Hecho:
 
+- Fase 1: portada, `/sobre-mi`, `/contacto`, páginas legales (con `noindex`), 404 propia (sin canonical), favicon, imagen para compartir, `security.txt`, fondo de pantallas anchas, workflow de GitHub Actions y configuración de Workers.
 - Modo terminal (`/terminal` y diálogo desde la cabecera), «de verdad»: contenido en archivos, `echo`, `id`, `hostname`, `uname` y huevos de pascua dirigidos por datos.
 - Blog en Markdown (`/blog`, `/blog/<slug>`, RSS), oculto mientras no haya entradas publicadas. Solo hay una entrada de ejemplo en borrador.
-- La 404 ya no declara canonical.
-
-En la rama `sobre-mi` (parte de `fase-2`), sin fusionar:
-
-- `/sobre-mi` reestructurada por etapas (ver «Páginas»), con la carpeta `sobre-mi/` del terminal adaptada: `recorrido.txt`, `lo-que-se-hacer.txt`, `inspiraciones.txt`, `fuera-del-teclado.txt`, `codigo-de-honor.txt` y `perfiles.txt`.
-- 77 tests de la lógica pura con `node --test`.
+- `/sobre-mi` por etapas, con la animación de scroll, «Inspiraciones» (hueco para 4) y la carpeta `sobre-mi/` del terminal: `recorrido.txt`, `lo-que-se-hacer.txt`, `inspiraciones.txt` (solo con las completas), `fuera-del-teclado.txt`, `codigo-de-honor.txt` y `perfiles.txt`.
+- `/retos` **publicada** (`publicar: true`) con los datos reales de Hack The Box: perfil de labs, máquinas, challenges, perfil de CTF y eventos. La tarjeta «Puntos en CTF» no enlaza al perfil de CTF, porque no se puede compartir.
+- Perfiles de GitHub y Hack The Box en `site.ts`.
+- 85 tests de la lógica pura con `node --test`.
 - `SEGURIDAD.md`: auditoría de seguridad (cero peticiones externas). Resueltos:
   - R1: `wrangler` 4.171.0, `npm audit` con 0 vulnerabilidades;
   - R2: comprobación de la CSP en el build;
   - R3: `manifest-src` a `'none'` y `connect-src` a `'self'` (primero fue `'none'`; se reabrió al propio dominio por Lighthouse);
   - R8: Dependabot.
 - `DECISIONES.md`: decisiones tomadas sin supervisión, con su motivo.
-- Lighthouse 12.8.2 y axe-core 4.14.1 en todas las páginas, en móvil y escritorio (con una entrada de blog de prueba):
-  - 100 en rendimiento, accesibilidad y buenas prácticas, salvo `/terminal` en móvil (99, igual que antes de los cambios);
-  - SEO 100 en las indexables;
+- Lighthouse 12.8.2 y axe-core 4.14.1, en móvil y escritorio:
+  - 100 en las cuatro categorías en `/`, `/sobre-mi`, `/contacto` y `/retos`; `/terminal` da 99 en rendimiento en móvil (conocido);
   - axe sin infracciones, también con el terminal abierto.
 
 Falta, a cargo del dueño:
 
-- `[PENDIENTE]` Terminar `src/content/retos.json` (rama `retos-ctf`, ya con `publicar: true`): fecha de `actualizado`, flags y puntos de las categorías del perfil de CTF.
-- `[PENDIENTE]` URL de GitHub en `perfiles.github`.
+- `[PENDIENTE]` Comprobar en GitHub que el workflow pasa en `main` y confirmar si Cloudflare despliega desde `main`.
+- `[PENDIENTE]` «Inspiraciones» de `/sobre-mi`: la frase literal de Mario Alonso Puig, las otras 3 personas y los avatares en `src/assets/inspiraciones/`. Ahora se ven como `[PENDIENTE]`.
+- `[PENDIENTE]` Mantener al día `src/content/retos.json` (números sin comillas y fechas `AAAA-MM-DD`; si no, falla el build).
 - `[PENDIENTE]` Correo profesional en `src/config/seguridad.ts` (hasta entonces `security.txt` no se despliega).
 - `[DECIDIR]` Canal de contacto en `src/config/contacto.ts` (ahora `placeholder`).
 - `[PENDIENTE]` Datos de `src/config/legal.ts`, revisión del gestor y después `indexable: true`.
 - `[PROVISIONAL]` Textos de `src/content/blog.ts` y la entrada de ejemplo `src/content/blog/copias-de-seguridad-3-2-1.md` (borrador). Escribir y publicar entradas es cosa del dueño.
 - `[PROVISIONAL]` Todos los textos de `src/content/`, incluidos los del modo terminal (bienvenida, ayuda, datos ficticios de `sistema` y huevos de pascua).
-- `[DECIDIR]` Fusionar `fase-2` con `main` después de revisarla.
 - `[DECIDIR]` Propuestas pendientes de `SEGURIDAD.md`:
   - R4: Trusted Types;
   - R5: `form-action` cuando haya formulario;
   - R6: HSTS `preload`;
   - R7: correo de `security.txt`;
   - R9–R11: configuración de Cloudflare, DNS y correo.
-- `[PENDIENTE]` Activar en GitHub *Dependabot alerts* y *security updates* cuando el repositorio esté subido.
-- `[REVISAR]` Textos de `/sobre-mi` marcados en `src/content/sobre-mi.ts`: niveles de idiomas y el enlace acortado de la guía (mejor la URL completa).
-- `[DECIDIR]` Fusionar la rama `sobre-mi` después de revisarla.
-- `[PENDIENTE]` «Inspiraciones» de `/sobre-mi` (rama `inspiraciones`): la frase de Mario Alonso Puig, las otras 3 personas y los avatares en `src/assets/inspiraciones/`.
+- `[PENDIENTE]` Activar en GitHub *Dependabot alerts* y *security updates*.
+- `[REVISAR]` Textos de `/sobre-mi` marcados en `src/content/sobre-mi.ts`: niveles de idiomas, el enlace acortado de la guía (mejor la URL completa) y si la empresa de las prácticas lo supo.
+- `[REVISAR]` El enlace de Hack The Box en `site.ts` lleva `?utm_medium=copy_url`, un parámetro de seguimiento que se puede quitar.
 
 ## Git
 
