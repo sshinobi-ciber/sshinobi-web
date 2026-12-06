@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  amortiguar,
   aristasBaldosa,
   caida,
   celdasCerca,
@@ -271,4 +272,43 @@ test('malla: cada herramienta tiene id único, nombre y un icono que existe', ()
     assert.ok((ICONOS as readonly string[]).includes(h.icono));
   }
   for (const icono of ICONOS) assert.ok(RUTAS_ICONOS[icono].length > 0);
+});
+
+test('amortiguar: converge, no se pasa y no depende del tamaño del paso', () => {
+  const tau = 0.35;
+  // Converge al objetivo y, con umbral, lo alcanza exactamente en un tiempo finito
+  let y = 0;
+  let pasos = 0;
+  while (y !== 1000 && pasos < 10_000) {
+    y = amortiguar(y, 1000, 1 / 60, tau, 0.05);
+    pasos++;
+  }
+  assert.equal(y, 1000);
+  assert.ok(pasos < 300, `tarda ${pasos} pasos`);
+
+  // Nunca se pasa ni retrocede, también con pasos enormes y hacia abajo
+  for (const [desde, hasta] of [[0, 500], [800, -200]] as const) {
+    for (const dt of [1 / 240, 1 / 60, 1 / 30, 0.25, 5]) {
+      let v: number = desde;
+      for (let i = 0; i < 200; i++) {
+        const antes = v;
+        v = amortiguar(v, hasta, dt, tau);
+        const sube = hasta > desde;
+        assert.ok(sube ? v >= antes && v <= hasta : v <= antes && v >= hasta);
+      }
+    }
+  }
+
+  // Independiente del paso: 1 s a 30, 60, 144 y 240 fps (y pasos irregulares) acaba igual
+  const tras = (pasosDt: number[]): number => pasosDt.reduce((v, dt) => amortiguar(v, 1000, dt, tau), 0);
+  const esperado = 1000 * (1 - Math.exp(-1 / tau));
+  for (const fps of [30, 60, 144, 240]) {
+    assert.ok(Math.abs(tras(Array(fps).fill(1 / fps)) - esperado) < 1e-6);
+  }
+  const irregulares = [0.004, 0.03, 0.016, 0.1, 0.05, 0.3, 0.2, 0.3];
+  assert.ok(Math.abs(tras(irregulares) - esperado) < 1e-6);
+
+  // Sin tau (o dt 0): extremos
+  assert.equal(amortiguar(3, 9, 0.016, 0), 9);
+  assert.equal(amortiguar(3, 9, 0, tau), 3);
 });

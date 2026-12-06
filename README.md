@@ -40,7 +40,7 @@ npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/fa
 | `tests/sobre-mi.test.ts` | `/sobre-mi`: perfiles visibles, tarjeta de retos solo con `publicar: true`, numeración de etapas, erratas en las etapas y en las inspiraciones y términos prohibidos |
 | `tests/negritas.test.ts` | El marcado `**negrita**` de los textos (y que falle si no se cierra) |
 | `tests/utilidades.test.ts` | URLs limpias, frase del día, `[PENDIENTE]` e ids de situación |
-| `tests/malla.test.ts` | Malla de los laterales: baldosa igual con la misma semilla, nodos según la densidad, aristas periódicas (iguales que con la red repetida y sin cortes en ninguna altura, también en el empalme), paralaje con módulo sin saltos visibles, nodo más cercano con la baldosa desplazada, colina del cursor, muelle, tamaño interno del lienzo con y sin `devicePixelContentBoxSize` y la lista de herramientas |
+| `tests/malla.test.ts` | Malla de los laterales: baldosa igual con la misma semilla, nodos según la densidad, aristas periódicas (iguales que con la red repetida y sin cortes en ninguna altura, también en el empalme), paralaje con módulo sin saltos visibles, amortiguación de la inercia (converge, no se pasa y no depende del paso de tiempo), nodo más cercano con la baldosa desplazada, colina del cursor, muelle, tamaño interno del lienzo con y sin `devicePixelContentBoxSize` y la lista de herramientas |
 
 Para que `node` pueda cargarlos sin compilar, los módulos probados importan con extensión `.ts` (y los JSON con `with { type: 'json' }`).
 
@@ -293,7 +293,8 @@ Red de nodos muy tenue en los márgenes de las pantallas anchas. Es pura decorac
 - **Margen libre medido** (ventana con barra de scroll de 15 px): 24,5 px por lado a 1280 px, 104,5 px a 1440 px y 344,5 px a 1920 px. El lienzo va del borde de la ventana a 3rem de la línea guía, para no pisar las etiquetas `// sshinobi` y `// ciberseguridad`: 144 px por lado a 1600 px y unos 300 px a 1920 px.
 - **La red:** una baldosa vertical que se repite sin costuras. Los nodos salen de una cuadrícula con semilla fija (siempre iguales), uno por celda; cada uno se une a sus 2 vecinos más cercanos y al más cercano de la fila siguiente, con distancias periódicas en vertical. Las aristas se calculan una vez, con la cuadrícula como índice espacial.
 - **Cuántos nodos:** no es un número fijo, sale de una **densidad de 16 nodos por cada 100 000 px²** del área útil. La baldosa mide al menos 1200 px y siempre más que la ventana más 320 px. Así, a 1920 × 1080 son 60 nodos por lado (3 columnas × 20 filas, unos 45 a la vista) y a 1600 × 900, 24 (2 × 12): igual de aireado. Solo los de `herramientas.ts` llevan icono y nombre; el resto son puntos anónimos, más pequeños (radio 1,2 px).
-- **Paralaje:** la red se desplaza `scrollY × FACTOR_PARALAJE` (**0,35**, constante al principio de `lienzo.ts`), con módulo sobre el alto de la baldosa: va más lenta que la página y parece que está al fondo. Hay una sola capa (se probaron dos; ver DECISIONES.md).
+- **Paralaje:** la red se desplaza `scrollY × FACTOR_PARALAJE` (**0,2**, constante al principio de `lienzo.ts`), con módulo sobre el alto de la baldosa: va mucho más lenta que la página y parece que está al fondo. Hay una sola capa (se probaron dos; ver DECISIONES.md).
+- **Inercia:** la red no sigue el scroll de forma rígida. La posición que se pinta persigue a la del scroll con `mostrada += (objetivo − mostrada) · (1 − e^(−dt/TAU_PARALAJE))`, con **`TAU_PARALAJE` = 0,38 s** (constante al principio de `lienzo.ts`; 0 = sin inercia). No depende de los fotogramas por segundo y nunca se pasa. Con scroll rápido o saltos de rueda, la red va con retraso y se asienta sola: a los 0,38 s ha hecho el 63 % del camino y a 1,1 s, el 95 %. Cuando le falta menos de 0,2 px (`UMBRAL_PARALAJE`), el bucle se para. El resalte y el ratón usan esa posición suavizada. Se suaviza el scroll sin envolver, antes del módulo, así que la baldosa sigue sin costuras.
 - **El ratón:** al entrar en el margen, los nodos cercanos se elevan (más brillo) y se acercan al cursor con una caída suave, con un muelle amortiguado; al salir, vuelven despacio. El nodo con herramienta más cercano (a menos de 44 px) se ilumina en cian con un halo y muestra su nombre. Todo se recalcula también cuando es el fondo el que se mueve bajo un cursor quieto: el cursor se pasa a coordenadas de la baldosa con el desplazamiento.
 - **Opacidades en reposo:** líneas al 7 %, puntos al 18 % e iconos al 16 % (las de antes). Con más nodos, el brillo que añade la malla al margen pasa de +0,11 a +0,17 sobre 255 a 1920 px: no se aprecia.
 - **Archivos:**
@@ -301,23 +302,25 @@ Red de nodos muy tenue en los márgenes de las pantallas anchas. Es pura decorac
   | Archivo | Qué hay |
   | --- | --- |
   | `src/content/herramientas.ts` | Herramientas (id, nombre, categoría, icono). Solo las que se usan de verdad; las pendientes de confirmar están comentadas. |
-  | `src/lib/malla.ts` | Lógica pura: baldosa con semilla y densidad, aristas periódicas, paralaje, nodo más cercano, colina del cursor, muelle y tamaño interno del lienzo (con tests). |
+  | `src/lib/malla.ts` | Lógica pura: baldosa con semilla y densidad, aristas periódicas, paralaje, inercia (`amortiguar`), nodo más cercano, colina del cursor, muelle y tamaño interno del lienzo (con tests). |
   | `src/lib/malla-iconos.ts` | Iconos propios y genéricos por categoría, como rutas SVG para `Path2D`. Ningún logotipo de marca. |
   | `src/components/Malla.astro` | Los dos `<canvas>` (`aria-hidden`, `hidden` hasta que el script los activa, sin eventos). |
   | `src/scripts/malla/iniciar.ts` | Puerta: comprueba ancho y ratón y carga el lienzo. Se importa desde el script de `Header.astro` para no añadir peticiones al arranque. |
-  | `src/scripts/malla/lienzo.ts` | Dibujo, eventos y bucle. Al principio: `FACTOR_PARALAJE`, `CAPAS` (densidad de cada capa) y `AJUSTES` (radio, intensidad, opacidades). |
+  | `src/scripts/malla/lienzo.ts` | Dibujo, eventos y bucle. Al principio: `FACTOR_PARALAJE`, `TAU_PARALAJE`, `CAPAS` (densidad de cada capa) y `AJUSTES` (radio, intensidad, opacidades). |
 
-- **Rendimiento:** el bucle solo corre mientras hay scroll o algo se mueve, y se para en cuanto todo llega al reposo (medido: 0 % de CPU y 0 fotogramas en 5 s, también con el ratón sobre una herramienta). En cada fotograma solo se procesan los nodos cercanos al cursor o que aún se mueven, y solo se dibujan los visibles. Scroll y ratón con eventos pasivos que solo guardan valores: el bucle no lee el layout. Se pausa con la pestaña oculta y no reacciona con el terminal abierto. Resolución limitada a `devicePixelRatio` 2.
-- **Medido en un scroll largo** (bajar y subir `/sobre-mi`, unos 7 s, Edge 158 sin ventana; la versión anterior, sin paralaje, entre paréntesis):
+- **Rendimiento:** el bucle solo corre mientras hay scroll, la red se está asentando o algo se mueve, y se para en cuanto todo llega al reposo (medido: 0 % de CPU y 0 fotogramas en 5 s, también con el ratón sobre una herramienta). En cada fotograma solo se procesan los nodos cercanos al cursor o que aún se mueven, y solo se dibujan los visibles. Scroll y ratón con eventos pasivos que solo guardan valores: el bucle no lee el layout. Se pausa con la pestaña oculta y no reacciona con el terminal abierto. Resolución limitada a `devicePixelRatio` 2.
+- **Medido en un scroll largo** (bajar y subir `/sobre-mi` con la rueda, unos 7 s, Edge 158 sin ventana; entre paréntesis, la versión con factor 0,35 y sin inercia):
 
-  | Ancho | CPU del hilo principal | Fotogramas de más de 33 ms |
-  | --- | --- | --- |
-  | 1280 px (sin malla) | 3,5 % (3,4–4,4 %) | 2–4 (2), del arranque de la página |
-  | 1440 px (sin malla) | 3,9 % (3,9–4,2 %) | 0 |
-  | 1600 px | 6,9–7,0 % (4,4–4,6 %) | 1 de unos 1280, el primero de un navegador recién abierto |
-  | 1920 px | 7,5–7,9 % (4,5 %) | 0 |
+  | Ancho | CPU del hilo principal | Fotogramas de más de 33 ms | Se asienta tras la última rueda |
+  | --- | --- | --- | --- |
+  | 1280 px (sin malla) | 3,2–3,3 % (3,5 %) | 1, del arranque de la página | — |
+  | 1440 px (sin malla) | 3,8 % (3,9 %) | 0 | — |
+  | 1600 px | 6,4 % (6,9–7,0 %) | 1 de unos 1280, el primero de un navegador recién abierto | 2,7 s |
+  | 1920 px | 7,2 % (7,5–7,9 %) | 0 | 2,6 s |
+
+  El asentamiento de 2,6 s es tras un scroll muy rápido (unos 3700 px/s): la red se queda unos 280 px atrás y recupera casi todo en el primer segundo. El resto son ajustes de menos de 1 px. Después, 0 fotogramas.
 - **Nitidez:** el tamaño interno del lienzo sale de `devicePixelContentBoxSize` (píxeles físicos exactos, también con el escalado de Windows) si cuadra con ancho × `devicePixelRatio`; si no existe (Firefox, Safari) o no cuadra, se usa ancho × `devicePixelRatio` redondeado (`tamanoInterno`, con tests).
-- **Movimiento reducido:** la red se pinta una vez, quieta, sin paralaje y sin seguir al ratón.
+- **Movimiento reducido:** la red se pinta una vez, quieta, sin paralaje ni inercia y sin seguir al ratón.
 - **Colores:** se leen de `tokens.css` (`--c-texto-2`, `--c-texto`, `--c-acento`, `--c-acento-hover` y `--f-mono`).
 - **Cambiar la lista:** edita `src/content/herramientas.ts`. Las herramientas se reparten alternando: la 1.ª a la izquierda, la 2.ª a la derecha, etc. Hay nodos de sobra.
 

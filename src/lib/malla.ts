@@ -336,6 +336,20 @@ export function pasoMuelle(muelle: Muelle, objetivo: number, dt: number, opcione
   return true;
 }
 
+/* ---------- Inercia del paralaje ---------- */
+
+/**
+ * Acerca `actual` a `objetivo` con amortiguación exponencial, independiente del tamaño del paso:
+ * `actual + (objetivo - actual) · (1 − e^(−dt/tau))`. Un paso de 2·dt da lo mismo que dos de dt,
+ * nunca se pasa del objetivo y, cuando la diferencia baja de `umbral`, lo iguala para que el
+ * bucle pueda pararse.
+ */
+export function amortiguar(actual: number, objetivo: number, dt: number, tau: number, umbral = 0): number {
+  const diferencia = objetivo - actual;
+  const siguiente = tau > 0 ? actual + diferencia * (1 - Math.exp(-Math.max(dt, 0) / tau)) : objetivo;
+  return Math.abs(objetivo - siguiente) <= umbral ? objetivo : siguiente;
+}
+
 /* ---------- Varios ---------- */
 
 /**

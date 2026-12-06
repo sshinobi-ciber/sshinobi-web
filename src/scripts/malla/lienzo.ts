@@ -3,16 +3,20 @@
  *
  * - La red es una baldosa vertical que se repite sin costuras y se desplaza con el scroll más
  *   despacio que la página (paralaje): parece que está al fondo y la web flota encima.
- * - Rendimiento: el bucle (requestAnimationFrame) solo corre mientras hay scroll o algo se
- *   mueve; quieto, se para y no consume nada. En cada fotograma solo se procesan los nodos
+ * - Con inercia: la posición que se pinta persigue a la del scroll con amortiguación
+ *   exponencial (`amortiguar`), así que con scroll rápido o saltos de rueda la red va con
+ *   retraso y se asienta sola. Resalte y ratón usan esa misma posición suavizada.
+ * - Rendimiento: el bucle (requestAnimationFrame) solo corre mientras hay scroll, la red se
+ *   está asentando o algo se mueve; quieto, se para y no consume nada. En cada fotograma solo se procesan los nodos
  *   cercanos al cursor o que aún se mueven, y solo se dibujan los visibles. Los eventos de
  *   scroll y ratón son pasivos y solo guardan valores: dentro del bucle no se lee el layout.
  * - Se pausa con la pestaña oculta y con el terminal abierto (un <dialog> modal).
  * - Nitidez: tamaño interno en píxeles físicos (`devicePixelContentBoxSize`); sin él,
  *   ancho × devicePixelRatio (máximo 2). Ver `tamanoInterno` en src/lib/malla.ts.
- * - Con `prefers-reduced-motion: reduce`: red quieta, sin paralaje ni seguimiento del ratón.
+ * - Con `prefers-reduced-motion: reduce`: red quieta, sin paralaje, inercia ni seguimiento del ratón.
  */
 import {
+  amortiguar,
   aristasBaldosa,
   celdasCerca,
   desfaseParalaje,
@@ -34,7 +38,16 @@ import { LADO_ICONO, RUTAS_ICONOS, type Icono } from '../../lib/malla-iconos.ts'
 import { herramientas, type Herramienta } from '../../content/herramientas.ts';
 
 /** Paralaje: la red se desplaza scrollY × este factor (0 = quieta, 1 = igual que la página). */
-export const FACTOR_PARALAJE = 0.35;
+export const FACTOR_PARALAJE = 0.2;
+
+/**
+ * Inercia del paralaje, en segundos: cuánto tarda la red en alcanzar el scroll (a los `TAU`
+ * segundos ha recorrido el 63 % del camino; a 3·TAU, el 95 %). 0 = sin inercia.
+ */
+export const TAU_PARALAJE = 0.38;
+
+/** Cuando a la red le falta menos que esto (en píxeles de pantalla) para llegar, se para. */
+const UMBRAL_PARALAJE = 0.2;
 
 interface AjustesCapa {
   /** Factor de paralaje de esta capa. */
@@ -185,7 +198,15 @@ export function iniciarMalla(consulta: MediaQueryList): void {
 
   /** Scroll vertical: lo guarda el evento (pasivo); el bucle solo lo lee. */
   let scrollY = reducido ? 0 : window.scrollY;
+  /**
+   * Scroll suavizado: persigue a scrollY con inercia. Es el que se pinta y el que usan el resalte
+   * y el ratón. Se suaviza el scroll sin envolver (antes del módulo), así que la baldosa sigue
+   * sin costuras. Empieza igual que el scroll: al cargar no hay animación.
+   */
+  let scrollSuave = scrollY;
   let scrollPintado = Number.NaN;
+  /** Umbral de parada pasado a píxeles de scroll (la capa más rápida es la que más se nota). */
+  const umbralScroll = UMBRAL_PARALAJE / Math.max(...CAPAS.map((c) => c.factor), 1e-6);
 
   /* ---------- Medidas y baldosas ---------- */
 
@@ -230,7 +251,7 @@ export function iniciarMalla(consulta: MediaQueryList): void {
   /* ---------- Física ---------- */
 
   const desfaseDe = (capa: Capa): number =>
-    reducido ? 0 : desfaseParalaje(scrollY, capa.ajustes.factor, capa.baldosa.alto);
+    reducido ? 0 : desfaseParalaje(scrollSuave, capa.ajustes.factor, capa.baldosa.alto);
 
   /** Posición de reposo de un nodo en la pantalla del lienzo. */
   function reposoEnPantalla(capa: Capa, indice: number, desfase: number): Punto | null {
@@ -419,15 +440,17 @@ export function iniciarMalla(consulta: MediaQueryList): void {
     fotogramaPendiente = 0;
     const dt = ultimo ? (ahora - ultimo) / 1000 : 1 / 60;
     ultimo = ahora;
-    const hayScroll = scrollY !== scrollPintado;
+    scrollSuave = amortiguar(scrollSuave, scrollY, dt, TAU_PARALAJE, umbralScroll);
+    const hayScroll = scrollSuave !== scrollPintado;
     let moviendose = false;
     for (const lado of lados) moviendose = avanzar(lado, dt) || moviendose;
     if (moviendose || hayScroll) {
       for (const lado of lados) dibujar(lado);
-      scrollPintado = scrollY;
+      scrollPintado = scrollSuave;
     }
-    // Sigue mientras haya scroll o movimiento; en cuanto todo está quieto, no pide más.
-    if ((moviendose || hayScroll) && !document.hidden) fotogramaPendiente = requestAnimationFrame(fotograma);
+    // Sigue mientras haya scroll, la red no se haya asentado o algo se mueva; después, no pide más.
+    const asentando = scrollSuave !== scrollY;
+    if ((moviendose || hayScroll || asentando) && !document.hidden) fotogramaPendiente = requestAnimationFrame(fotograma);
     else ultimo = 0;
   }
 
@@ -444,7 +467,7 @@ export function iniciarMalla(consulta: MediaQueryList): void {
 
   function redibujarTodo(): void {
     for (const lado of lados) dibujar(lado);
-    scrollPintado = scrollY;
+    scrollPintado = scrollSuave;
   }
 
   /** Último cursor conocido, para recolocarlo si la malla se rehace con el ratón quieto. */
