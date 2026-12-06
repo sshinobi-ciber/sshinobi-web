@@ -183,7 +183,7 @@ Hecho:
 - Fase 1: portada, `/sobre-mi`, `/contacto`, páginas legales (con `noindex`), 404 propia (sin canonical), favicon, imagen para compartir, `security.txt`, fondo de pantallas anchas, workflow de GitHub Actions y configuración de Workers.
 - Modo terminal (`/terminal` y diálogo desde la cabecera), «de verdad»: contenido en archivos, `echo`, `id`, `hostname`, `uname` y huevos de pascua dirigidos por datos.
 - Blog en Markdown (`/blog`, `/blog/<slug>`, RSS), oculto mientras no haya entradas publicadas. Solo hay una entrada de ejemplo en borrador.
-- `/sobre-mi` por etapas, con la animación de scroll, «Inspiraciones» (hueco para 4) y la carpeta `sobre-mi/` del terminal: `recorrido.txt`, `lo-que-se-hacer.txt`, `inspiraciones.txt` (solo con las completas), `fuera-del-teclado.txt`, `codigo-de-honor.txt` y `perfiles.txt`.
+- `/sobre-mi` por etapas, con la animación de scroll, «Inspiraciones» (Mario Alonso Puig y Yokoi Kenji, con sus fotos; hueco para 4) y la carpeta `sobre-mi/` del terminal: `recorrido.txt`, `lo-que-se-hacer.txt`, `inspiraciones.txt` (solo con las completas), `fuera-del-teclado.txt`, `codigo-de-honor.txt` y `perfiles.txt`.
 - `/retos` **publicada** (`publicar: true`) con los datos reales de Hack The Box: perfil de labs, máquinas, challenges, perfil de CTF y eventos. Los puntos de CTF solo salen en el perfil de CTF, que no enlaza a HTB porque no se puede compartir.
 - Perfiles de GitHub y Hack The Box en `site.ts`.
 - 92 tests de la lógica pura con `node --test`.
@@ -200,7 +200,7 @@ Hecho:
 Falta, a cargo del dueño:
 
 - `[PENDIENTE]` Comprobar en GitHub que el workflow pasa en `main` y confirmar si Cloudflare despliega desde `main`.
-- `[PENDIENTE]` «Inspiraciones» de `/sobre-mi`: la frase literal de Mario Alonso Puig, las otras 3 personas y los avatares en `src/assets/inspiraciones/`. Ahora se ven como `[PENDIENTE]`.
+- `[REVISAR]` Frase de Yokoi Kenji en «Inspiraciones»: «más» lleva tilde, pero con el sentido de «pero» se escribe «mas».
 - `[PENDIENTE]` Mantener al día `src/content/retos.json` (números sin comillas y fechas `AAAA-MM-DD`; si no, falla el build).
 - `[PENDIENTE]` Opcional en `/retos`: los avatares (`src/assets/retos/avatar.jpg` y `hack-the-box.jpg`) y `perfil.rangoClasico` en `retos.json` (por ejemplo, `"Script Kiddie"`). Sin ellos salen las iniciales y no se muestra el rango clásico.
 - `[PENDIENTE]` Correo profesional en `src/config/seguridad.ts` (hasta entonces `security.txt` no se despliega).

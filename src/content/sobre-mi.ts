@@ -183,14 +183,10 @@ export const inspiraciones = {
   /** [PROVISIONAL] */
   entradilla: 'Gente que he ido encontrando por el camino y que me ha aportado algo a mi manera de pensar.',
   personas: [
-    /** [PENDIENTE] frase literal de Mario Alonso Puig. */
-    { id: 'mario-alonso-puig', nombre: 'Mario Alonso Puig', frase: null },
-    /** [PENDIENTE] nombre y frase. */
-    { id: 'inspiracion-2', nombre: null, frase: null },
-    /** [PENDIENTE] nombre y frase. */
-    { id: 'inspiracion-3', nombre: null, frase: null },
-    /** [PENDIENTE] nombre y frase. */
-    { id: 'inspiracion-4', nombre: null, frase: null },
+    // Avatares en src/assets/inspiraciones/<id>.webp. Las comillas «» las pone la web.
+    { id: 'mario-alonso-puig', nombre: 'Mario Alonso Puig', frase: '¿Qué es lo que hay y no vemos?' },
+    // [REVISAR] ¿«más» o «mas»? Con el sentido de «pero» se escribe sin tilde: «mas no sea siempre el mismo».
+    { id: 'yokoi-kenji', nombre: 'Yokoi Kenji', frase: 'Sea usted mismo, más no sea siempre el mismo.' },
   ] satisfies Inspiracion[] as readonly Inspiracion[],
 };
 

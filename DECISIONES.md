@@ -179,3 +179,9 @@ Tomadas durante el trabajo:
 - **Segundo avatar a la derecha** para Hack The Box (`src/assets/retos/hack-the-box.*`). Sin imagen, «HTB» (`perfil.plataformaIniciales` en `src/content/retos.ts`). No se ha descargado su logo: es una marca registrada y lo pone el dueño si puede usarlo.
 - **Desgloses independientes:** el mural ya no estira las cajas a la misma altura (`align-items: flex-start`), así que al abrir «Máquinas» solo crece esa caja. Cerradas siguen midiendo lo mismo, porque tienen el mismo contenido. No es un acordeón exclusivo: se pueden abrir las dos.
 - **Apertura suave solo con CSS:** `interpolate-size: allow-keywords` y una transición de `block-size` en `::details-content` (280 ms, tanto al abrir como al cerrar). Es una mejora progresiva: donde no hay soporte, el `<details>` se abre al momento como siempre. Con movimiento reducido, también al momento.
+
+## «Inspiraciones» con dos personas (6 de diciembre de 2026)
+
+- **Solo Mario Alonso Puig y Yokoi Kenji,** como pidió el dueño. Se quitan los dos huecos vacíos, así que `/sobre-mi` ya no muestra ningún `[PENDIENTE]`. El componente sigue admitiendo de 1 a 4, y el test ya no exige exactamente 4.
+- **Las frases van sin «»:** venían con comillas y la web ya las pone, así que el build habría fallado. El texto no se toca. La de Yokoi Kenji lleva «más» con tilde, que con el sentido de «pero» se escribe «mas»: queda como `[REVISAR]` para el dueño, porque la frase es suya y tiene que ser literal.
+- **Fotos recortadas en cuadrado, centradas en la cara y en `.webp`** (`src/assets/inspiraciones/<id>.webp`): la de Mario Alonso Puig (2000 × 1334, de cuerpo entero en un teatro) a 400 px y la de Yokoi Kenji (700 × 350) a 300 px, sin el logo de «Smart Speakers» que tenía en una esquina. Astro las vuelve a optimizar al tamaño del avatar. Las originales siguen en la carpeta «fotos añadir», sin versionar. Los derechos de las fotos son cosa del dueño.

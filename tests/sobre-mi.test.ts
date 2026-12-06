@@ -108,8 +108,8 @@ test('problemasInspiraciones detecta erratas', () => {
   assert.equal(problemasInspiraciones(cinco).length, 1, 'más de 4');
 });
 
-test('las inspiraciones reales están bien escritas y hay 4 huecos', () => {
+test('las inspiraciones reales están bien escritas y son de 1 a 4', () => {
   assert.deepEqual(problemasInspiraciones(inspiraciones.personas), []);
-  assert.equal(inspiraciones.personas.length, 4);
+  assert.ok(inspiraciones.personas.length >= 1 && inspiraciones.personas.length <= 4);
   assert.equal(inspiraciones.personas[0]?.nombre, 'Mario Alonso Puig');
 });
