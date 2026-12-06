@@ -12,7 +12,7 @@ import { seo, pagina } from '../content/terminal';
 import '../styles/terminal.css';
 ---
 
-<BaseLayout titulo={seo.titulo} descripcion={seo.descripcion}>
+<BaseLayout titulo={seo.titulo} descripcion={seo.descripcion} malla={false}>
   <PageHeader etiqueta={pagina.etiqueta} titulo={pagina.titulo} entradilla={pagina.entradilla} />
   <section class="contenedor terminal-seccion" aria-label={pagina.titulo}>
     <!-- Aviso y consola ocupan el mismo hueco: al cambiar uno por otro no se mueve nada (CLS). -->

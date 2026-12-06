@@ -1,0 +1,45 @@
+---
+/**
+ * Malla de los laterales: dos lienzos decorativos, uno en cada margen de las pantallas anchas.
+ * - Sin JavaScript no se ve nada: los lienzos llevan `hidden` y solo el script lo quita.
+ * - Solo con ratón y desde 100rem (1600 px): por debajo, o en táctil, no se carga el código
+ *   (src/scripts/malla/iniciar.ts, cargado desde el script de Header.astro, decide y carga
+ *   src/scripts/malla/lienzo.ts aparte).
+ * - Decoración: aria-hidden, sin foco y sin eventos (pointer-events: none). El script escucha
+ *   el ratón en window.
+ * Ver «Malla de los laterales» en el README.
+ */
+---
+
+<canvas class="malla malla--izq" data-malla="izq" aria-hidden="true" hidden></canvas>
+<canvas class="malla malla--der" data-malla="der" aria-hidden="true" hidden></canvas>
+
+<style>
+  .malla {
+    display: none;
+  }
+
+  /* Misma condición que en src/scripts/malla/iniciar.ts */
+  @media (min-width: 100rem) and (hover: hover) and (pointer: fine) {
+    .malla:not([hidden]) {
+      display: block;
+      position: fixed;
+      top: 0;
+      z-index: -1;
+      height: 100vh;
+      /* Del borde de la ventana a 3rem de la línea guía (50 % ± 38rem), para no pisar la
+         etiqueta mono del margen. No se redondea con round(): en Lighthouse móvil subía el
+         primer pintado unos 150 ms. La nitidez la da el tamaño en píxeles físicos (lienzo.ts). */
+      width: calc(50% - 41rem);
+      pointer-events: none;
+    }
+
+    .malla--izq {
+      left: 0;
+    }
+
+    .malla--der {
+      right: 0;
+    }
+  }
+</style>

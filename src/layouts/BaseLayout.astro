@@ -13,6 +13,7 @@ import JsonLd from '../components/JsonLd.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import FraseDelDia from '../components/FraseDelDia.astro';
+import Malla from '../components/Malla.astro';
 import { site } from '../config/site';
 import { hayBlogPublicado } from '../lib/blog-coleccion';
 import { RUTA_RSS } from '../lib/blog';
@@ -21,9 +22,11 @@ import { rss } from '../content/blog';
 interface Props extends SEOProps {
   /** Incluir datos estructurados Person/Organization (solo en la portada). */
   datosEstructurados?: boolean;
+  /** Malla decorativa de los laterales en pantallas anchas (no en /terminal). */
+  malla?: boolean;
 }
 
-const { datosEstructurados = false, ...seo } = Astro.props;
+const { datosEstructurados = false, malla = true, ...seo } = Astro.props;
 const blogPublicado = await hayBlogPublicado();
 ---
 
@@ -52,5 +55,6 @@ const blogPublicado = await hayBlogPublicado();
       <slot />
     </main>
     <Footer />
+    {malla && <Malla />}
   </body>
 </html>
