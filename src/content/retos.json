@@ -40,8 +40,8 @@
   "ctf": [
     { "nombre": "Hack The Boo Practice 2024", "fecha": "2024-10-21", "puesto": 346 },
     { "nombre": "Hack The Boo Competition 2024", "fecha": "2024-10-24", "puesto": 306 },
-    { "nombre": "Hack The Boo Practice 2025", "fecha": "2023-10-23", "puesto": 55 },
-    { "nombre": "Hack The Boo Competition 2025", "fecha": "2023-10-24", "puesto": 122 },
+    { "nombre": "Hack The Boo Practice 2025", "fecha": "2025-10-23", "puesto": 55 },
+    { "nombre": "Hack The Boo Competition 2025", "fecha": "2025-10-24", "puesto": 122 },
     { "nombre": "Cyber Apocalypse CTF 2026: The Salt Crown", "fecha": "2026-07-24", "puesto": 91 }
   ]
 }
