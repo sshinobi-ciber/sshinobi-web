@@ -4,7 +4,7 @@
   "description": "Se edita a mano (o, en el futuro, lo escribe un script de sincronización). Solo cifras y nombres: nunca pasos, pistas ni soluciones. null = dato pendiente: se muestra [PENDIENTE].",
   "type": "object",
   "additionalProperties": false,
-  "required": ["publicar", "fuente", "actualizado", "perfil", "maquinas", "challenges", "ctf"],
+  "required": ["publicar", "fuente", "actualizado", "perfil", "maquinas", "challenges", "perfilCtf", "ctf"],
   "properties": {
     "$schema": { "type": "string" },
     "publicar": {
@@ -54,17 +54,52 @@
         }
       }
     },
+    "perfilCtf": {
+      "type": "object",
+      "description": "Perfil de CTF de Hack The Box: es distinto del de labs y tiene sus propias resoluciones.",
+      "additionalProperties": false,
+      "required": ["pwns", "puntos", "ctfs", "categoriaMasResuelta", "categoriasMasJugadas"],
+      "properties": {
+        "pwns": { "type": ["integer", "null"], "minimum": 0, "description": "Total Pwns." },
+        "puntos": { "type": ["integer", "null"], "minimum": 0, "description": "Total Points." },
+        "ctfs": { "type": ["integer", "null"], "minimum": 0, "description": "Total CTFs." },
+        "categoriaMasResuelta": {
+          "type": "object",
+          "description": "Most Solved Category.",
+          "additionalProperties": false,
+          "required": ["nombre", "flags", "puntos"],
+          "properties": {
+            "nombre": { "type": ["string", "null"] },
+            "flags": { "type": ["integer", "null"], "minimum": 0 },
+            "puntos": { "type": ["integer", "null"], "minimum": 0 }
+          }
+        },
+        "categoriasMasJugadas": {
+          "type": "array",
+          "description": "Most Played Categories (hasta 3).",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nombre", "flags"],
+            "properties": {
+              "nombre": { "type": ["string", "null"] },
+              "flags": { "type": ["integer", "null"], "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
     "ctf": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["nombre", "fecha", "puesto", "puntos"],
+        "required": ["nombre", "fecha", "puesto"],
         "properties": {
           "nombre": { "type": ["string", "null"] },
           "fecha": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-          "puesto": { "type": ["integer", "null"], "minimum": 1 },
-          "puntos": { "type": ["integer", "null"], "minimum": 0 }
+          "puesto": { "type": ["integer", "null"], "minimum": 1 }
         }
       }
     }

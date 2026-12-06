@@ -37,7 +37,20 @@ export interface EventoCtf {
   /** AAAA-MM-DD */
   fecha: string | null;
   puesto: number | null;
+}
+
+/** Perfil de CTF de Hack The Box: distinto del de labs, con sus propias resoluciones. */
+export interface PerfilCtf {
+  /** Total Pwns. */
+  pwns: number | null;
+  /** Total Points. */
   puntos: number | null;
+  /** Total CTFs. */
+  ctfs: number | null;
+  /** Most Solved Category. */
+  categoriaMasResuelta: { nombre: string | null; flags: number | null; puntos: number | null };
+  /** Most Played Categories (hasta 3). */
+  categoriasMasJugadas: { nombre: string | null; flags: number | null }[];
 }
 
 export interface Retos {
@@ -48,6 +61,7 @@ export interface Retos {
   perfil: PerfilHtb;
   maquinas: Maquinas[];
   challenges: Challenges[];
+  perfilCtf: PerfilCtf;
   ctf: EventoCtf[];
 }
 
@@ -100,6 +114,10 @@ export function validarRetos(crudo: unknown): Retos {
   if (typeof r['publicar'] !== 'boolean') fallo('publicar', 'true o false');
   if (r['fuente'] !== 'manual' && r['fuente'] !== 'sincronizacion') fallo('fuente', '"manual" o "sincronizacion"');
   const perfil = objeto(r['perfil'], 'perfil');
+  const perfilCtf = objeto(r['perfilCtf'], 'perfilCtf');
+  const masResuelta = objeto(perfilCtf['categoriaMasResuelta'], 'perfilCtf.categoriaMasResuelta');
+  const masJugadas = lista(perfilCtf['categoriasMasJugadas'], 'perfilCtf.categoriasMasJugadas');
+  if (masJugadas.length > 3) fallo('perfilCtf.categoriasMasJugadas', 'una lista de 3 como mucho');
   return {
     publicar: r['publicar'],
     fuente: r['fuente'],
@@ -123,13 +141,29 @@ export function validarRetos(crudo: unknown): Retos {
         hechos: enteroONulo(o['hechos'], `challenges[${i}].hechos`, 0),
       };
     }),
+    perfilCtf: {
+      pwns: enteroONulo(perfilCtf['pwns'], 'perfilCtf.pwns', 0),
+      puntos: enteroONulo(perfilCtf['puntos'], 'perfilCtf.puntos', 0),
+      ctfs: enteroONulo(perfilCtf['ctfs'], 'perfilCtf.ctfs', 0),
+      categoriaMasResuelta: {
+        nombre: textoONulo(masResuelta['nombre'], 'perfilCtf.categoriaMasResuelta.nombre'),
+        flags: enteroONulo(masResuelta['flags'], 'perfilCtf.categoriaMasResuelta.flags', 0),
+        puntos: enteroONulo(masResuelta['puntos'], 'perfilCtf.categoriaMasResuelta.puntos', 0),
+      },
+      categoriasMasJugadas: masJugadas.map((c, i) => {
+        const o = objeto(c, `perfilCtf.categoriasMasJugadas[${i}]`);
+        return {
+          nombre: textoONulo(o['nombre'], `perfilCtf.categoriasMasJugadas[${i}].nombre`),
+          flags: enteroONulo(o['flags'], `perfilCtf.categoriasMasJugadas[${i}].flags`, 0),
+        };
+      }),
+    },
     ctf: lista(r['ctf'], 'ctf').map((e, i) => {
       const o = objeto(e, `ctf[${i}]`);
       return {
         nombre: textoONulo(o['nombre'], `ctf[${i}].nombre`),
         fecha: fechaONula(o['fecha'], `ctf[${i}].fecha`),
         puesto: enteroONulo(o['puesto'], `ctf[${i}].puesto`, 1),
-        puntos: enteroONulo(o['puntos'], `ctf[${i}].puntos`, 0),
       };
     }),
   };
@@ -148,8 +182,6 @@ export function sumaCompleta(valores: (number | null)[]): number | null {
 export const totales = {
   maquinas: sumaCompleta(retos.maquinas.map((m) => m.hechas)),
   challenges: sumaCompleta(retos.challenges.map((c) => c.hechos)),
-  /** Puntuación total en CTF = suma de los puntos de cada evento. */
-  puntosCtf: sumaCompleta(retos.ctf.map((e) => e.puntos)),
 };
 
 /** «2026-03-05» → «5 de marzo de 2026». */
