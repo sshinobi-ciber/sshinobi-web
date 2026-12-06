@@ -18,8 +18,11 @@ export type Fuente = 'manual' | 'sincronizacion';
 
 export interface PerfilHtb {
   usuario: string | null;
+  /** Rango del sistema de XP (el principal). */
   rango: string | null;
   nivel: string | null;
+  /** Rango del sistema clásico (opcional): si es null o no está, no se muestra. */
+  rangoClasico: string | null;
 }
 
 export interface Maquinas {
@@ -126,6 +129,8 @@ export function validarRetos(crudo: unknown): Retos {
       usuario: textoONulo(perfil['usuario'], 'perfil.usuario'),
       rango: textoONulo(perfil['rango'], 'perfil.rango'),
       nivel: textoONulo(perfil['nivel'], 'perfil.nivel'),
+      // Opcional: si el campo no está en el JSON, cuenta como null.
+      rangoClasico: 'rangoClasico' in perfil ? textoONulo(perfil['rangoClasico'], 'perfil.rangoClasico') : null,
     },
     maquinas: lista(r['maquinas'], 'maquinas').map((m, i) => {
       const o = objeto(m, `maquinas[${i}]`);
@@ -189,6 +194,16 @@ export function fechaLarga(iso: string): string {
   return new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${iso}T00:00:00Z`),
   );
+}
+
+/**
+ * Columnas de un mural de cajas en pantallas anchas, para 1 a 8 cajas sin una fila casi vacía:
+ * hasta 4 van en una fila; con más, en dos filas lo más parejas posible (5 → 3 + 2, 8 → 4 + 4).
+ * La fila incompleta se centra en el componente, así que no quedan huecos en un lado.
+ */
+export function columnasMural(cajas: number): number {
+  if (!Number.isInteger(cajas) || cajas < 1) return 1;
+  return cajas <= 4 ? cajas : Math.ceil(cajas / 2);
 }
 
 /** Números con separador de miles español: 12345 → «12.345». */

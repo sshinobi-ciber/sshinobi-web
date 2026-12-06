@@ -1,72 +1,156 @@
 ---
 /**
- * Ficha del perfil de Hack The Box: usuario, rango (y nivel si lo hay),
- * fecha de última actualización y enlace al perfil oficial.
+ * Perfil de labs de Hack The Box: avatar redondo con «<usuario> · Hack The Box» a la izquierda
+ * y una ficha compacta a la derecha (en móvil, una debajo de otra).
+ *
+ * - Principal: el sistema de XP (rango y nivel).
+ * - Rango clásico (perfil.rangoClasico): opcional y en pequeño. Si es null, no se pinta nada.
+ * - Avatar: src/assets/retos/avatar.jpg (o .jpeg/.png/.webp). Si no existe, las iniciales del
+ *   usuario. Es decorativo (alt=""): el nombre está justo al lado.
  */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Section from '../../Section.astro';
 import Dato from '../../Dato.astro';
 import Icono from '../../Icono.astro';
 import { site } from '../../../config/site';
 import { perfil as textos } from '../../../content/retos';
 import { retos, fechaLarga } from '../../../lib/retos';
+import { iniciales } from '../../../lib/sobre-mi';
 import { tieneValor } from '../../../lib/pendiente';
 
 const { perfil, actualizado } = retos;
 const urlPerfil = site.perfiles.hackTheBox;
+
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../../../assets/retos/avatar.{jpg,jpeg,png,webp}', {
+  eager: true,
+});
+const avatar = Object.values(archivos)[0]?.default;
 ---
 
 <Section id="perfil" etiqueta={textos.etiqueta} titulo={textos.titulo}>
-  <div class="ficha-htb">
-    <dl class="ficha-htb__lista mono">
-      <div class="ficha-htb__fila">
-        <dt>{textos.campos.usuario}</dt>
-        <dd><Dato valor={perfil.usuario} nombre="usuario de Hack The Box" /></dd>
-      </div>
-      <div class="ficha-htb__fila">
-        <dt>{textos.campos.rango}</dt>
-        <dd><Dato valor={perfil.rango} nombre="rango" /></dd>
-      </div>
+  <div class="perfil-htb">
+    <div class="perfil-htb__identidad">
       {
-        perfil.nivel !== null && (
-          <div class="ficha-htb__fila">
-            <dt>{textos.campos.nivel}</dt>
-            <dd>{perfil.nivel}</dd>
-          </div>
+        avatar ? (
+          <Image src={avatar} alt="" width={96} height={96} widths={[96, 192]} sizes="96px" class="perfil-htb__avatar" />
+        ) : (
+          <span class="perfil-htb__avatar perfil-htb__avatar--iniciales" aria-hidden="true">
+            {iniciales(perfil.usuario)}
+          </span>
         )
       }
-      <div class="ficha-htb__fila">
-        <dt>{textos.campos.actualizado}</dt>
-        <dd>
+      <p class="perfil-htb__nombre">
+        <Dato valor={perfil.usuario} nombre="usuario de Hack The Box" />
+        <span class="perfil-htb__plataforma mono"> · {textos.plataforma}</span>
+      </p>
+    </div>
+
+    <div class="ficha-htb">
+      <div class="ficha-htb__lista">
+        <dl class="ficha-htb__principal">
+          <div class="ficha-htb__dato">
+            <dt class="mono">{textos.campos.rango}</dt>
+            <dd class="ficha-htb__grande"><Dato valor={perfil.rango} nombre="rango" /></dd>
+          </div>
           {
-            actualizado ? (
-              <time datetime={actualizado}>{fechaLarga(actualizado)}</time>
-            ) : (
-              <Dato valor={null} nombre="fecha de actualización" />
+            perfil.nivel !== null && (
+              <div class="ficha-htb__dato">
+                <dt class="mono">{textos.campos.nivel}</dt>
+                <dd class="ficha-htb__grande">{perfil.nivel}</dd>
+              </div>
             )
           }
-        </dd>
+        </dl>
+        <dl class="ficha-htb__secundario">
+          {
+            tieneValor(perfil.rangoClasico) && (
+              <div class="ficha-htb__fila">
+                <dt>{textos.campos.rangoClasico}</dt>
+                <dd>{perfil.rangoClasico}</dd>
+              </div>
+            )
+          }
+          <div class="ficha-htb__fila">
+            <dt>{textos.campos.actualizado}</dt>
+            <dd>
+              {
+                actualizado ? (
+                  <time datetime={actualizado}>{fechaLarga(actualizado)}</time>
+                ) : (
+                  <Dato valor={null} nombre="fecha de actualización" />
+                )
+              }
+            </dd>
+          </div>
+        </dl>
       </div>
-    </dl>
 
-    <p class="ficha-htb__enlace">
-      {
-        tieneValor(urlPerfil) ? (
-          <a href={urlPerfil} rel="me noopener noreferrer" target="_blank">
-            {textos.enlace}
-            <Icono nombre="enlace" tamano={18} />
-            <span class="solo-lectores">(Hack The Box, se abre en una pestaña nueva)</span>
-          </a>
-        ) : (
-          <>
-            {textos.enlace}: <Dato valor={null} nombre={textos.enlacePendiente} />
-          </>
-        )
-      }
-    </p>
+      <p class="ficha-htb__enlace">
+        {
+          tieneValor(urlPerfil) ? (
+            <a href={urlPerfil} rel="me noopener noreferrer" target="_blank">
+              {textos.enlace}
+              <Icono nombre="enlace" tamano={18} />
+              <span class="solo-lectores">(Hack The Box, se abre en una pestaña nueva)</span>
+            </a>
+          ) : (
+            <>
+              {textos.enlace}: <Dato valor={null} nombre={textos.enlacePendiente} />
+            </>
+          )
+        }
+      </p>
+    </div>
   </div>
 </Section>
 
 <style>
+  .perfil-htb {
+    display: grid;
+    gap: var(--e-5);
+  }
+
+  /* --- Identidad: avatar y nombre ---------------------------------------------- */
+
+  .perfil-htb__identidad {
+    display: flex;
+    align-items: center;
+    gap: var(--e-4);
+  }
+
+  .perfil-htb__avatar {
+    flex: none;
+    width: 5rem;
+    height: 5rem;
+    object-fit: cover;
+    border: 1px solid var(--c-borde-fuerte);
+    border-radius: 50%;
+  }
+
+  .perfil-htb__avatar--iniciales {
+    display: grid;
+    place-items: center;
+    font-family: var(--f-mono);
+    font-size: var(--t-xl);
+    color: var(--c-acento);
+    background: var(--c-superficie);
+  }
+
+  .perfil-htb__nombre {
+    font-size: var(--t-lg);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .perfil-htb__plataforma {
+    font-size: var(--t-sm);
+    font-weight: 400;
+    color: var(--c-texto-2);
+  }
+
+  /* --- Ficha compacta ------------------------------------------------------------ */
+
   .ficha-htb {
     background: var(--c-superficie);
     border: var(--linea);
@@ -75,32 +159,65 @@ const urlPerfil = site.perfiles.hackTheBox;
   }
 
   .ficha-htb__lista {
-    padding: var(--e-5);
+    display: grid;
+    gap: var(--e-2);
+    padding: var(--e-4) var(--e-5);
     font-size: var(--t-sm);
   }
 
-  .ficha-htb__fila {
+  /* Rango y nivel (sistema de XP), en grande y lado a lado */
+  .ficha-htb__principal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2) var(--e-6);
+    padding-bottom: var(--e-2);
+    border-bottom: 1px dashed var(--c-borde);
+  }
+
+  .ficha-htb__dato dt {
+    font-size: var(--t-xs);
+    color: var(--c-acento);
+    letter-spacing: 0.04em;
+  }
+
+  .ficha-htb__grande {
+    margin: 0;
+    font-size: var(--t-xl);
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .ficha-htb__grande :global(.pendiente) {
+    font-size: var(--t-base);
+    font-weight: 400;
+  }
+
+  /* Datos secundarios: rango clásico y fecha, en pequeño */
+  .ficha-htb__secundario {
     display: grid;
-    grid-template-columns: 7.5rem 1fr;
-    gap: var(--e-3);
-    padding-block: var(--e-1);
+    gap: var(--e-1);
+  }
+
+  .ficha-htb__fila {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--e-3);
+    font-size: var(--t-xs);
   }
 
   .ficha-htb__fila dt {
+    font-family: var(--f-mono);
     color: var(--c-texto-2);
-  }
-
-  .ficha-htb__fila dt::after {
-    content: ':';
   }
 
   .ficha-htb__fila dd {
     margin: 0;
-    overflow-wrap: anywhere;
   }
 
   .ficha-htb__enlace {
-    padding: var(--e-4) var(--e-5);
+    padding: var(--e-2) var(--e-5);
     border-top: var(--linea);
     color: var(--c-texto-2);
   }
@@ -111,5 +228,19 @@ const urlPerfil = site.perfiles.hackTheBox;
     gap: var(--e-2);
     min-height: 44px;
     font-weight: 600;
+  }
+
+  /* Pantallas anchas: identidad a la izquierda y ficha a la derecha, más estrecha */
+  @media (min-width: 48rem) {
+    .perfil-htb {
+      grid-template-columns: auto minmax(0, 24rem);
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .perfil-htb__avatar {
+      width: 6rem;
+      height: 6rem;
+    }
   }
 </style>

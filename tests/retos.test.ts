@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fechaLarga, numero, retos, sumaCompleta, validarRetos } from '../src/lib/retos.ts';
+import { columnasMural, fechaLarga, numero, retos, sumaCompleta, validarRetos } from '../src/lib/retos.ts';
+import { trozosCifra } from '../src/lib/contador.ts';
 
 const valido = () => ({
   publicar: false,
@@ -77,4 +78,42 @@ test('formatos en español', () => {
   assert.equal(fechaLarga('2026-12-31'), '31 de diciembre de 2026');
   assert.equal(numero(12345), '12.345');
   assert.equal(numero(7), '7');
+});
+
+test('perfil.rangoClasico es opcional: sin el campo o con null no hay rango clásico', () => {
+  assert.equal(validarRetos(valido()).perfil.rangoClasico, null);
+  const conClasico = valido();
+  Object.assign(conClasico.perfil, { rangoClasico: 'Script Kiddie' });
+  assert.equal(validarRetos(conClasico).perfil.rangoClasico, 'Script Kiddie');
+  Object.assign(conClasico.perfil, { rangoClasico: null });
+  assert.equal(validarRetos(conClasico).perfil.rangoClasico, null);
+  Object.assign(conClasico.perfil, { rangoClasico: 3 });
+  assert.throws(() => validarRetos(conClasico), /perfil\.rangoClasico/);
+});
+
+test('columnasMural reparte de 1 a 8 cajas sin filas casi vacías', () => {
+  const esperado = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 3, 6: 3, 7: 4, 8: 4 };
+  for (const [cajas, columnas] of Object.entries(esperado)) {
+    const n = Number(cajas);
+    assert.equal(columnasMural(n), columnas, `${n} cajas`);
+    // La última fila nunca se queda con menos de la mitad de las columnas.
+    const enUltimaFila = n % columnas || columnas;
+    assert.ok(enUltimaFila * 2 >= columnas, `${n} cajas: ${enUltimaFila} de ${columnas} en la última fila`);
+  }
+  assert.equal(columnasMural(0), 1);
+});
+
+test('trozosCifra separa los dígitos y deja fijo el separador de miles', () => {
+  assert.deepEqual(trozosCifra('74.600'), [
+    { tipo: 'digito', valor: 7 },
+    { tipo: 'digito', valor: 4 },
+    { tipo: 'texto', valor: '.' },
+    { tipo: 'digito', valor: 6 },
+    { tipo: 'digito', valor: 0 },
+    { tipo: 'digito', valor: 0 },
+  ]);
+  assert.deepEqual(trozosCifra('7'), [{ tipo: 'digito', valor: 7 }]);
+  assert.deepEqual(trozosCifra(numero(1234567)).filter((t) => t.tipo === 'texto').map((t) => t.valor), ['.', '.']);
+  // Al volver a juntar los trozos sale la misma cifra: lo que se ve al final es el número real.
+  assert.equal(trozosCifra('105').map((t) => String(t.valor)).join(''), '105');
 });

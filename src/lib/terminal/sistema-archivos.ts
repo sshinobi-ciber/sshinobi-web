@@ -263,6 +263,7 @@ function carpetaRetos(r: FuentesRetos, nombres: FuentesSistema['terminal']['arch
         texto(`${textos.perfil.campos.usuario}: ${valor(datos.perfil.usuario)}`),
         texto(`${textos.perfil.campos.rango}: ${valor(datos.perfil.rango)}`),
         texto(`${textos.perfil.campos.nivel}: ${valor(datos.perfil.nivel)}`),
+        ...(datos.perfil.rangoClasico ? [texto(`${textos.perfil.campos.rangoClasico.toLowerCase()}: ${datos.perfil.rangoClasico}`)] : []),
         texto(`${textos.perfil.campos.actualizado}: ${datos.actualizado ? formato.fecha(datos.actualizado) : PENDIENTE}`),
         vacia(),
         r.enlacePerfil ? enlace(textos.perfil.enlace, r.enlacePerfil, true) : texto(`${textos.perfil.enlacePendiente}: ${PENDIENTE}`),
@@ -279,8 +280,6 @@ function carpetaRetos(r: FuentesRetos, nombres: FuentesSistema['terminal']['arch
         vacia(),
         titulo(`## ${textos.cifras.challenges.titulo}: ${n(totales.challenges)}`),
         ...datos.challenges.map((c) => texto(`- ${c.categoria}: ${n(c.hechos)}`)),
-        vacia(),
-        titulo(`## ${textos.cifras.ctf.titulo}: ${n(datos.perfilCtf.puntos)}`),
       ]),
     ],
     [

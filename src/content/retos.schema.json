@@ -26,8 +26,12 @@
       "required": ["usuario", "rango", "nivel"],
       "properties": {
         "usuario": { "type": ["string", "null"], "description": "Nombre de usuario en Hack The Box." },
-        "rango": { "type": ["string", "null"], "description": "Rango tal como lo muestra Hack The Box." },
-        "nivel": { "type": ["string", "null"], "description": "Nivel u otra clasificación, si la usas." }
+        "rango": { "type": ["string", "null"], "description": "Rango del sistema de XP, tal como lo muestra Hack The Box (el principal)." },
+        "nivel": { "type": ["string", "null"], "description": "Nivel del sistema de XP." },
+        "rangoClasico": {
+          "type": ["string", "null"],
+          "description": "Opcional. Rango del sistema clásico (por ejemplo, Script Kiddie). Si es null o no está, no se muestra."
+        }
       }
     },
     "maquinas": {

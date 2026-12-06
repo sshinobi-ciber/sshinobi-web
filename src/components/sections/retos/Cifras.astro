@@ -1,14 +1,16 @@
 ---
 /**
- * Mural de cifras: máquinas (desglose por dificultad), challenges (por categoría)
- * y puntos del perfil de CTF (perfilCtf.puntos, el total que da Hack The Box). Los desglose son <details>/<summary>: desplegables
- * nativos, accesibles por teclado y sin JavaScript.
+ * Mural de cifras del perfil de labs: máquinas (desglose por dificultad) y challenges (por
+ * categoría). Los puntos de CTF van solo en el perfil de CTF (PerfilCtf.astro).
+ * Los desgloses son <details>/<summary>: desplegables nativos, accesibles por teclado y sin JavaScript.
  * Un total solo aparece si todos sus datos están rellenos; si no, [PENDIENTE].
+ * Cajas del mismo ancho, contenido centrado y recuento animado (Contador.astro).
  */
 import Section from '../../Section.astro';
 import Dato from '../../Dato.astro';
+import Contador from '../../Contador.astro';
 import { cifras as textos } from '../../../content/retos';
-import { retos, totales, numero } from '../../../lib/retos';
+import { retos, totales, numero, columnasMural } from '../../../lib/retos';
 
 const tarjetas = [
   {
@@ -30,13 +32,13 @@ const cifra = (n: number | null) => (n === null ? null : numero(n));
 ---
 
 <Section id="cifras" etiqueta={textos.etiqueta} titulo={textos.titulo}>
-  <ul role="list" class="mural">
+  <ul role="list" class={`mural mural--${columnasMural(tarjetas.length)}`}>
     {
       tarjetas.map((t) => (
         <li class="cifra">
           <h3 class="cifra__titulo mono">{t.titulo}</h3>
           <p class="cifra__valor">
-            <Dato valor={cifra(t.total)} nombre={`total de ${t.titulo.toLowerCase()}`} />
+            <Contador valor={t.total} nombre={`total de ${t.titulo.toLowerCase()}`} />
           </p>
           {t.filas.length > 0 && (
             <details class="desglose">
@@ -59,25 +61,29 @@ const cifra = (n: number | null) => (n === null ? null : numero(n));
         </li>
       ))
     }
-    <li class="cifra">
-      <h3 class="cifra__titulo mono">{textos.ctf.titulo}</h3>
-      <p class="cifra__valor">
-        <Dato valor={cifra(retos.perfilCtf.puntos)} nombre="puntos en CTF" />
-      </p>
-    </li>
   </ul>
 </Section>
 
 <style>
+  /*
+    Mural: en móvil, una caja por fila. En pantallas anchas, todas las cajas miden lo mismo
+    (columnasMural: de 1 a 8 cajas) y una fila incompleta se centra, sin huecos a un lado.
+  */
   .mural {
-    display: grid;
+    --columnas: 1;
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: var(--e-4);
-    align-items: start;
   }
 
   .cifra {
+    flex: 0 0 calc((100% - (var(--columnas) - 1) * var(--e-4)) / var(--columnas));
     display: grid;
+    align-content: start;
     gap: var(--e-2);
+    text-align: center;
     padding: var(--e-5);
     background: var(--c-superficie);
     border: var(--linea);
@@ -108,6 +114,7 @@ const cifra = (n: number | null) => (n === null ? null : numero(n));
   .desglose {
     margin-top: var(--e-2);
     border-top: var(--linea);
+    text-align: start;
   }
 
   .desglose__boton {
@@ -185,8 +192,8 @@ const cifra = (n: number | null) => (n === null ? null : numero(n));
   }
 
   @media (min-width: 48rem) {
-    .mural {
-      grid-template-columns: repeat(3, 1fr);
-    }
+    .mural--2 { --columnas: 2; }
+    .mural--3 { --columnas: 3; }
+    .mural--4 { --columnas: 4; }
   }
 </style>

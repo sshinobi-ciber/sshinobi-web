@@ -22,10 +22,14 @@ export const cabecera = {
 export const perfil = {
   etiqueta: '01 · perfil',
   titulo: 'Perfil de labs en Hack The Box',
+  /** Pie del avatar: «<usuario> · Hack The Box». */
+  plataforma: 'Hack The Box',
   campos: {
     usuario: 'usuario',
     rango: 'rango',
     nivel: 'nivel',
+    /** Solo si perfil.rangoClasico tiene valor en retos.json. */
+    rangoClasico: 'Rango clásico',
     actualizado: 'actualizado',
   },
   enlace: 'Ver mi perfil oficial',
@@ -43,9 +47,6 @@ export const cifras = {
   challenges: {
     titulo: 'Challenges',
     desglose: 'Por categoría',
-  },
-  ctf: {
-    titulo: 'Puntos en CTF',
   },
 };
 

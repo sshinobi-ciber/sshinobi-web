@@ -1,0 +1,108 @@
+---
+/**
+ * Cifra con animación de recuento (mejora progresiva). Si falta el dato, [PENDIENTE].
+ *
+ * - El número real va en un <span class="solo-lectores">: es lo único que leen los lectores
+ *   de pantalla. Los dígitos visibles llevan aria-hidden.
+ * - Sin JavaScript, sin soporte de @property o con prefers-reduced-motion se ve el valor final.
+ * - El recuento lo hace CSS: cada dígito sube de 0 a su valor (counter() sobre un entero
+ *   registrado con @property). src/scripts/contador.ts solo pone las clases que lo arrancan
+ *   cuando la cifra entra en pantalla; nunca cambia el texto.
+ */
+import Dato from './Dato.astro';
+import { numero } from '../lib/retos';
+import { trozosCifra } from '../lib/contador';
+
+interface Props {
+  valor: number | null;
+  /** Qué dato es (se lee en lectores de pantalla si falta). */
+  nombre: string;
+}
+
+const { valor, nombre } = Astro.props;
+const cifra = valor === null ? null : numero(valor);
+---
+
+{
+  cifra === null ? (
+    <Dato valor={null} nombre={nombre} />
+  ) : (
+    <span class="contador">
+      <span class="solo-lectores">{cifra}</span>
+      <span class="contador__cifra" aria-hidden="true">
+        {trozosCifra(cifra).map((t) =>
+          t.tipo === 'digito' ? <span class={`digito digito--${t.valor}`}>{t.valor}</span> : t.valor,
+        )}
+      </span>
+    </span>
+  )
+}
+
+<script>
+  import '../scripts/contador';
+</script>
+
+<style>
+  .contador {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @property --digito {
+    syntax: '<integer>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  .digito {
+    position: relative;
+  }
+
+  .digito--0 { --fin: 0; }
+  .digito--1 { --fin: 1; }
+  .digito--2 { --fin: 2; }
+  .digito--3 { --fin: 3; }
+  .digito--4 { --fin: 4; }
+  .digito--5 { --fin: 5; }
+  .digito--6 { --fin: 6; }
+  .digito--7 { --fin: 7; }
+  .digito--8 { --fin: 8; }
+  .digito--9 { --fin: 9; }
+
+  /*
+    Solo con la clase que pone el script (que antes comprueba @property y el movimiento):
+    el dígito real se vuelve transparente (conserva su ancho: sin saltos de maquetación)
+    y encima se pinta el contador. Arranca en pausa (se ve 0) hasta que la cifra entra en pantalla.
+  */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .contador--listo .digito {
+      color: transparent;
+    }
+
+    .contador--listo .digito::before {
+      content: counter(digito) / '';
+      counter-reset: digito var(--digito);
+      position: absolute;
+      inset: 0;
+      color: var(--c-texto);
+      animation-name: contador-sube;
+      animation-duration: 1.2s;
+      animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
+      animation-fill-mode: both;
+      animation-play-state: paused;
+    }
+
+    .contador--animado .digito::before {
+      animation-play-state: running;
+    }
+  }
+
+  @keyframes contador-sube {
+    from {
+      --digito: 0;
+    }
+
+    to {
+      --digito: var(--fin);
+    }
+  }
+</style>

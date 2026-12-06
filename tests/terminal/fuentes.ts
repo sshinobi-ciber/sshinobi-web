@@ -14,7 +14,7 @@ export const retosDePrueba: FuentesRetos = {
     publicar: true,
     fuente: 'manual',
     actualizado: '2026-01-02',
-    perfil: { usuario: 'prueba', rango: null, nivel: null },
+    perfil: { usuario: 'prueba', rango: null, nivel: null, rangoClasico: null },
     maquinas: [
       { dificultad: 'Fácil', hechas: 3 },
       { dificultad: 'Media', hechas: null },

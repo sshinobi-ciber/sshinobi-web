@@ -1,11 +1,12 @@
 ---
 /**
  * Perfil de CTF de Hack The Box: es otro perfil, distinto del de labs, con sus propias resoluciones.
- * Totales (pwns, puntos y CTF jugados), categoría más resuelta y las 3 categorías más jugadas.
+ * Totales (pwns, puntos y CTF jugados, con recuento animado), categoría más resuelta y las 3 categorías más jugadas.
  * Datos en src/content/retos.json (perfilCtf); null → [PENDIENTE].
  */
 import Section from '../../Section.astro';
 import Dato from '../../Dato.astro';
+import Contador from '../../Contador.astro';
 import { perfilCtf as textos } from '../../../content/retos';
 import { retos, numero } from '../../../lib/retos';
 
@@ -26,7 +27,7 @@ const totales = [
           <div class="total-ctf">
             <dt class="total-ctf__titulo mono">{t.titulo}</dt>
             <dd class="total-ctf__valor">
-              <Dato valor={cifra(t.valor)} nombre={t.titulo.toLowerCase()} />
+              <Contador valor={t.valor} nombre={t.titulo.toLowerCase()} />
             </dd>
           </div>
         ))
@@ -93,6 +94,11 @@ const totales = [
     background: var(--c-superficie);
     border: var(--linea);
     border-radius: var(--radio);
+  }
+
+  /* Totales: mismas cajas que «En números», con el contenido centrado. */
+  .total-ctf {
+    text-align: center;
   }
 
   .total-ctf__titulo,
