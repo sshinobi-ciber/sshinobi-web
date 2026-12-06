@@ -145,3 +145,4 @@ Tomadas durante el trabajo:
 - **Textos en español:** Pwns totales, Puntos totales, CTF jugados, Categoría más resuelta y Categorías más jugadas. «Pwns» y «flags» se dejan como en HTB.
 - **Terminal:** archivo nuevo `retos/perfil-ctf.txt`; `ctf.txt` lista los eventos sin puntos.
 - **Formato de los datos:** el `retos.json` que rellenaste traía los números entre comillas y las fechas como `21/10/2024`. Solo se ha cambiado el formato (números sin comillas y `2024-10-21`), sin tocar ningún valor.
+- **La tarjeta «Puntos en CTF» no lleva enlace.** El perfil de CTF no se puede compartir, así que la tarjeta solo muestra la cifra, sin botón para ir a él.

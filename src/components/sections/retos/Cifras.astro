@@ -64,7 +64,6 @@ const cifra = (n: number | null) => (n === null ? null : numero(n));
       <p class="cifra__valor">
         <Dato valor={cifra(retos.perfilCtf.puntos)} nombre="puntos en CTF" />
       </p>
-      <a class="cifra__enlace" href="#perfil-ctf">{textos.ctf.enlace}</a>
     </li>
   </ul>
 </Section>
@@ -103,14 +102,6 @@ const cifra = (n: number | null) => (n === null ? null : numero(n));
     font-size: var(--t-base);
     font-weight: 400;
     letter-spacing: 0;
-  }
-
-  .cifra__enlace {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: var(--t-sm);
-    font-weight: 600;
   }
 
   /* Desplegable */

@@ -46,7 +46,6 @@ export const cifras = {
   },
   ctf: {
     titulo: 'Puntos en CTF',
-    enlace: 'Ver perfil de CTF',
   },
 };
 
