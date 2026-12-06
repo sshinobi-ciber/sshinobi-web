@@ -1,0 +1,112 @@
+---
+/**
+ * «Inspiraciones»: tarjetas con avatar redondo, nombre y una frase de cada persona (hueco para 4).
+ * - Avatar: src/assets/inspiraciones/<id>.jpg (o .jpeg/.png/.webp). Si no existe, sus iniciales.
+ *   El avatar es decorativo (alt=""): el nombre está justo al lado.
+ * - Nombre o frase a null → [PENDIENTE].
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Section from '../../Section.astro';
+import Dato from '../../Dato.astro';
+import { inspiraciones } from '../../../content/sobre-mi';
+import { iniciales } from '../../../lib/sobre-mi';
+import { tieneValor } from '../../../lib/pendiente';
+
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../../../assets/inspiraciones/*.{jpg,jpeg,png,webp}', {
+  eager: true,
+});
+const avatares = new Map(Object.entries(archivos).map(([ruta, modulo]) => [ruta.replace(/^.*\//, '').replace(/\.[a-z]+$/, ''), modulo.default]));
+---
+
+<Section id="inspiraciones" etiqueta={inspiraciones.etiqueta} titulo={inspiraciones.titulo} entradilla={inspiraciones.entradilla}>
+  <ul role="list" class="inspiraciones">
+    {
+      inspiraciones.personas.map((p) => {
+        const avatar = avatares.get(p.id);
+        return (
+          <li class="inspiracion">
+            {avatar ? (
+              <Image src={avatar} alt="" width={64} height={64} widths={[64, 128]} sizes="64px" class="inspiracion__avatar" />
+            ) : (
+              <span class="inspiracion__avatar inspiracion__avatar--iniciales" aria-hidden="true">
+                {iniciales(p.nombre)}
+              </span>
+            )}
+            <div class="inspiracion__texto">
+              <h3 class="inspiracion__nombre">
+                <Dato valor={p.nombre} nombre="nombre" />
+              </h3>
+              {tieneValor(p.frase) ? (
+                <blockquote class="inspiracion__frase">
+                  <p>«{p.frase}»</p>
+                </blockquote>
+              ) : (
+                <p class="inspiracion__frase">
+                  <Dato valor={null} nombre="frase" />
+                </p>
+              )}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+</Section>
+
+<style>
+  .inspiraciones {
+    display: grid;
+    gap: var(--e-3);
+  }
+
+  .inspiracion {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--e-4);
+    padding: var(--e-5);
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+  }
+
+  .inspiracion__avatar {
+    width: 4rem;
+    height: 4rem;
+    object-fit: cover;
+    border: var(--linea);
+    border-radius: 50%;
+  }
+
+  .inspiracion__avatar--iniciales {
+    display: grid;
+    place-items: center;
+    font-family: var(--f-mono);
+    font-size: var(--t-sm);
+    color: var(--c-acento);
+    background: var(--c-fondo);
+  }
+
+  .inspiracion__texto {
+    display: grid;
+    gap: var(--e-1);
+    min-width: 0;
+  }
+
+  .inspiracion__nombre {
+    font-size: var(--t-base);
+    font-weight: 600;
+  }
+
+  .inspiracion__frase {
+    margin: 0;
+    color: var(--c-texto-2);
+  }
+
+  @media (min-width: 48rem) {
+    .inspiraciones {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
