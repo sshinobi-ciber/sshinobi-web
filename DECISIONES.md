@@ -125,3 +125,13 @@ Tomadas durante el trabajo:
   - El propio dominio solo sirve archivos estáticos, sin ningún punto que reciba datos.
   - Para usar esa directiva, un atacante tendría que ejecutar código, y eso ya lo impide `script-src 'self'` sin `'unsafe-inline'`.
 - **La comprobación de CSP del build no cambia:** revisa estilos y scripts en línea en el HTML, no las cabeceras. Los tests tampoco dependen de `connect-src`.
+
+## «Inspiraciones» en /sobre-mi (rama `inspiraciones`, 6 de diciembre de 2026)
+
+- **Va como sección 03, entre «Lo que sé hacer» y «Fuera del teclado».** Las siguientes se renumeran: 04 fuera del teclado, 05 código y 06 práctica.
+- **Sin frases inventadas.** Solo se dio el nombre de Mario Alonso Puig, así que su frase y los otros 3 huecos salen como `[PENDIENTE]`. No se le atribuye ninguna frase de memoria: muchas de las que circulan no tienen fuente.
+- **Avatar decorativo (`alt=""`).** El nombre está justo al lado; repetirlo en el `alt` haría que el lector de pantalla lo leyera dos veces.
+- **Sin foto, iniciales** en un círculo con el mismo borde. No se descargan fotos de nadie: las pone el dueño, que debe tener derecho a usarlas.
+- **Marcado:** lista `<ul>` con un `<h3>` por nombre y la frase en `<blockquote>`. Las comillas «» las pone el componente, para que las frases se escriban siempre igual (los tests rechazan comillas en el texto).
+- **Terminal:** `inspiraciones.txt` solo existe si alguna está completa (nombre y frase), y solo muestra esas. Un archivo lleno de `[PENDIENTE]` no aporta nada en el terminal.
+- **Tu cambio de aficiones** (Snowboard, Pádel, Impresión 3D y Tenis) estaba sin guardar en `main`; va como primer commit de la rama, separado del resto.

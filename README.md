@@ -36,7 +36,7 @@ npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/fa
 | `tests/sitemap.test.ts` | Qué rutas quedan fuera del sitemap |
 | `tests/retos.test.ts` | Validación de `retos.json` (también el real), totales sin inventar y formatos |
 | `tests/comprobar-csp.test.ts` | La comprobación de la CSP del build: qué cuenta como `<style>`, `style=""`, `on*=""` o `<script>` en línea y qué no (texto escapado, comentarios, scripts de datos) |
-| `tests/sobre-mi.test.ts` | `/sobre-mi`: perfiles visibles, tarjeta de retos solo con `publicar: true`, numeración de etapas, erratas en las etapas y términos prohibidos |
+| `tests/sobre-mi.test.ts` | `/sobre-mi`: perfiles visibles, tarjeta de retos solo con `publicar: true`, numeración de etapas, erratas en las etapas y en las inspiraciones y términos prohibidos |
 | `tests/negritas.test.ts` | El marcado `**negrita**` de los textos (y que falle si no se cierra) |
 | `tests/utilidades.test.ts` | URLs limpias, frase del día, `[PENDIENTE]` e ids de situación |
 
@@ -67,6 +67,7 @@ Para que `node` pueda cargarlos sin compilar, los módulos probados importan con
 | Fondo de pantallas anchas (≥1440 px)    | `src/styles/global.css` (al final)         |
 | Logo                                    | `src/assets/logo.svg` + `public/favicon.svg` (y `npm run iconos`) |
 | Foto de /sobre-mi (cabecera)            | coloca `src/assets/foto.jpg` (o `.png`/`.webp`) |
+| Avatares de «Inspiraciones»             | coloca `src/assets/inspiraciones/<id>.jpg` (o `.png`/`.webp`) |
 | Imagen al compartir en redes            | `npm run og` → `public/og-image.png`       |
 
 ### Activar un canal de contacto
@@ -98,6 +99,11 @@ Todos los textos están en [`src/content/sobre-mi.ts`](src/content/sobre-mi.ts).
   - en navegadores sin soporte o con «reducir movimiento» activado, todo se ve quieto y completo: línea entera en cian y todos los nodos encendidos.
 - **Separadores:** una raya corta y tenue entre etapa y etapa, que empieza donde empieza el texto, lejos de la línea.
 - Si tocas la animación, compruébala con el build (`npm run build` y `npm run preview`), no solo con `npm run dev`. El minificador de CSS ya rompió una vez el atajo `animation`; por eso se usan propiedades sueltas.
+- **«Inspiraciones»** (`inspiraciones.personas`, hueco para 4): avatar redondo, nombre y una frase.
+  - Cada persona tiene `id` (minúsculas y guiones), `nombre` y `frase`. Lo que esté a `null` sale como `[PENDIENTE]`.
+  - La frase va literal y sin comillas: las comillas «» las pone la web. Solo frases que hayan dicho de verdad.
+  - Avatar: `src/assets/inspiraciones/<id>.jpg` (o `.jpeg`/`.png`/`.webp`), cuadrado y de al menos 128 px; Astro lo recorta y optimiza. Si no hay foto, salen las iniciales. Ojo con los derechos de la foto: mejor una con licencia libre o propia.
+  - En el terminal, `inspiraciones.txt` solo aparece cuando alguna tiene nombre y frase, y solo con esas.
 - **«Dónde practico»** junta la tarjeta de `/retos` y los perfiles. La tarjeta solo aparece con `publicar: true`, y cada perfil solo si tiene URL en `site.ts`. Si no hay ninguna de las dos cosas, la sección no aparece.
 - Lo marcado `[REVISAR]` en los comentarios está pendiente de revisión.
 - El modo terminal usa los mismos textos (`cat ~/sobre-mi/recorrido.txt`).
@@ -227,7 +233,7 @@ Es una terminal «de verdad»: la información no sale de comandos informativos,
   - `inicio/frase-del-dia.txt` tiene la misma frase que la portada, según la fecha del dispositivo;
   - `inicio/situaciones.txt` enlaza cada situación con `/contacto?situacion=<id>`, con el id de la lista cerrada;
   - `contacto/canal.txt` muestra el canal activo y enlaza a `/contacto`;
-  - la presentación está en `sobre-mi/`: `recorrido.txt` (las etapas, sin las marcas de negrita), `lo-que-se-hacer.txt`, `fuera-del-teclado.txt` y `codigo-de-honor.txt`;
+  - la presentación está en `sobre-mi/`: `recorrido.txt` (las etapas, sin las marcas de negrita), `lo-que-se-hacer.txt`, `inspiraciones.txt` (solo las completas), `fuera-del-teclado.txt` y `codigo-de-honor.txt`;
   - `retos/` solo aparece si `publicar` es `true`;
   - `blog/` solo aparece si hay entradas publicadas, con un `<slug>.txt` por entrada (título, resumen, fecha, lectura, etiquetas y enlace);
   - `sobre-mi/perfiles.txt` solo aparece si hay algún perfil configurado.
@@ -289,7 +295,7 @@ tests/             tests de la lógica pura (npm test)
 | URL | Contenido |
 | --- | --- |
 | `/` | Frase del día (barra fina), hero, situaciones, cómo trabajo y bloque corto «Hablemos» |
-| `/sobre-mi` | Presentación por etapas (recorrido en línea vertical), lo que sé hacer, fuera del teclado, código de honor, «Dónde practico» (retos y perfiles, si los hay) y cierre hacia `/contacto` |
+| `/sobre-mi` | Presentación por etapas (recorrido en línea vertical), lo que sé hacer, inspiraciones, fuera del teclado, código de honor, «Dónde practico» (retos y perfiles, si los hay) y cierre hacia `/contacto` |
 | `/contacto` | Canal de contacto, qué contarme, qué pasa después y zona de trabajo |
 | `/retos` | Estadísticas de Hack The Box: perfil, máquinas, challenges y eventos CTF (oculta mientras `publicar` sea `false`) |
 | `/terminal` | Modo terminal: la web en forma de consola (fuera del sitemap) |

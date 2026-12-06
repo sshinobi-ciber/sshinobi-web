@@ -110,7 +110,8 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
   - Cabecera «Soy Ángel Ochoa y esto es SSHinobi.», con foto opcional (`src/assets/foto.jpg`; si no existe, no se pinta nada).
   - «Mi recorrido»: 5 etapas en una línea vertical (`<ol>`). Cada una lleva etiqueta `// 0N · etapa`, años, título, texto y, opcionalmente, enlace, tarjetas y cierre. `solapaConAnterior` añade la etiqueta «// en paralelo con la etapa N» bajo los años (2 y 3 se solapan en 2023).
   - Efecto de scroll solo con CSS (`animation-timeline: view()`) como mejora progresiva: los años, el título y la etiqueta del solape entran deslizándose sin bajar la opacidad y se desvanecen al salir por arriba. La línea se rellena en cian hasta el centro de la pantalla y los nodos se encienden al llegar su etapa, con un halo en la actual. Entre etapas hay un separador corto. Con `prefers-reduced-motion` o sin soporte, todo se ve estático, con la línea completa y los nodos encendidos. Se escriben propiedades sueltas, no el atajo `animation`, porque el minificador lo rompe; se comprueba siempre con el build.
-  - «Lo que sé hacer», «Fuera del teclado» y el código de honor.
+  - «Lo que sé hacer», «Inspiraciones», «Fuera del teclado» y el código de honor.
+  - «Inspiraciones»: hueco para 4 personas, cada una con avatar redondo (`src/assets/inspiraciones/<id>.*`; sin foto, sus iniciales), nombre y una frase. Solo frases reales y literales: si falta, `[PENDIENTE]`. En el terminal, `inspiraciones.txt` solo con las completas.
   - «Dónde practico» agrupa la tarjeta de retos (solo si `publicar` es `true`) y los perfiles con URL. Si no hay ninguna de las dos cosas, no aparece.
   - Cierre «Cuéntame tu caso» hacia `/contacto`.
   - No se inventan datos, fechas ni cifras de la historia. No se menciona el COVID ni el nombre del restaurante de Irlanda.
@@ -179,7 +180,7 @@ En la rama `fase-2` (parte de `fase-2-terminal`), sin fusionar con `main`:
 
 En la rama `sobre-mi` (parte de `fase-2`), sin fusionar:
 
-- `/sobre-mi` reestructurada por etapas (ver «Páginas»), con la carpeta `sobre-mi/` del terminal adaptada: `recorrido.txt`, `lo-que-se-hacer.txt`, `fuera-del-teclado.txt`, `codigo-de-honor.txt` y `perfiles.txt`.
+- `/sobre-mi` reestructurada por etapas (ver «Páginas»), con la carpeta `sobre-mi/` del terminal adaptada: `recorrido.txt`, `lo-que-se-hacer.txt`, `inspiraciones.txt`, `fuera-del-teclado.txt`, `codigo-de-honor.txt` y `perfiles.txt`.
 - 77 tests de la lógica pura con `node --test`.
 - `SEGURIDAD.md`: auditoría de seguridad (cero peticiones externas). Resueltos:
   - R1: `wrangler` 4.171.0, `npm audit` con 0 vulnerabilidades;
@@ -211,6 +212,7 @@ Falta, a cargo del dueño:
 - `[PENDIENTE]` Activar en GitHub *Dependabot alerts* y *security updates* cuando el repositorio esté subido.
 - `[REVISAR]` Textos de `/sobre-mi` marcados en `src/content/sobre-mi.ts`: niveles de idiomas y el enlace acortado de la guía (mejor la URL completa).
 - `[DECIDIR]` Fusionar la rama `sobre-mi` después de revisarla.
+- `[PENDIENTE]` «Inspiraciones» de `/sobre-mi` (rama `inspiraciones`): la frase de Mario Alonso Puig, las otras 3 personas y los avatares en `src/assets/inspiraciones/`.
 - `[DECIDIR]` «Puntuación total» de `/retos` es la suma de puntos de los eventos CTF; si se quieren los puntos generales del perfil, se añade un campo.
 
 ## Git
