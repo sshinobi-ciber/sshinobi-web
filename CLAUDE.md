@@ -200,9 +200,7 @@ Hecho:
 Falta, a cargo del dueño:
 
 - `[PENDIENTE]` Comprobar en GitHub que el workflow pasa en `main` y confirmar si Cloudflare despliega desde `main`.
-- `[REVISAR]` Frase de Yokoi Kenji en «Inspiraciones»: «más» lleva tilde, pero con el sentido de «pero» se escribe «mas».
 - `[PENDIENTE]` Mantener al día `src/content/retos.json` (números sin comillas y fechas `AAAA-MM-DD`; si no, falla el build).
-- `[PENDIENTE]` Opcional en `/retos`: `perfil.rangoClasico` en `retos.json` (por ejemplo, `"Script Kiddie"`). Sin él no se muestra el rango clásico.
 - `[PENDIENTE]` Correo profesional en `src/config/seguridad.ts` (hasta entonces `security.txt` no se despliega).
 - `[DECIDIR]` Canal de contacto en `src/config/contacto.ts` (ahora `placeholder`).
 - `[PENDIENTE]` Datos de `src/config/legal.ts`, revisión del gestor y después `indexable: true`.
@@ -215,8 +213,6 @@ Falta, a cargo del dueño:
   - R7: correo de `security.txt`;
   - R9–R11: configuración de Cloudflare, DNS y correo.
 - `[PENDIENTE]` Activar en GitHub *Dependabot alerts* y *security updates*.
-- `[REVISAR]` Textos de `/sobre-mi` marcados en `src/content/sobre-mi.ts`: niveles de idiomas, el enlace acortado de la guía (mejor la URL completa) y si la empresa de las prácticas lo supo.
-- `[REVISAR]` El enlace de Hack The Box en `site.ts` lleva `?utm_medium=copy_url`, un parámetro de seguimiento que se puede quitar.
 
 ## Git
 

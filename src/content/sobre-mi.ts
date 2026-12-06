@@ -94,10 +94,8 @@ export const recorrido = {
       parrafos: [
         'Estuve a punto de estudiar robótica industrial, pero elegí un doble grado en **Administración y Finanzas con Marketing y Publicidad**, en el Foro Europeo. Se hace en 3 años en lugar de 4.',
         'Vengo de una **empresa familiar**, Cereales Cambra, donde estoy desde pequeño y donde también he trabajado. Hice las prácticas finales en **una empresa en Irlanda**.',
-        // [REVISAR] Confirmar que la empresa de las prácticas lo supo (añadir "con su conocimiento").
         'Al terminar las prácticas hice una **revisión básica de seguridad** de la empresa donde las hice, de forma legítima y sin técnicas intrusivas. A raíz de ahí publiqué una **guía de buenas prácticas de ciberseguridad para empresas**: los ataques más comunes (SQLi, phishing, ransomware, contraseñas), cómo prevenirlos y el marco MITRE ATT&CK, con demostraciones hechas en un entorno de pruebas.',
       ],
-      /** [REVISAR] Es un enlace acortado (lnkd.in); mejor la URL completa de la publicación. */
       enlace: { texto: 'Leer la guía', href: 'https://lnkd.in/p/eXAeDBPp' },
     },
     {
@@ -167,7 +165,6 @@ export const loQueSeHacer = {
     },
     {
       titulo: 'Idiomas',
-      /** [REVISAR] niveles: ¿francés y euskera, los dos básico-medio? */
       lista: ['Castellano', 'Inglés (B2)', 'Francés (básico-medio)', 'Euskera (básico-medio)'],
     },
   ] satisfies Tarjeta[] as readonly Tarjeta[],
@@ -185,7 +182,6 @@ export const inspiraciones = {
   personas: [
     // Avatares en src/assets/inspiraciones/<id>.webp. Las comillas «» las pone la web.
     { id: 'mario-alonso-puig', nombre: 'Mario Alonso Puig', frase: '¿Qué es lo que hay y no vemos?' },
-    // [REVISAR] ¿«más» o «mas»? Con el sentido de «pero» se escribe sin tilde: «mas no sea siempre el mismo».
     { id: 'yokoi-kenji', nombre: 'Yokoi Kenji', frase: 'Sea usted mismo, más no sea siempre el mismo.' },
   ] satisfies Inspiracion[] as readonly Inspiracion[],
 };

@@ -191,3 +191,14 @@ Tomadas durante el trabajo:
 - **Los avatares son los logos que ha dado el dueño:** el de SSHinobi (`sshinobi-logo-avatar.png`, 400 × 400) y el de Hack The Box (`htb.webp`, 256 × 256), los dos convertidos a `.webp` de 384 px en `src/assets/retos/avatar.webp` y `hack-the-box.webp`. Astro los optimiza al tamaño del avatar (96 y 192 px).
 - **El de SSHinobi lleva 16 px de margen negro** para que el texto no toque el borde del círculo. **Al de Hack The Box se le quita parte del margen** (recorte central de 200 px) para que el cubo y el nombre se vean más grandes dentro del círculo. No se toca nada más de los logos.
 - El uso del logo de Hack The Box es decisión del dueño, que lo ha descargado y pedido ponerlo.
+
+## Revisiones cerradas por el dueño (6 de diciembre de 2026)
+
+El dueño da por cerradas estas revisiones. Se quitan sus comentarios `[REVISAR]` de `src/content/sobre-mi.ts` y sus pendientes de CLAUDE.md, para que ninguna revisión futura las vuelva a sacar:
+
+- **Prácticas:** el texto de la revisión básica de la empresa de las prácticas se queda como está. Zanjado.
+- **Enlace de la guía:** el enlace acortado `lnkd.in` funciona y lleva a la publicación, así que se queda.
+- **Idiomas:** francés y euskera siguen como «básico-medio» por ahora.
+- **Frase de Yokoi Kenji:** se queda tal como la puso el dueño, también «más» con tilde.
+- **/retos:** el rango del perfil de labs sigue en inglés (`Apprentice`), sin `rangoClasico`. El perfil de CTF va aparte, con sus puntos. `publicar: true` se mantiene.
+- **Enlace de Hack The Box en `site.ts`:** se quita `?utm_medium=copy_url`, un parámetro de seguimiento que no hace falta. El enlace lleva al mismo perfil.
