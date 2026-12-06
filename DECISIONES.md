@@ -135,3 +135,13 @@ Tomadas durante el trabajo:
 - **Marcado:** lista `<ul>` con un `<h3>` por nombre y la frase en `<blockquote>`. Las comillas «» las pone el componente, para que las frases se escriban siempre igual (los tests rechazan comillas en el texto).
 - **Terminal:** `inspiraciones.txt` solo existe si alguna está completa (nombre y frase), y solo muestra esas. Un archivo lleno de `[PENDIENTE]` no aporta nada en el terminal.
 - **Tu cambio de aficiones** (Snowboard, Pádel, Impresión 3D y Tenis) estaba sin guardar en `main`; va como primer commit de la rama, separado del resto.
+
+## Perfil de CTF en /retos (rama `retos-ctf`, 6 de diciembre de 2026)
+
+- **Los eventos CTF ya no llevan puntos.** Hack The Box no da esa cifra por evento, así que la columna y la «Puntuación total» (que era su suma) desaparecen.
+- **Nuevo bloque `perfilCtf` en `retos.json`**, porque los CTF van en otro perfil de HTB con sus propias resoluciones: pwns, puntos y CTF totales, la categoría más resuelta (nombre, flags y puntos) y hasta 3 categorías más jugadas (nombre y flags). Se copian tal cual; no se calculan.
+- **Los «Puntos en CTF»** de la tarjeta de cifras y del resumen de `/sobre-mi` pasan a ser `perfilCtf.puntos`. Así se cierra el `[DECIDIR]` de la puntuación total.
+- **En la página** va como sección nueva «03 · perfil ctf», entre las cifras y los eventos (que pasan a «04 · eventos»). La sección del perfil se llama ahora «Perfil de labs en Hack The Box», para distinguir los dos perfiles.
+- **Textos en español:** Pwns totales, Puntos totales, CTF jugados, Categoría más resuelta y Categorías más jugadas. «Pwns» y «flags» se dejan como en HTB.
+- **Terminal:** archivo nuevo `retos/perfil-ctf.txt`; `ctf.txt` lista los eventos sin puntos.
+- **Formato de los datos:** el `retos.json` que rellenaste traía los números entre comillas y las fechas como `21/10/2024`. Solo se ha cambiado el formato (números sin comillas y `2024-10-21`), sin tocar ningún valor.

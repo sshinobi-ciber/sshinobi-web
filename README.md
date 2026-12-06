@@ -34,7 +34,7 @@ npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/fa
 | `tests/blog/` | Borradores, orden, tiempo de lectura, fechas, RSS (y su escapado) y las fichas que recibe el terminal |
 | `tests/navegacion.test.ts` | Qué páginas salen en el menú según estén publicados `/retos` y el blog |
 | `tests/sitemap.test.ts` | Qué rutas quedan fuera del sitemap |
-| `tests/retos.test.ts` | Validación de `retos.json` (también el real), totales sin inventar y formatos |
+| `tests/retos.test.ts` | Validación de `retos.json` (también el real, con el perfil de CTF), totales sin inventar y formatos |
 | `tests/comprobar-csp.test.ts` | La comprobación de la CSP del build: qué cuenta como `<style>`, `style=""`, `on*=""` o `<script>` en línea y qué no (texto escapado, comentarios, scripts de datos) |
 | `tests/sobre-mi.test.ts` | `/sobre-mi`: perfiles visibles, tarjeta de retos solo con `publicar: true`, numeración de etapas, erratas en las etapas y en las inspiraciones y términos prohibidos |
 | `tests/negritas.test.ts` | El marcado `**negrita**` de los textos (y que falle si no se cierra) |
@@ -118,10 +118,16 @@ La página de contacto **valida** el valor contra esa lista cerrada: cualquier o
 
 Las cifras están en [`src/content/retos.json`](src/content/retos.json) y se editan a mano. **Solo cifras y nombres**: nunca pasos, pistas ni soluciones.
 
-- **`null` = dato pendiente**: se muestra `[PENDIENTE]`. Los totales (máquinas, challenges y puntos de CTF) se calculan solos, y solo si todos sus datos están rellenos. Si falta uno, el total sale como `[PENDIENTE]`; nunca se inventa una cifra.
+- **`null` = dato pendiente**: se muestra `[PENDIENTE]`. Los totales de máquinas y de challenges se calculan solos, y solo si todos sus datos están rellenos. Si falta uno, el total sale como `[PENDIENTE]`; nunca se inventa una cifra.
 - **`publicar`**: mientras sea `false`, `/retos` lleva `noindex` y no aparece en el menú, en el sitemap ni en `/sobre-mi` (tarjeta resumen y botón). Al poner `true`, aparece en los cuatro sitios sin tocar nada más.
 - **`actualizado`**: fecha de la última actualización, en formato `AAAA-MM-DD`.
-- Puedes añadir o quitar dificultades, categorías de challenges y eventos CTF. Cada evento lleva `nombre`, `fecha`, `puesto` y `puntos`.
+- **Números sin comillas** (`6`, no `"6"`) y **fechas como `AAAA-MM-DD`** (`2024-10-21`, no `21/10/2024`). Si no, el build falla.
+- Puedes añadir o quitar dificultades, categorías de challenges y eventos CTF. Cada evento lleva `nombre`, `fecha` y `puesto` (sin puntos: Hack The Box no los da por evento).
+- **`perfilCtf`**: el perfil de CTF de Hack The Box, que es otro perfil distinto del de labs y tiene sus propias resoluciones. Se copia tal cual de la web de HTB, no se calcula:
+  - `pwns` (Total Pwns), `puntos` (Total Points) y `ctfs` (Total CTFs);
+  - `categoriaMasResuelta` (Most Solved Category): `nombre`, `flags` y `puntos`;
+  - `categoriasMasJugadas` (Most Played Categories): hasta 3, con `nombre` y `flags`.
+  - Los «Puntos en CTF» de la tarjeta de cifras y del resumen de `/sobre-mi` son `perfilCtf.puntos`.
 - El enlace al perfil oficial es `perfiles.hackTheBox` en `src/config/site.ts` (el mismo que usa `/sobre-mi`).
 - Si algo está mal escrito (un número negativo, una fecha con otro formato…), el build falla y dice qué campo es. VS Code también avisa mientras editas, gracias a [`retos.schema.json`](src/content/retos.schema.json).
 - Los desplegables son `<details>`, un elemento nativo de HTML: funcionan con teclado y sin JavaScript.
@@ -234,7 +240,7 @@ Es una terminal «de verdad»: la información no sale de comandos informativos,
   - `inicio/situaciones.txt` enlaza cada situación con `/contacto?situacion=<id>`, con el id de la lista cerrada;
   - `contacto/canal.txt` muestra el canal activo y enlaza a `/contacto`;
   - la presentación está en `sobre-mi/`: `recorrido.txt` (las etapas, sin las marcas de negrita), `lo-que-se-hacer.txt`, `inspiraciones.txt` (solo las completas), `fuera-del-teclado.txt` y `codigo-de-honor.txt`;
-  - `retos/` solo aparece si `publicar` es `true`;
+  - `retos/` solo aparece si `publicar` es `true`, con `perfil.txt`, `cifras.txt`, `perfil-ctf.txt` y `ctf.txt`;
   - `blog/` solo aparece si hay entradas publicadas, con un `<slug>.txt` por entrada (título, resumen, fecha, lectura, etiquetas y enlace);
   - `sobre-mi/perfiles.txt` solo aparece si hay algún perfil configurado.
 - `open <página>` solo acepta las páginas del menú que están publicadas.
@@ -297,7 +303,7 @@ tests/             tests de la lógica pura (npm test)
 | `/` | Frase del día (barra fina), hero, situaciones, cómo trabajo y bloque corto «Hablemos» |
 | `/sobre-mi` | Presentación por etapas (recorrido en línea vertical), lo que sé hacer, inspiraciones, fuera del teclado, código de honor, «Dónde practico» (retos y perfiles, si los hay) y cierre hacia `/contacto` |
 | `/contacto` | Canal de contacto, qué contarme, qué pasa después y zona de trabajo |
-| `/retos` | Estadísticas de Hack The Box: perfil, máquinas, challenges y eventos CTF (oculta mientras `publicar` sea `false`) |
+| `/retos` | Estadísticas de Hack The Box: perfil de labs, máquinas, challenges, perfil de CTF y eventos CTF (oculta mientras `publicar` sea `false`) |
 | `/terminal` | Modo terminal: la web en forma de consola (fuera del sitemap) |
 | `/blog`, `/blog/<slug>`, `/blog/rss.xml` | Blog y su feed (solo existen si hay entradas publicadas) |
 | `/aviso-legal`, `/privacidad` | Borradores legales con `noindex` |

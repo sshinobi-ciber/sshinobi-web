@@ -117,7 +117,8 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
   - No se inventan datos, fechas ni cifras de la historia. No se menciona el COVID ni el nombre del restaurante de Irlanda.
 - `/contacto`: canal configurable, qué contarme, qué pasa después y zona (Pamplona y Navarra, presencial).
 - Las tarjetas de situación llevan a `/contacto?situacion=<id>`; el id se valida contra la lista cerrada de `inicio.ts`.
-- `/retos`: estadísticas de Hack The Box (perfil, máquinas por dificultad, challenges por categoría, eventos CTF, fecha de actualización y enlace al perfil oficial).
+- `/retos`: estadísticas de Hack The Box (perfil de labs, máquinas por dificultad, challenges por categoría, perfil de CTF, eventos CTF, fecha de actualización y enlace al perfil oficial).
+  - El perfil de CTF es otro perfil de HTB con sus propias resoluciones (`perfilCtf`: pwns, puntos y CTF totales, categoría más resuelta y las 3 más jugadas). Sus cifras se copian tal cual, no se calculan. Los eventos no llevan puntos.
   - **Solo cifras y nombres**: nunca pasos, pistas ni resoluciones de contenido activo.
   - `null` se muestra como `[PENDIENTE]`; un total solo se calcula si todos sus datos existen. No se inventan cifras.
   - Mientras `"publicar": false`, lleva `noindex` y no aparece en el menú, el sitemap ni `/sobre-mi` (tarjeta y botón).
@@ -195,7 +196,7 @@ En la rama `sobre-mi` (parte de `fase-2`), sin fusionar:
 
 Falta, a cargo del dueño:
 
-- `[PENDIENTE]` Rellenar `src/content/retos.json`, poner `perfiles.hackTheBox` en `site.ts` y cambiar `publicar` a `true`.
+- `[PENDIENTE]` Terminar `src/content/retos.json` (rama `retos-ctf`, ya con `publicar: true`): fecha de `actualizado`, flags y puntos de las categorías del perfil de CTF.
 - `[PENDIENTE]` URL de GitHub en `perfiles.github`.
 - `[PENDIENTE]` Correo profesional en `src/config/seguridad.ts` (hasta entonces `security.txt` no se despliega).
 - `[DECIDIR]` Canal de contacto en `src/config/contacto.ts` (ahora `placeholder`).
@@ -213,7 +214,6 @@ Falta, a cargo del dueño:
 - `[REVISAR]` Textos de `/sobre-mi` marcados en `src/content/sobre-mi.ts`: niveles de idiomas y el enlace acortado de la guía (mejor la URL completa).
 - `[DECIDIR]` Fusionar la rama `sobre-mi` después de revisarla.
 - `[PENDIENTE]` «Inspiraciones» de `/sobre-mi` (rama `inspiraciones`): la frase de Mario Alonso Puig, las otras 3 personas y los avatares en `src/assets/inspiraciones/`.
-- `[DECIDIR]` «Puntuación total» de `/retos` es la suma de puntos de los eventos CTF; si se quieren los puntos generales del perfil, se añade un campo.
 
 ## Git
 
