@@ -24,6 +24,8 @@ export const perfil = {
   titulo: 'Perfil de labs en Hack The Box',
   /** Pie del avatar: «<usuario> · Hack The Box». */
   plataforma: 'Hack The Box',
+  /** Lo que sale en el círculo de Hack The Box si no hay imagen (src/assets/retos/hack-the-box.*). */
+  plataformaIniciales: 'HTB',
   campos: {
     usuario: 'usuario',
     rango: 'rango',
