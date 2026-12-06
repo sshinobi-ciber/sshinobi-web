@@ -166,7 +166,7 @@ export const fueraDelTeclado = {
   titulo: 'Fuera del teclado',
   /** [PROVISIONAL] */
   texto: 'Cuando no estoy delante de un ordenador:',
-  aficiones: ['Snow', 'Pádel', 'Impresión 3D'],
+  aficiones: ['Snowboard', 'Pádel', 'Impresión 3D', 'Tenis'],
 };
 
 export const codigoHonor = {
