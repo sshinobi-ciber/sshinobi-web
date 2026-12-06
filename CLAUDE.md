@@ -176,7 +176,7 @@ Analítica, mascota o minijuego, talleres y bot de contacto. (El modo terminal y
 
 ## Estado actual (6 de diciembre de 2026)
 
-`main` está subido a GitHub. Rama local `ajustes-visuales` (sin subir ni fusionar): separaciones, línea de `/sobre-mi`, cifras y perfil de `/retos`, y comprobación de marcas en el build.
+Todo está fusionado en `main` y subido a GitHub, también los ajustes visuales (separaciones, línea de `/sobre-mi`, cifras y perfil de `/retos`, y comprobación de marcas en el build).
 
 Hecho:
 
@@ -193,7 +193,7 @@ Hecho:
   - R3: `manifest-src` a `'none'` y `connect-src` a `'self'` (primero fue `'none'`; se reabrió al propio dominio por Lighthouse);
   - R8: Dependabot.
 - `DECISIONES.md`: decisiones tomadas sin supervisión, con su motivo.
-- Lighthouse 12.8.2 y axe-core 4.14.1, en móvil y escritorio (medido de nuevo en `ajustes-visuales`):
+- Lighthouse 12.8.2 y axe-core 4.14.1, en móvil y escritorio (medido de nuevo tras los ajustes visuales):
   - 100 en las cuatro categorías en `/`, `/sobre-mi`, `/contacto` y `/retos`; `/terminal` da 99 en rendimiento en móvil (conocido);
   - axe sin infracciones, también con el terminal abierto.
 
