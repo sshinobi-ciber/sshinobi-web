@@ -12,6 +12,7 @@ import SEO, { type Props as SEOProps } from '../components/SEO.astro';
 import JsonLd from '../components/JsonLd.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import FraseDelDia from '../components/FraseDelDia.astro';
 import { site } from '../config/site';
 import { hayBlogPublicado } from '../lib/blog-coleccion';
 import { RUTA_RSS } from '../lib/blog';
@@ -47,6 +48,7 @@ const blogPublicado = await hayBlogPublicado();
     <a class="saltar" href="#contenido">Saltar al contenido</a>
     <Header />
     <main id="contenido" tabindex="-1">
+      <FraseDelDia />
       <slot />
     </main>
     <Footer />

@@ -107,7 +107,8 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 
 ## Páginas
 
-- `/`: frase del día (barra fina), hero, situaciones, cómo trabajo y bloque corto «Hablemos» que enlaza a `/contacto`.
+- Todas las páginas: frase del día (barra fina bajo la cabecera, `src/components/FraseDelDia.astro`, puesta en `BaseLayout`).
+- `/`: hero, situaciones, cómo trabajo y bloque corto «Hablemos» que enlaza a `/contacto`.
 - `/sobre-mi`: presentación contada por etapas. Los textos están en `src/content/sobre-mi.ts` y la lógica en `src/lib/sobre-mi.ts`, con tests.
   - Cabecera «Soy Ángel Ochoa y esto es SSHinobi.», con foto opcional (`src/assets/foto.jpg`; si no existe, no se pinta nada).
   - «Mi recorrido»: 5 etapas en una línea vertical (`<ol>`). Cada una lleva etiqueta `// 0N · etapa`, años, título, texto y, opcionalmente, enlace, tarjetas y cierre. `solapaConAnterior` añade la etiqueta «// en paralelo con la etapa N» bajo los años (2 y 3 se solapan en 2023).

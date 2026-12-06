@@ -213,3 +213,9 @@ El dueño da por cerradas estas revisiones. Se quitan sus comentarios `[REVISAR]
   - por debajo de 90rem y en /, las páginas legales y la 404, las capturas son iguales, salvo un ruido de 1/255 de las animaciones de scroll;
   - desde 1440 px solo cambia la zona de la cabecera.
 - **Resultados:** `npm test` (92), build con la CSP comprobada, axe sin infracciones y Lighthouse 100 en las cuatro categorías en /, /sobre-mi, /contacto y /retos, en móvil, escritorio y 1920.
+
+## Frase del día en todas las páginas (6 de diciembre de 2026)
+
+- A petición del dueño, la barra de la frase del día sale en todas las páginas, igual que en el inicio. Se incluyen /terminal, las legales y la 404, que también usan `BaseLayout`.
+- El componente pasa de `sections/inicio/` a `src/components/FraseDelDia.astro` y se pone una sola vez en `BaseLayout`, al principio del `<main>`. Los textos siguen en `src/content/inicio.ts` y `frases.json`.
+- **Resultados:** `npm test` (92), build con la CSP comprobada, axe sin infracciones y Lighthouse 100 en las cuatro categorías en /, /sobre-mi, /contacto y /retos, en móvil, escritorio y 1920.

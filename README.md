@@ -308,7 +308,8 @@ tests/             tests de la lógica pura (npm test)
 
 | URL | Contenido |
 | --- | --- |
-| `/` | Frase del día (barra fina), hero, situaciones, cómo trabajo y bloque corto «Hablemos» |
+| Todas | Frase del día (barra fina bajo la cabecera) |
+| `/` | Hero, situaciones, cómo trabajo y bloque corto «Hablemos» |
 | `/sobre-mi` | Presentación por etapas (recorrido en línea vertical), lo que sé hacer, inspiraciones, fuera del teclado, código de honor, «Dónde practico» (retos y perfiles, si los hay) y cierre hacia `/contacto` |
 | `/contacto` | Canal de contacto, qué contarme, qué pasa después y zona de trabajo |
 | `/retos` | Estadísticas de Hack The Box: perfil de labs, máquinas, challenges, perfil de CTF y eventos CTF (oculta mientras `publicar` sea `false`) |

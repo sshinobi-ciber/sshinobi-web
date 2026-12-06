@@ -1,12 +1,12 @@
 ---
 /**
- * «Frase del día»: barra fina y discreta bajo la cabecera de la portada.
+ * «Frase del día»: barra fina y discreta bajo la cabecera de todas las páginas (va en BaseLayout).
  * Se renderiza una frase en el build (para que haya contenido sin JavaScript)
  * y el script la cambia por la del día.
  */
-import frases from '../../../content/frases.json';
-import { fraseDelDia } from '../../../content/inicio';
-import { indiceDelDia } from '../../../lib/frase';
+import frases from '../content/frases.json';
+import { fraseDelDia } from '../content/inicio';
+import { indiceDelDia } from '../lib/frase';
 
 const fraseInicial = frases[indiceDelDia(new Date(), frases.length)] ?? '';
 ---
@@ -19,7 +19,7 @@ const fraseInicial = frases[indiceDelDia(new Date(), frases.length)] ?? '';
 </aside>
 
 <script>
-  import '../../../scripts/frase-del-dia';
+  import '../scripts/frase-del-dia';
 </script>
 
 <style>
