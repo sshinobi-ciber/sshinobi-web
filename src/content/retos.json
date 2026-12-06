@@ -27,14 +27,14 @@
     { "categoria": "Blockchain", "hechos": 0 }
   ],
   "perfilCtf": {
-    "pwns": "105",
-    "puntos": "74600",
-    "ctfs": "7",
-    "categoriaMasResuelta": { "nombre": "Forensics", "flags": "27", "puntos": "9625" },
+    "pwns": 105,
+    "puntos": 74600,
+    "ctfs": 7,
+    "categoriaMasResuelta": { "nombre": "Forensics", "flags": 27, "puntos": 9625 },
     "categoriasMasJugadas": [
-      { "nombre": "Forensics", "flags": "27" },
-      { "nombre": "Coding", "flags": "16" },
-      { "nombre": "Web", "flags": "11" }
+      { "nombre": "Forensics", "flags": 27 },
+      { "nombre": "Coding", "flags": 16 },
+      { "nombre": "Web", "flags": 11 }
     ]
   },
   "ctf": [
