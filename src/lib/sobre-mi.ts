@@ -3,7 +3,7 @@
  */
 import { tieneValor } from './pendiente.ts';
 import { trozos } from './negritas.ts';
-import type { Etapa } from '../content/sobre-mi.ts';
+import type { Etapa, Inspiracion } from '../content/sobre-mi.ts';
 
 export interface Perfil {
   readonly nombre: string;
@@ -76,6 +76,46 @@ export function problemasEtapas(etapas: readonly Etapa[]): string[] {
         problemas.push(`${donde}: ${(error as Error).message}`);
       }
     }
+  });
+  return problemas;
+}
+
+/**
+ * Iniciales para el avatar cuando no hay foto: las dos primeras palabras con mayúscula
+ * («Mario Alonso Puig» → «MA»). Sin nombre, cadena vacía (el círculo se queda vacío).
+ */
+export function iniciales(nombre: string | null): string {
+  if (nombre === null) return '';
+  return nombre
+    .trim()
+    .split(/\s+/)
+    .filter((p) => p !== '')
+    .slice(0, 2)
+    .map((p) => p.charAt(0).toLocaleUpperCase('es'))
+    .join('');
+}
+
+/** Las que tienen nombre y frase (el terminal solo enseña esas: no muestra huecos [PENDIENTE]). */
+export function inspiracionesCompletas(personas: readonly Inspiracion[]): { nombre: string; frase: string }[] {
+  return personas.flatMap((p) => (tieneValor(p.nombre) && tieneValor(p.frase) ? [{ nombre: p.nombre, frase: p.frase }] : []));
+}
+
+/**
+ * Comprueba las inspiraciones (vacío = correcto): ids válidos y únicos, como mucho 4,
+ * y frases sin comillas propias (las pone la web) ni texto vacío.
+ */
+export function problemasInspiraciones(personas: readonly Inspiracion[]): string[] {
+  const problemas: string[] = [];
+  if (personas.length > 4) problemas.push(`hay ${personas.length} inspiraciones y el hueco es para 4`);
+  const ids = new Set<string>();
+  personas.forEach((p, i) => {
+    const donde = `inspiración ${i + 1} (${p.id})`;
+    if (!ID.test(p.id)) problemas.push(`${donde}: id inválido`);
+    if (ids.has(p.id)) problemas.push(`${donde}: id repetido`);
+    ids.add(p.id);
+    if (p.nombre !== null && p.nombre.trim() === '') problemas.push(`${donde}: nombre vacío (usa null)`);
+    if (p.frase !== null && p.frase.trim() === '') problemas.push(`${donde}: frase vacía (usa null)`);
+    if (p.frase !== null && /^["«“']|["»”']$/.test(p.frase.trim())) problemas.push(`${donde}: la frase va sin comillas`);
   });
   return problemas;
 }

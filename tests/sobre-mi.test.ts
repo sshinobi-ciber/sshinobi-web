@@ -1,8 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { trozos } from '../src/lib/negritas.ts';
-import { etiquetaEtapa, etiquetaSolape, perfilesVisibles, practicaVisible, problemasEtapas } from '../src/lib/sobre-mi.ts';
-import { fueraDelTeclado, loQueSeHacer, recorrido, type Etapa } from '../src/content/sobre-mi.ts';
+import {
+  etiquetaEtapa,
+  etiquetaSolape,
+  iniciales,
+  inspiracionesCompletas,
+  perfilesVisibles,
+  practicaVisible,
+  problemasEtapas,
+  problemasInspiraciones,
+} from '../src/lib/sobre-mi.ts';
+import { fueraDelTeclado, inspiraciones, loQueSeHacer, recorrido, type Etapa, type Inspiracion } from '../src/content/sobre-mi.ts';
 
 const descripciones = { github: 'Código.', hackTheBox: 'Retos.' };
 
@@ -66,8 +75,41 @@ test('los textos reales de /sobre-mi están bien escritos', () => {
 });
 
 test('los textos de /sobre-mi no usan términos prohibidos (CLAUDE.md)', () => {
-  const todo = JSON.stringify({ recorrido, loQueSeHacer, fueraDelTeclado }).toLowerCase();
+  const todo = JSON.stringify({ recorrido, loQueSeHacer, inspiraciones, fueraDelTeclado }).toLowerCase();
   for (const prohibido of ['certificado', 'experto', 'auditor', 'consultoría', 'años de experiencia', 'gratis', 'covid']) {
     assert.ok(!todo.includes(prohibido), prohibido);
   }
+});
+
+test('iniciales toma las dos primeras palabras', () => {
+  assert.equal(iniciales('Mario Alonso Puig'), 'MA');
+  assert.equal(iniciales('  ángel  '), 'Á');
+  assert.equal(iniciales(null), '');
+});
+
+test('inspiracionesCompletas solo devuelve las que tienen nombre y frase', () => {
+  const personas: Inspiracion[] = [
+    { id: 'a', nombre: 'Ana', frase: 'Frase.' },
+    { id: 'b', nombre: 'Bea', frase: null },
+    { id: 'c', nombre: null, frase: 'Otra.' },
+    { id: 'd', nombre: 'Dani', frase: '  ' },
+  ];
+  assert.deepEqual(inspiracionesCompletas(personas), [{ nombre: 'Ana', frase: 'Frase.' }]);
+});
+
+test('problemasInspiraciones detecta erratas', () => {
+  const base: Inspiracion = { id: 'ana', nombre: 'Ana', frase: 'Frase.' };
+  assert.deepEqual(problemasInspiraciones([base]), []);
+  assert.equal(problemasInspiraciones([base, { ...base }]).length, 1, 'id repetido');
+  assert.equal(problemasInspiraciones([{ ...base, id: 'Con Espacios' }]).length, 1);
+  assert.equal(problemasInspiraciones([{ ...base, frase: '«Con comillas»' }]).length, 1);
+  assert.equal(problemasInspiraciones([{ ...base, nombre: ' ' }]).length, 1);
+  const cinco = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ ...base, id }));
+  assert.equal(problemasInspiraciones(cinco).length, 1, 'más de 4');
+});
+
+test('las inspiraciones reales están bien escritas y hay 4 huecos', () => {
+  assert.deepEqual(problemasInspiraciones(inspiraciones.personas), []);
+  assert.equal(inspiraciones.personas.length, 4);
+  assert.equal(inspiraciones.personas[0]?.nombre, 'Mario Alonso Puig');
 });

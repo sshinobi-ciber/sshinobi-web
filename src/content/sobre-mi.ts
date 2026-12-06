@@ -21,6 +21,18 @@ export interface Tarjeta {
   lista?: readonly string[];
 }
 
+export interface Inspiracion {
+  /**
+   * Identificador: minúsculas y guiones (se comprueba en los tests). También es el nombre del avatar:
+   * src/assets/inspiraciones/<id>.jpg (o .jpeg/.png/.webp). Si no hay foto, se muestran sus iniciales.
+   */
+  id: string;
+  /** null = [PENDIENTE]. */
+  nombre: string | null;
+  /** Frase suya, literal y sin comillas (las pone la web). null = [PENDIENTE]. */
+  frase: string | null;
+}
+
 export interface Etapa {
   /** Ancla de la etapa: minúsculas y guiones (se comprueba en los tests). */
   id: string;
@@ -161,8 +173,29 @@ export const loQueSeHacer = {
   ] satisfies Tarjeta[] as readonly Tarjeta[],
 };
 
+/**
+ * «Inspiraciones»: gente que me ha aportado algo a mi manera de pensar. Hueco para 4.
+ * Solo frases que hayan dicho de verdad (nada de frases atribuidas sin fuente): mejor [PENDIENTE] que inventada.
+ */
+export const inspiraciones = {
+  etiqueta: '03 · inspiraciones',
+  titulo: 'Inspiraciones',
+  /** [PROVISIONAL] */
+  entradilla: 'Gente que he ido encontrando por el camino y que me ha aportado algo a mi manera de pensar.',
+  personas: [
+    /** [PENDIENTE] frase literal de Mario Alonso Puig. */
+    { id: 'mario-alonso-puig', nombre: 'Mario Alonso Puig', frase: null },
+    /** [PENDIENTE] nombre y frase. */
+    { id: 'inspiracion-2', nombre: null, frase: null },
+    /** [PENDIENTE] nombre y frase. */
+    { id: 'inspiracion-3', nombre: null, frase: null },
+    /** [PENDIENTE] nombre y frase. */
+    { id: 'inspiracion-4', nombre: null, frase: null },
+  ] satisfies Inspiracion[] as readonly Inspiracion[],
+};
+
 export const fueraDelTeclado = {
-  etiqueta: '03 · fuera del teclado',
+  etiqueta: '04 · fuera del teclado',
   titulo: 'Fuera del teclado',
   /** [PROVISIONAL] */
   texto: 'Cuando no estoy delante de un ordenador:',
@@ -170,7 +203,7 @@ export const fueraDelTeclado = {
 };
 
 export const codigoHonor = {
-  etiqueta: '04 · código',
+  etiqueta: '05 · código',
   titulo: 'Código de honor',
   /** [PROVISIONAL] */
   principios: [
@@ -198,7 +231,7 @@ export const codigoHonor = {
  * y perfiles (solo los que tengan URL en src/config/site.ts). Si no hay nada, la sección no aparece.
  */
 export const perfiles = {
-  etiqueta: '05 · práctica',
+  etiqueta: '06 · práctica',
   titulo: 'Dónde practico',
   /** [PROVISIONAL] */
   entradilla: 'Por si quieres ver en qué ando.',
