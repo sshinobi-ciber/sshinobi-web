@@ -185,3 +185,9 @@ Tomadas durante el trabajo:
 - **Solo Mario Alonso Puig y Yokoi Kenji,** como pidió el dueño. Se quitan los dos huecos vacíos, así que `/sobre-mi` ya no muestra ningún `[PENDIENTE]`. El componente sigue admitiendo de 1 a 4, y el test ya no exige exactamente 4.
 - **Las frases van sin «»:** venían con comillas y la web ya las pone, así que el build habría fallado. El texto no se toca. La de Yokoi Kenji lleva «más» con tilde, que con el sentido de «pero» se escribe «mas»: queda como `[REVISAR]` para el dueño, porque la frase es suya y tiene que ser literal.
 - **Fotos recortadas en cuadrado, centradas en la cara y en `.webp`** (`src/assets/inspiraciones/<id>.webp`): la de Mario Alonso Puig (2000 × 1334, de cuerpo entero en un teatro) a 400 px y la de Yokoi Kenji (700 × 350) a 300 px, sin el logo de «Smart Speakers» que tenía en una esquina. Astro las vuelve a optimizar al tamaño del avatar. Las originales se borraron después: ya no hacían falta. Los derechos de las fotos son cosa del dueño.
+
+## Logos en el perfil de labs de /retos (6 de diciembre de 2026)
+
+- **Los avatares son los logos que ha dado el dueño:** el de SSHinobi (`sshinobi-logo-avatar.png`, 400 × 400) y el de Hack The Box (`htb.webp`, 256 × 256), los dos convertidos a `.webp` de 384 px en `src/assets/retos/avatar.webp` y `hack-the-box.webp`. Astro los optimiza al tamaño del avatar (96 y 192 px).
+- **El de SSHinobi lleva 16 px de margen negro** para que el texto no toque el borde del círculo. **Al de Hack The Box se le quita parte del margen** (recorte central de 200 px) para que el cubo y el nombre se vean más grandes dentro del círculo. No se toca nada más de los logos.
+- El uso del logo de Hack The Box es decisión del dueño, que lo ha descargado y pedido ponerlo.
