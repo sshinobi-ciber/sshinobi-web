@@ -202,3 +202,14 @@ El dueño da por cerradas estas revisiones. Se quitan sus comentarios `[REVISAR]
 - **Frase de Yokoi Kenji:** se queda tal como la puso el dueño, también «más» con tilde.
 - **/retos:** el rango del perfil de labs sigue en inglés (`Apprentice`), sin `rangoClasico`. El perfil de CTF va aparte, con sus puntos. `publicar: true` se mantiene.
 - **Enlace de Hack The Box en `site.ts`:** se quita `?utm_medium=copy_url`, un parámetro de seguimiento que no hace falta. El enlace lleva al mismo perfil.
+
+## Puntos de la cabecera en pantallas anchas (rama `fix-puntos-cabecera`, 6 de diciembre de 2026)
+
+- **Problema:** desde 90rem el fondo general pinta una rejilla de puntos fija (`body::before` en `global.css`), y `PageHeader.astro` dibujaba otra de 24 px en `.cabecera-pagina::before` que se mueve con la página. Al hacer scroll se cruzaban y parecía que los puntos se duplicaban.
+- **Arreglo:** igual que en el Hero. Desde 90rem, `.cabecera-pagina::before` deja solo el halo cian y quita sus puntos. Por debajo de 90rem no cambia nada, porque ahí no hay fondo general.
+- **Afecta a todas las páginas con `PageHeader`:** /contacto, /sobre-mi, /retos, /terminal y, cuando se publique, el blog. /terminal tenía el mismo problema y queda arreglada igual.
+- **No hay más rejillas duplicadas.** Solo `global.css`, `Hero.astro` y `PageHeader.astro` dibujan puntos (`radial-gradient` de 1 px en 24 px). Los otros degradados (`Canal`, `Hablemos`, `Recorrido`) son halos o líneas. Las páginas legales (`LegalLayout`) y la 404 no dibujan fondo propio.
+- **Comprobado** con capturas de antes y después a 390, 1280, 1439, 1440 y 1920 px, con scroll de 0, 300 y 900:
+  - por debajo de 90rem y en /, las páginas legales y la 404, las capturas son iguales, salvo un ruido de 1/255 de las animaciones de scroll;
+  - desde 1440 px solo cambia la zona de la cabecera.
+- **Resultados:** `npm test` (92), build con la CSP comprobada, axe sin infracciones y Lighthouse 100 en las cuatro categorías en /, /sobre-mi, /contacto y /retos, en móvil, escritorio y 1920.

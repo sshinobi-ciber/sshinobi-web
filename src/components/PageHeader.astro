@@ -40,6 +40,14 @@ const { etiqueta, titulo, entradilla } = Astro.props;
     mask-image: linear-gradient(to bottom, #000 40%, transparent);
   }
 
+  /* En pantallas anchas la rejilla de puntos la pone el fondo general
+     (fondo de pantallas anchas en styles/global.css): aquí se deja solo el halo, para no duplicarla. */
+  @media (min-width: 90rem) {
+    .cabecera-pagina::before {
+      background: radial-gradient(ellipse 50% 60% at 80% 20%, rgb(76 212 227 / 0.08), transparent 70%);
+    }
+  }
+
   .cabecera-pagina__etiqueta {
     margin-bottom: var(--e-3);
     font-size: var(--t-xs);
