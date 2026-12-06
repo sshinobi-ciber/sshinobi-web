@@ -171,3 +171,11 @@ Tomadas durante el trabajo:
 - **Comprobación de marcas.** También falla con `[DECIDIR]`, que en una página sería tan visible como `[REVISAR]`. Mira texto y atributos, y los corchetes escapados como entidades.
 - **Marcas quitadas:** solo el `[PENDIENTE]` del comentario de `perfiles` en `site.ts`, porque los dos perfiles ya tienen URL. Las demás siguen abiertas.
 - **Commits sin la línea `Co-Authored-By`,** porque CLAUDE.md pide commits de una línea sin cuerpo.
+
+### Segunda vuelta (tras la revisión del dueño)
+
+- **La línea más brillante tras el primer scroll.** En las capturas del dueño, toda la línea se veía más apagada al cargar y más brillante después de un solo giro de rueda. La causa probable es el escalado de pantalla de Windows (125 %, 150 %…): una línea de 1 px cae entre dos píxeles físicos y el navegador la pinta difuminada; al empezar el scroll pasa la animación a la GPU y la pinta ajustada al píxel, más nítida. Con DPR 1 (el navegador de pruebas) no se puede reproducir. Arreglo: `will-change: transform` en el carril y el relleno, para que tengan su propia capa desde el principio y se pinten siempre igual. **Queda por confirmar en la pantalla del dueño.**
+- **«Hack The Box» como «SSHinobi»:** misma letra y negrita; solo el punto va en gris. Cada nombre va entero en su línea (`white-space: nowrap`), así que en móvil se parte tras el punto y no dentro de «Hack The Box».
+- **Segundo avatar a la derecha** para Hack The Box (`src/assets/retos/hack-the-box.*`). Sin imagen, «HTB» (`perfil.plataformaIniciales` en `src/content/retos.ts`). No se ha descargado su logo: es una marca registrada y lo pone el dueño si puede usarlo.
+- **Desgloses independientes:** el mural ya no estira las cajas a la misma altura (`align-items: flex-start`), así que al abrir «Máquinas» solo crece esa caja. Cerradas siguen midiendo lo mismo, porque tienen el mismo contenido. No es un acordeón exclusivo: se pueden abrir las dos.
+- **Apertura suave solo con CSS:** `interpolate-size: allow-keywords` y una transición de `block-size` en `::details-content` (280 ms, tanto al abrir como al cerrar). Es una mejora progresiva: donde no hay soporte, el `<details>` se abre al momento como siempre. Con movimiento reducido, también al momento.

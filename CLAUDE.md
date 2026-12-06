@@ -120,9 +120,9 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - `/contacto`: canal configurable, qué contarme, qué pasa después y zona (Pamplona y Navarra, presencial).
 - Las tarjetas de situación llevan a `/contacto?situacion=<id>`; el id se valida contra la lista cerrada de `inicio.ts`.
 - `/retos`: estadísticas de Hack The Box (perfil de labs, máquinas por dificultad, challenges por categoría, perfil de CTF, eventos CTF, fecha de actualización y enlace al perfil oficial).
-  - Perfil de labs: avatar redondo opcional (`src/assets/retos/avatar.*`; sin foto, las iniciales) con «<usuario> · Hack The Box» y una ficha compacta. Lo principal es el sistema de XP (`rango` y `nivel`). `rangoClasico` es opcional: si tiene valor, sale en pequeño como «Rango clásico».
+  - Perfil de labs: «<usuario> · Hack The Box» (misma letra y negrita) entre dos avatares redondos opcionales, `src/assets/retos/avatar.*` y `src/assets/retos/hack-the-box.*` (sin foto, las iniciales y «HTB»), y una ficha compacta. Lo principal es el sistema de XP (`rango` y `nivel`). `rangoClasico` es opcional: si tiene valor, sale en pequeño como «Rango clásico».
   - «En números» lleva solo máquinas y challenges. Los puntos de CTF están en el perfil de CTF.
-  - Las cajas de cifras miden lo mismo, con el contenido centrado; de 1 a 8 se reparten solas (`columnasMural`). Los totales tienen recuento animado (`Contador.astro`): CSS con `@property` y un script propio que solo pone clases. El número real está siempre en el HTML y, sin soporte o con movimiento reducido, se ve el valor final.
+  - Las cajas de cifras miden lo mismo, con el contenido centrado; de 1 a 8 se reparten solas (`columnasMural`). Al abrir un desglose solo crece su caja, con una apertura suave solo con CSS (`::details-content`). Los totales tienen recuento animado (`Contador.astro`): CSS con `@property` y un script propio que solo pone clases. El número real está siempre en el HTML y, sin soporte o con movimiento reducido, se ve el valor final.
   - El perfil de CTF es otro perfil de HTB con sus propias resoluciones (`perfilCtf`: pwns, puntos y CTF totales, categoría más resuelta y las 3 más jugadas). Sus cifras se copian tal cual, no se calculan. Los eventos no llevan puntos.
   - **Solo cifras y nombres**: nunca pasos, pistas ni resoluciones de contenido activo.
   - `null` se muestra como `[PENDIENTE]`; un total solo se calcula si todos sus datos existen. No se inventan cifras.
@@ -202,7 +202,7 @@ Falta, a cargo del dueño:
 - `[PENDIENTE]` Comprobar en GitHub que el workflow pasa en `main` y confirmar si Cloudflare despliega desde `main`.
 - `[PENDIENTE]` «Inspiraciones» de `/sobre-mi`: la frase literal de Mario Alonso Puig, las otras 3 personas y los avatares en `src/assets/inspiraciones/`. Ahora se ven como `[PENDIENTE]`.
 - `[PENDIENTE]` Mantener al día `src/content/retos.json` (números sin comillas y fechas `AAAA-MM-DD`; si no, falla el build).
-- `[PENDIENTE]` Opcional en `/retos`: el avatar (`src/assets/retos/avatar.jpg`) y `perfil.rangoClasico` en `retos.json` (por ejemplo, `"Script Kiddie"`). Sin ellos salen las iniciales y no se muestra el rango clásico.
+- `[PENDIENTE]` Opcional en `/retos`: los avatares (`src/assets/retos/avatar.jpg` y `hack-the-box.jpg`) y `perfil.rangoClasico` en `retos.json` (por ejemplo, `"Script Kiddie"`). Sin ellos salen las iniciales y no se muestra el rango clásico.
 - `[PENDIENTE]` Correo profesional en `src/config/seguridad.ts` (hasta entonces `security.txt` no se despliega).
 - `[DECIDIR]` Canal de contacto en `src/config/contacto.ts` (ahora `placeholder`).
 - `[PENDIENTE]` Datos de `src/config/legal.ts`, revisión del gestor y después `indexable: true`.
