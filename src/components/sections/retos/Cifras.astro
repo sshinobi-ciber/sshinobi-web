@@ -1,7 +1,7 @@
 ---
 /**
  * Mural de cifras: máquinas (desglose por dificultad), challenges (por categoría)
- * y puntuación total en CTF. Los desglose son <details>/<summary>: desplegables
+ * y puntos del perfil de CTF (perfilCtf.puntos, el total que da Hack The Box). Los desglose son <details>/<summary>: desplegables
  * nativos, accesibles por teclado y sin JavaScript.
  * Un total solo aparece si todos sus datos están rellenos; si no, [PENDIENTE].
  */
@@ -62,9 +62,9 @@ const cifra = (n: number | null) => (n === null ? null : numero(n));
     <li class="cifra">
       <h3 class="cifra__titulo mono">{textos.ctf.titulo}</h3>
       <p class="cifra__valor">
-        <Dato valor={cifra(totales.puntosCtf)} nombre="puntuación total en CTF" />
+        <Dato valor={cifra(retos.perfilCtf.puntos)} nombre="puntos en CTF" />
       </p>
-      <a class="cifra__enlace" href="#ctf">{textos.ctf.enlace}</a>
+      <a class="cifra__enlace" href="#perfil-ctf">{textos.ctf.enlace}</a>
     </li>
   </ul>
 </Section>

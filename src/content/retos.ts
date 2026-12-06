@@ -7,7 +7,7 @@ export const seo = {
   titulo: 'Retos',
   /** [PROVISIONAL] */
   descripcion:
-    'Mis estadísticas de práctica en Hack The Box: máquinas, challenges y eventos CTF. Solo cifras, sin soluciones.',
+    'Mis estadísticas de práctica en Hack The Box: máquinas, challenges, perfil de CTF y eventos. Solo cifras, sin soluciones.',
 };
 
 export const cabecera = {
@@ -21,7 +21,7 @@ export const cabecera = {
 
 export const perfil = {
   etiqueta: '01 · perfil',
-  titulo: 'Perfil en Hack The Box',
+  titulo: 'Perfil de labs en Hack The Box',
   campos: {
     usuario: 'usuario',
     rango: 'rango',
@@ -46,21 +46,39 @@ export const cifras = {
   },
   ctf: {
     titulo: 'Puntos en CTF',
-    enlace: 'Ver eventos',
+    enlace: 'Ver perfil de CTF',
+  },
+};
+
+/** Perfil de CTF de Hack The Box: es otro perfil, con sus propias resoluciones. */
+export const perfilCtf = {
+  etiqueta: '03 · perfil ctf',
+  titulo: 'Perfil de CTF',
+  /** [PROVISIONAL] */
+  entradilla: 'Los CTF van en otro perfil de Hack The Box, con sus propias resoluciones: estas cifras no están en las de arriba.',
+  totales: {
+    pwns: 'Pwns totales',
+    puntos: 'Puntos totales',
+    ctfs: 'CTF jugados',
+  },
+  masResuelta: 'Categoría más resuelta',
+  masJugadas: 'Categorías más jugadas',
+  campos: {
+    categoria: 'categoría',
+    flags: 'flags',
+    puntos: 'puntos',
   },
 };
 
 export const ctf = {
-  etiqueta: '03 · ctf',
+  etiqueta: '04 · eventos',
   titulo: 'Eventos CTF',
   columnas: {
     nombre: 'Evento',
     fecha: 'Fecha',
     puesto: 'Puesto',
-    puntos: 'Puntos',
   },
   /** Nombre de la caja desplazable de la tabla (lectores de pantalla). */
   tabla: 'Tabla de eventos CTF',
-  total: 'Puntuación total',
   vacio: 'Todavía no hay eventos apuntados.',
 };

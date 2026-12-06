@@ -1,0 +1,176 @@
+---
+/**
+ * Perfil de CTF de Hack The Box: es otro perfil, distinto del de labs, con sus propias resoluciones.
+ * Totales (pwns, puntos y CTF jugados), categoría más resuelta y las 3 categorías más jugadas.
+ * Datos en src/content/retos.json (perfilCtf); null → [PENDIENTE].
+ */
+import Section from '../../Section.astro';
+import Dato from '../../Dato.astro';
+import { perfilCtf as textos } from '../../../content/retos';
+import { retos, numero } from '../../../lib/retos';
+
+const p = retos.perfilCtf;
+const cifra = (n: number | null) => (n === null ? null : numero(n));
+const totales = [
+  { titulo: textos.totales.pwns, valor: p.pwns },
+  { titulo: textos.totales.puntos, valor: p.puntos },
+  { titulo: textos.totales.ctfs, valor: p.ctfs },
+];
+---
+
+<Section id="perfil-ctf" etiqueta={textos.etiqueta} titulo={textos.titulo} entradilla={textos.entradilla}>
+  <div class="perfil-ctf">
+    <dl class="totales-ctf">
+      {
+        totales.map((t) => (
+          <div class="total-ctf">
+            <dt class="total-ctf__titulo mono">{t.titulo}</dt>
+            <dd class="total-ctf__valor">
+              <Dato valor={cifra(t.valor)} nombre={t.titulo.toLowerCase()} />
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <div class="categorias-ctf">
+      <div class="caja-ctf">
+        <h3 class="caja-ctf__titulo mono">{textos.masResuelta}</h3>
+        <p class="caja-ctf__nombre">
+          <Dato valor={p.categoriaMasResuelta.nombre} nombre={textos.campos.categoria} />
+        </p>
+        <dl class="caja-ctf__datos mono">
+          <div class="fila-ctf">
+            <dt>{textos.campos.flags}</dt>
+            <dd><Dato valor={cifra(p.categoriaMasResuelta.flags)} nombre={textos.campos.flags} /></dd>
+          </div>
+          <div class="fila-ctf">
+            <dt>{textos.campos.puntos}</dt>
+            <dd><Dato valor={cifra(p.categoriaMasResuelta.puntos)} nombre={textos.campos.puntos} /></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="caja-ctf">
+        <h3 class="caja-ctf__titulo mono">{textos.masJugadas}</h3>
+        <ol class="caja-ctf__lista">
+          {
+            p.categoriasMasJugadas.map((c) => (
+              <li class="fila-ctf">
+                <span class="fila-ctf__nombre">
+                  <Dato valor={c.nombre} nombre={textos.campos.categoria} />
+                </span>
+                <span class="mono">
+                  <Dato valor={cifra(c.flags)} nombre={textos.campos.flags} /> {textos.campos.flags}
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .perfil-ctf {
+    display: grid;
+    gap: var(--e-4);
+  }
+
+  .totales-ctf,
+  .categorias-ctf {
+    display: grid;
+    gap: var(--e-4);
+  }
+
+  .total-ctf,
+  .caja-ctf {
+    display: grid;
+    align-content: start;
+    gap: var(--e-2);
+    padding: var(--e-5);
+    background: var(--c-superficie);
+    border: var(--linea);
+    border-radius: var(--radio);
+  }
+
+  .total-ctf__titulo,
+  .caja-ctf__titulo {
+    font-size: var(--t-xs);
+    font-weight: 400;
+    color: var(--c-acento);
+    letter-spacing: 0.04em;
+  }
+
+  .total-ctf__valor {
+    margin: 0;
+    font-size: var(--t-2xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .total-ctf__valor :global(.pendiente) {
+    font-size: var(--t-base);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .caja-ctf__nombre {
+    font-size: var(--t-lg);
+    font-weight: 600;
+  }
+
+  .caja-ctf__datos,
+  .caja-ctf__lista {
+    font-size: var(--t-sm);
+  }
+
+  .caja-ctf__lista {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fila-ctf {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--e-3);
+    padding-block: var(--e-1);
+    border-bottom: 1px dashed var(--c-borde);
+  }
+
+  .fila-ctf:last-child {
+    border-bottom: 0;
+  }
+
+  .fila-ctf dt {
+    color: var(--c-texto-2);
+  }
+
+  .fila-ctf dd {
+    margin: 0;
+  }
+
+  .fila-ctf__nombre {
+    font-weight: 600;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .caja-ctf__lista .mono {
+    flex: none;
+    color: var(--c-texto-2);
+  }
+
+  @media (min-width: 48rem) {
+    .totales-ctf {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .categorias-ctf {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

@@ -1,15 +1,14 @@
 ---
 /**
- * Tabla de eventos CTF: nombre, fecha, puesto y puntos, con la puntuación total al pie.
+ * Tabla de eventos CTF: nombre, fecha y puesto. Los puntos totales están en el perfil de CTF (PerfilCtf.astro).
  * En móvil la tabla se desplaza en horizontal dentro de su caja (enfocable con teclado).
  */
 import Section from '../../Section.astro';
 import Dato from '../../Dato.astro';
 import { ctf as textos } from '../../../content/retos';
-import { retos, totales, numero, fechaLarga } from '../../../lib/retos';
+import { retos, numero, fechaLarga } from '../../../lib/retos';
 
 const eventos = retos.ctf;
-const cifra = (n: number | null) => (n === null ? null : numero(n));
 ---
 
 <Section id="ctf" etiqueta={textos.etiqueta} titulo={textos.titulo}>
@@ -24,7 +23,6 @@ const cifra = (n: number | null) => (n === null ? null : numero(n));
               <th scope="col">{textos.columnas.nombre}</th>
               <th scope="col">{textos.columnas.fecha}</th>
               <th scope="col" class="num">{textos.columnas.puesto}</th>
-              <th scope="col" class="num">{textos.columnas.puntos}</th>
             </tr>
           </thead>
           <tbody>
@@ -35,20 +33,9 @@ const cifra = (n: number | null) => (n === null ? null : numero(n));
                 </th>
                 <td>{e.fecha ? <time datetime={e.fecha}>{fechaLarga(e.fecha)}</time> : <Dato valor={null} nombre="fecha" />}</td>
                 <td class="num">{e.puesto !== null ? `${numero(e.puesto)}.º` : <Dato valor={null} nombre="puesto" />}</td>
-                <td class="num">
-                  <Dato valor={cifra(e.puntos)} nombre="puntos" />
-                </td>
               </tr>
             ))}
           </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row" colspan="3">{textos.total}</th>
-              <td class="num">
-                <Dato valor={cifra(totales.puntosCtf)} nombre="puntuación total" />
-              </td>
-            </tr>
-          </tfoot>
         </table>
       </div>
     )
@@ -65,7 +52,7 @@ const cifra = (n: number | null) => (n === null ? null : numero(n));
 
   table {
     width: 100%;
-    min-width: 34rem;
+    min-width: 30rem;
     border-collapse: collapse;
     font-size: var(--t-sm);
   }
@@ -98,15 +85,8 @@ const cifra = (n: number | null) => (n === null ? null : numero(n));
     font-variant-numeric: tabular-nums;
   }
 
-  tfoot th,
-  tfoot td {
+  tbody tr:last-child > * {
     border-bottom: 0;
-    font-weight: 700;
-    color: var(--c-texto);
-  }
-
-  tfoot td {
-    color: var(--c-acento);
   }
 
   .ctf-vacio {
