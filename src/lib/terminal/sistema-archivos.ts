@@ -94,8 +94,8 @@ export function rutaTexto(segmentos: readonly string[]): string {
 
 export interface FuentesRetos {
   datos: Retos;
-  totales: { maquinas: number | null; challenges: number | null; puntosCtf: number | null };
-  textos: Pick<typeof TextosRetos, 'cabecera' | 'perfil' | 'cifras' | 'ctf'>;
+  totales: { maquinas: number | null; challenges: number | null };
+  textos: Pick<typeof TextosRetos, 'cabecera' | 'perfil' | 'cifras' | 'perfilCtf' | 'ctf'>;
   /** URL del perfil oficial (site.perfiles.hackTheBox). */
   enlacePerfil: string | null;
   formato: { fecha: (iso: string) => string; numero: (n: number) => string };
@@ -280,7 +280,25 @@ function carpetaRetos(r: FuentesRetos, nombres: FuentesSistema['terminal']['arch
         titulo(`## ${textos.cifras.challenges.titulo}: ${n(totales.challenges)}`),
         ...datos.challenges.map((c) => texto(`- ${c.categoria}: ${n(c.hechos)}`)),
         vacia(),
-        titulo(`## ${textos.cifras.ctf.titulo}: ${n(totales.puntosCtf)}`),
+        titulo(`## ${textos.cifras.ctf.titulo}: ${n(datos.perfilCtf.puntos)}`),
+      ]),
+    ],
+    [
+      nombres.perfilCtf,
+      archivo([
+        ...cabecera(textos.perfilCtf.titulo),
+        texto(textos.perfilCtf.entradilla),
+        vacia(),
+        texto(`${textos.perfilCtf.totales.pwns}: ${n(datos.perfilCtf.pwns)}`),
+        texto(`${textos.perfilCtf.totales.puntos}: ${n(datos.perfilCtf.puntos)}`),
+        texto(`${textos.perfilCtf.totales.ctfs}: ${n(datos.perfilCtf.ctfs)}`),
+        vacia(),
+        titulo(`## ${textos.perfilCtf.masResuelta}: ${valor(datos.perfilCtf.categoriaMasResuelta.nombre)}`),
+        texto(`${textos.perfilCtf.campos.flags}: ${n(datos.perfilCtf.categoriaMasResuelta.flags)}`),
+        texto(`${textos.perfilCtf.campos.puntos}: ${n(datos.perfilCtf.categoriaMasResuelta.puntos)}`),
+        vacia(),
+        titulo(`## ${textos.perfilCtf.masJugadas}`),
+        ...datos.perfilCtf.categoriasMasJugadas.map((c, i) => texto(`${i + 1}. ${valor(c.nombre)} · ${n(c.flags)} ${textos.perfilCtf.campos.flags}`)),
       ]),
     ],
     [
@@ -295,10 +313,7 @@ function carpetaRetos(r: FuentesRetos, nombres: FuentesSistema['terminal']['arch
                 titulo(`## ${valor(e.nombre)}`),
                 texto(`${textos.ctf.columnas.fecha.toLowerCase()}: ${e.fecha ? formato.fecha(e.fecha) : PENDIENTE}`),
                 texto(`${textos.ctf.columnas.puesto.toLowerCase()}: ${n(e.puesto)}`),
-                texto(`${textos.ctf.columnas.puntos.toLowerCase()}: ${n(e.puntos)}`),
               ]),
-              vacia(),
-              titulo(`${textos.ctf.total}: ${n(totales.puntosCtf)}`),
             ]),
       ]),
     ],

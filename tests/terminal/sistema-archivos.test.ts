@@ -55,6 +55,24 @@ test('los datos que faltan salen como [PENDIENTE] y un total incompleto no se in
   assert.ok(textos.includes('## Challenges: 2'));
 });
 
+test('perfil-ctf.txt muestra el perfil de CTF y ctf.txt ya no lleva puntos', () => {
+  const evento = { nombre: 'Evento', fecha: '2026-01-02', puesto: 7 };
+  const raiz = construirSistema(fuentes({ retos: { ...retosDePrueba, datos: { ...retosDePrueba.datos, ctf: [evento] } } }));
+  const perfil = buscar(raiz, ['retos', 'perfil-ctf.txt']);
+  assert.ok(perfil?.tipo === 'archivo');
+  const textos = perfil.lineas.flatMap((l) => ('texto' in l ? [l.texto] : []));
+  assert.ok(textos.includes('Pwns totales: 4'));
+  assert.ok(textos.includes('Puntos totales: [PENDIENTE]'));
+  assert.ok(textos.includes('## Categoría más resuelta: Web'));
+  assert.ok(textos.includes('1. Web · 3 flags'));
+  assert.ok(textos.includes('2. [PENDIENTE] · [PENDIENTE] flags'));
+  const ctf = buscar(raiz, ['retos', 'ctf.txt']);
+  assert.ok(ctf?.tipo === 'archivo');
+  const lineas = ctf.lineas.flatMap((l) => ('texto' in l ? [l.texto] : []));
+  assert.ok(lineas.includes('puesto: 7'));
+  assert.ok(lineas.every((t) => !t.toLowerCase().includes('puntos')));
+});
+
 test('perfiles.txt solo existe si hay algún perfil', () => {
   assert.equal(buscar(construirSistema(fuentes()), ['sobre-mi', 'perfiles.txt']), null);
   const raiz = construirSistema(fuentes({ perfiles: { github: 'https://github.com/prueba', hackTheBox: null } }));

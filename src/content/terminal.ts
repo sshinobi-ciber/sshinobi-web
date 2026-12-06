@@ -191,6 +191,7 @@ export const archivos = {
   retos: {
     perfil: 'perfil.txt',
     cifras: 'cifras.txt',
+    perfilCtf: 'perfil-ctf.txt',
     ctf: 'ctf.txt',
   },
 };
