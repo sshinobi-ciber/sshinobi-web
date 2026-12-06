@@ -45,8 +45,8 @@ export const site = {
 
   /** Perfiles públicos: solo se muestran los que tengan valor. [PENDIENTE] */
   perfiles: {
-    github: null,
-    hackTheBox: null,
+    github: 'https://github.com/sshinobi-ciber',
+    hackTheBox: 'https://profile.hackthebox.com/profile/019efe2a-530b-7180-b556-f65c06edd502?utm_medium=copy_url',
   } satisfies Perfiles as Perfiles,
 
   /**
