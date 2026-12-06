@@ -1,32 +1,36 @@
 {
   "$schema": "./retos.schema.json",
-  "publicar": false,
+  "publicar": true,
   "fuente": "manual",
   "actualizado": null,
   "perfil": {
-    "usuario": null,
-    "rango": null,
-    "nivel": null
+    "usuario": "SSHinobi",
+    "rango": "Apprentice",
+    "nivel": "21"
   },
   "maquinas": [
-    { "dificultad": "Easy", "hechas": null },
-    { "dificultad": "Medium", "hechas": null },
-    { "dificultad": "Hard", "hechas": null },
-    { "dificultad": "Insane", "hechas": null }
+    { "dificultad": "Easy", "hechas": 6 },
+    { "dificultad": "Medium", "hechas": 0 },
+    { "dificultad": "Hard", "hechas": 0 },
+    { "dificultad": "Insane", "hechas": 0 }
   ],
   "challenges": [
-    { "categoria": "Web", "hechos": null },
-    { "categoria": "Crypto", "hechos": null },
-    { "categoria": "Reversing", "hechos": null },
-    { "categoria": "Pwn", "hechos": null },
-    { "categoria": "Forensics", "hechos": null },
-    { "categoria": "Misc", "hechos": null },
-    { "categoria": "Mobile", "hechos": null },
-    { "categoria": "OSINT", "hechos": null },
-    { "categoria": "Hardware", "hechos": null },
-    { "categoria": "Blockchain", "hechos": null }
+    { "categoria": "Web", "hechos": 5 },
+    { "categoria": "Crypto", "hechos": 1 },
+    { "categoria": "Reversing", "hechos": 1 },
+    { "categoria": "Pwn", "hechos": 0 },
+    { "categoria": "Forensics", "hechos": 2 },
+    { "categoria": "Misc", "hechos": 2 },
+    { "categoria": "Mobile", "hechos": 1 },
+    { "categoria": "OSINT", "hechos": 0 },
+    { "categoria": "Hardware", "hechos": 3 },
+    { "categoria": "Blockchain", "hechos": 0 }
   ],
   "ctf": [
-    { "nombre": null, "fecha": null, "puesto": null, "puntos": null }
+    { "nombre": "Hack The Boo Practice 2024", "fecha": "2024-10-21", "puesto": 346, "puntos": null },
+    { "nombre": "Hack The Boo Competition 2024", "fecha": "2024-10-24", "puesto": 306, "puntos": null },
+    { "nombre": "Hack The Boo Practice 2025", "fecha": "2023-10-23", "puesto": 55, "puntos": null },
+    { "nombre": "Hack The Boo Competition 2025", "fecha": "2023-10-24", "puesto": 122, "puntos": null },
+    { "nombre": "Cyber Apocalypse CTF 2026: The Salt Crown", "fecha": "2026-07-24", "puesto": 91, "puntos": null }
   ]
 }
