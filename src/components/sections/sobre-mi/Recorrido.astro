@@ -155,7 +155,16 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
     background: var(--c-linea);
     border: 1px solid var(--c-linea);
     border-radius: 50%;
-    box-shadow: var(--sin-halo);
+  }
+
+  /* Halo de la etapa actual: capa propia, invisible por defecto (sin efecto, ningún nodo brilla). */
+  .etapa__punto::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    box-shadow: var(--halo);
+    opacity: 0;
   }
 
   .recorrido {
@@ -164,7 +173,6 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
       en la línea y en los nodos. Valor fijo para no depender de color-mix().
     */
     --c-linea: #40adb9;
-    --sin-halo: 0 0 0 0 rgb(76 212 227 / 0), 0 0 0 0 rgb(76 212 227 / 0);
     --halo: 0 0 0 3px rgb(76 212 227 / 0.12), 0 0 8px 0 rgb(76 212 227 / 0.25);
   }
 
@@ -310,17 +318,38 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
         animation-timeline: --recorrido;
       }
 
+      /*
+        --etapa: el inicio de la ventana sube el hueco entre etapas (--e-8) sobre el centro, así
+        que el 100 % llega justo cuando el nodo de la etapa siguiente cruza el centro.
+      */
       .etapa {
         view-timeline-name: --etapa;
         view-timeline-axis: block;
-        view-timeline-inset: 50% 50%;
+        view-timeline-inset: calc(50% - var(--e-8)) 50%;
       }
 
+      /* --nodo: el propio nodo, desde que cruza el centro hasta el 20 % superior de la pantalla. */
       .etapa__punto {
+        view-timeline-name: --nodo;
+        view-timeline-axis: block;
+        view-timeline-inset: 20% 50%;
         animation-name: nodo-enciende;
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: --etapa;
+      }
+
+      /*
+        El halo necesita las dos condiciones a la vez, y opacity × filter: opacity() se multiplican:
+        - halo-actual (opacity): solo mientras su etapa es la actual;
+        - halo-salida (filter): se apaga al subir el nodo hacia el borde superior. Sin esto, el nodo
+          de una etapa larga (la 2) salía de la pantalla todavía brillando y parecía no apagarse nunca.
+      */
+      .etapa__punto::before {
+        animation-name: halo-actual, halo-salida;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --etapa, --nodo;
       }
     }
   }
@@ -339,28 +368,41 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
     }
   }
 
-  /*
-    Antes de su etapa: apagado (gris). Al llegar: se enciende con un halo suave, que se
-    mantiene mientras es la etapa actual y se apaga al pasarla; el nodo sigue encendido.
-  */
+  /* Antes de su etapa: apagado (gris). Al llegar al centro se enciende y ya no se apaga. */
   @keyframes nodo-enciende {
     0% {
       background: var(--c-fondo);
       border-color: var(--c-borde-fuerte);
-      box-shadow: var(--sin-halo);
     }
 
-    6%,
-    90% {
-      background: var(--c-linea);
-      border-color: var(--c-linea);
-      box-shadow: var(--halo);
-    }
-
+    4%,
     100% {
       background: var(--c-linea);
       border-color: var(--c-linea);
-      box-shadow: var(--sin-halo);
+    }
+  }
+
+  /* Halo mientras la etapa es la actual: se apaga cuando el nodo siguiente cruza el centro. */
+  @keyframes halo-actual {
+    0%,
+    100% {
+      opacity: 0;
+    }
+
+    4%,
+    96% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes halo-salida {
+    0%,
+    60% {
+      filter: opacity(1);
+    }
+
+    100% {
+      filter: opacity(0);
     }
   }
 
