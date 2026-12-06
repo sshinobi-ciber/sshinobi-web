@@ -62,6 +62,9 @@ const enTerminal = esActual('/terminal');
 
 <script>
   import '../scripts/terminal/abrir';
+  // Puerta de la malla de los laterales (src/components/Malla.astro). Va aquí, en el script que
+  // ya carga cada página, para no añadir peticiones al arranque.
+  import '../scripts/malla/iniciar';
 
   // Cierra el menú móvil al elegir un enlace (mejora progresiva: sin JS sigue funcionando).
   const menu = document.querySelector<HTMLDetailsElement>('[data-menu-movil]');
