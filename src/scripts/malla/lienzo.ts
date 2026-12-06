@@ -1,27 +1,31 @@
 /**
  * Malla de los laterales: lienzos, eventos y bucle (la lógica pura está en src/lib/malla.ts).
  *
- * Rendimiento:
- * - el bucle (requestAnimationFrame) solo corre mientras algo se mueve; con el ratón quieto o
- *   fuera de los márgenes, en cuanto todo llega al reposo, se para y no consume nada;
- * - se pausa con la pestaña oculta y con el terminal abierto (un <dialog> modal);
- * - listeners pasivos y nuevo cálculo de la malla al cambiar el tamaño, con espera (debounce);
- * - resolución limitada a devicePixelRatio 2.
- *
- * Nitidez: el tamaño interno del lienzo sale de `devicePixelContentBoxSize` cuando el navegador
- * lo da (píxeles físicos exactos, también con el escalado de Windows al 125 % o 150 %), así el
- * lienzo no se reescala al pintarse. Sin él, se redondea ancho × devicePixelRatio.
- *
- * Con `prefers-reduced-motion: reduce` se pinta la red una vez, quieta, sin seguir al ratón.
+ * - La red es una baldosa vertical que se repite sin costuras y se desplaza con el scroll más
+ *   despacio que la página (paralaje): parece que está al fondo y la web flota encima.
+ * - Rendimiento: el bucle (requestAnimationFrame) solo corre mientras hay scroll o algo se
+ *   mueve; quieto, se para y no consume nada. En cada fotograma solo se procesan los nodos
+ *   cercanos al cursor o que aún se mueven, y solo se dibujan los visibles. Los eventos de
+ *   scroll y ratón son pasivos y solo guardan valores: dentro del bucle no se lee el layout.
+ * - Se pausa con la pestaña oculta y con el terminal abierto (un <dialog> modal).
+ * - Nitidez: tamaño interno en píxeles físicos (`devicePixelContentBoxSize`); sin él,
+ *   ancho × devicePixelRatio (máximo 2). Ver `tamanoInterno` en src/lib/malla.ts.
+ * - Con `prefers-reduced-motion: reduce`: red quieta, sin paralaje ni seguimiento del ratón.
  */
 import {
-  aristas,
-  colocar,
+  aristasBaldosa,
+  celdasCerca,
+  desfaseParalaje,
   desplazamiento,
-  generarNodos,
-  nodoMasCercano,
+  generarBaldosa,
+  nodoMasCercanoBaldosa,
   nodosConHerramienta,
   pasoMuelle,
+  tamanoInterno,
+  yEnMundo,
+  yEnPantalla,
+  type Arista,
+  type Baldosa,
   type Muelle,
   type OpcionesMuelle,
   type Punto,
@@ -29,16 +33,42 @@ import {
 import { LADO_ICONO, RUTAS_ICONOS, type Icono } from '../../lib/malla-iconos.ts';
 import { herramientas, type Herramienta } from '../../content/herramientas.ts';
 
+/** Paralaje: la red se desplaza scrollY × este factor (0 = quieta, 1 = igual que la página). */
+export const FACTOR_PARALAJE = 0.35;
+
+interface AjustesCapa {
+  /** Factor de paralaje de esta capa. */
+  factor: number;
+  /** Nodos por cada 100 000 px². */
+  densidad: number;
+  /** Multiplica las opacidades (la capa lejana es más tenue). */
+  intensidad: number;
+  /** Multiplica el tamaño de los puntos. */
+  tamano: number;
+  /** Solo la capa cercana reacciona al ratón y lleva las herramientas. */
+  interactiva: boolean;
+  semilla: number;
+}
+
+/**
+ * Capas de profundidad, de la lejana a la cercana. Se probó con dos (lejana a 0,2 y cercana a
+ * 0,4) y queda mejor una sola: ver DECISIONES.md. Para volver a probar, añade otra entrada.
+ */
+const CAPAS: readonly AjustesCapa[] = [
+  { factor: FACTOR_PARALAJE, densidad: 16, intensidad: 1, tamano: 1, interactiva: true, semilla: 0x5eed01 },
+];
+
 /** Ajustes de la malla. Intensidad y radio del efecto: decisión del dueño (ver README). */
 const AJUSTES = {
-  nodosPorLado: 13,
   vecinos: 2,
-  semillas: { izq: 0x5eed01, der: 0x5eed02 },
   /** Margen interior del lienzo, en píxeles CSS. */
   margenX: 20,
-  margenY: 48,
-  /** Hueco extra arriba para no poner nodos bajo la cabecera y la frase del día. */
-  margenCabecera: 72,
+  /** Columnas mínimas: en el lateral estrecho, una red y no una cadena. */
+  columnasMinimas: 2,
+  /** La baldosa mide al menos esto, y siempre más que la ventana más dos márgenes. */
+  altoMinimo: 1200,
+  /** Margen por arriba y por abajo de la ventana donde se siguen colocando nodos. */
+  margenPantalla: 160,
   /** Radio de la colina bajo el cursor y cuánto se acercan los nodos. */
   radio: 150,
   atraccion: 0.28,
@@ -52,7 +82,8 @@ const AJUSTES = {
   alfaLinea: [0.07, 0.24],
   alfaNodo: [0.18, 0.5],
   alfaIcono: [0.16, 0.42],
-  radioNodo: 1.5,
+  /** Puntos anónimos, más pequeños que antes ahora que hay muchos más. */
+  radioNodo: 1.2,
   tamIcono: 14,
   /** Las líneas no entran en el icono: se cortan a esta distancia de su centro. */
   holguraIcono: 11,
@@ -70,19 +101,27 @@ interface Colores {
   fuente: string;
 }
 
-interface Nodo {
-  reposo: Punto;
+interface EstadoNodo {
   dx: Muelle;
   dy: Muelle;
   elevacion: Muelle;
   brillo: Muelle;
-  herramienta: Herramienta | null;
+}
+
+interface Capa {
+  ajustes: AjustesCapa;
+  baldosa: Baldosa;
+  aristas: Arista[];
+  /** Herramienta de cada nodo (solo en la capa interactiva). */
+  herramientas: Map<number, Herramienta>;
+  /** Estado animado, solo de los nodos que se mueven o están cerca del cursor. */
+  estados: Map<number, EstadoNodo>;
 }
 
 interface Lado {
   lienzo: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
-  semilla: number;
+  izq: boolean;
   herramientas: readonly Herramienta[];
   /** Posición y tamaño en píxeles CSS (los lienzos son fijos: no cambian con el scroll). */
   izquierda: number;
@@ -91,12 +130,14 @@ interface Lado {
   alto: number;
   /** Tamaño interno en píxeles físicos, si el navegador lo da. */
   fisico: { ancho: number; alto: number } | null;
-  nodos: Nodo[];
-  aristas: [number, number][];
+  capas: Capa[];
   cursor: Punto | null;
 }
 
-const muelle = (valor = 0): Muelle => ({ valor, velocidad: 0 });
+const muelle = (): Muelle => ({ valor: 0, velocidad: 0 });
+const nuevoEstado = (): EstadoNodo => ({ dx: muelle(), dy: muelle(), elevacion: muelle(), brillo: muelle() });
+const quieto = (e: EstadoNodo): boolean =>
+  [e.dx, e.dy, e.elevacion, e.brillo].every((m) => m.valor === 0 && m.velocidad === 0);
 
 function leerColores(): Colores {
   const estilos = getComputedStyle(document.documentElement);
@@ -110,14 +151,6 @@ function leerColores(): Colores {
   };
 }
 
-/** Reparte las herramientas entre los dos lados, alternando: 1.ª izquierda, 2.ª derecha… */
-function repartir(lista: readonly Herramienta[]): { izq: Herramienta[]; der: Herramienta[] } {
-  return {
-    izq: lista.filter((_, i) => i % 2 === 0),
-    der: lista.filter((_, i) => i % 2 === 1),
-  };
-}
-
 export function iniciarMalla(consulta: MediaQueryList): void {
   const lienzos = document.querySelectorAll<HTMLCanvasElement>('canvas[data-malla]');
   if (lienzos.length === 0) return;
@@ -127,7 +160,6 @@ export function iniciarMalla(consulta: MediaQueryList): void {
   const rutas = new Map<Icono, Path2D>(
     (Object.keys(RUTAS_ICONOS) as Icono[]).map((icono) => [icono, new Path2D(RUTAS_ICONOS[icono])]),
   );
-  const reparto = repartir(herramientas);
 
   const lados: Lado[] = [];
   for (const lienzo of lienzos) {
@@ -137,21 +169,25 @@ export function iniciarMalla(consulta: MediaQueryList): void {
     lados.push({
       lienzo,
       ctx,
-      semilla: izq ? AJUSTES.semillas.izq : AJUSTES.semillas.der,
-      herramientas: izq ? reparto.izq : reparto.der,
+      izq,
+      // Herramientas alternas: 1.ª a la izquierda, 2.ª a la derecha…
+      herramientas: herramientas.filter((_, i) => i % 2 === (izq ? 0 : 1)),
       izquierda: 0,
       arriba: 0,
       ancho: 0,
       alto: 0,
       fisico: null,
-      nodos: [],
-      aristas: [],
+      capas: [],
       cursor: null,
     });
     lienzo.hidden = false;
   }
 
-  /* ---------- Medidas y malla ---------- */
+  /** Scroll vertical: lo guarda el evento (pasivo); el bucle solo lo lee. */
+  let scrollY = reducido ? 0 : window.scrollY;
+  let scrollPintado = Number.NaN;
+
+  /* ---------- Medidas y baldosas ---------- */
 
   function medir(lado: Lado): void {
     const caja = lado.lienzo.getBoundingClientRect();
@@ -160,51 +196,91 @@ export function iniciarMalla(consulta: MediaQueryList): void {
     lado.ancho = caja.width;
     lado.alto = caja.height;
 
-    const ratio = Math.min(window.devicePixelRatio || 1, AJUSTES.dprMax);
-    const fisicoValido = lado.fisico && lado.fisico.ancho <= Math.ceil(caja.width * AJUSTES.dprMax);
-    const ancho = fisicoValido && lado.fisico ? lado.fisico.ancho : Math.round(caja.width * ratio);
-    const alto = fisicoValido && lado.fisico ? lado.fisico.alto : Math.round(caja.height * ratio);
-    if (lado.lienzo.width !== ancho) lado.lienzo.width = ancho;
-    if (lado.lienzo.height !== alto) lado.lienzo.height = alto;
+    const interno = tamanoInterno(
+      { ancho: caja.width, alto: caja.height },
+      window.devicePixelRatio,
+      lado.fisico,
+      AJUSTES.dprMax,
+    );
+    if (lado.lienzo.width !== interno.ancho) lado.lienzo.width = interno.ancho;
+    if (lado.lienzo.height !== interno.alto) lado.lienzo.height = interno.alto;
 
-    const reposo = generarNodos(AJUSTES.nodosPorLado, lado.semilla).map((p) => {
-      const punto = colocar(p, caja.width, caja.height - AJUSTES.margenCabecera, AJUSTES.margenX, AJUSTES.margenY);
-      return { x: punto.x, y: punto.y + AJUSTES.margenCabecera };
+    const altoMinimo = Math.max(AJUSTES.altoMinimo, caja.height + 2 * AJUSTES.margenPantalla);
+    lado.capas = CAPAS.map((ajustes, n) => {
+      const baldosa = generarBaldosa({
+        ancho: caja.width,
+        altoMinimo,
+        densidad: ajustes.densidad,
+        semilla: ajustes.semilla + (lado.izq ? 0 : 0x100) + n,
+        margenX: AJUSTES.margenX,
+        columnasMinimas: AJUSTES.columnasMinimas,
+      });
+      const conHerramienta = ajustes.interactiva
+        ? nodosConHerramienta(baldosa.nodos.length, lado.herramientas.length)
+        : [];
+      const mapa = new Map<number, Herramienta>();
+      conHerramienta.forEach((indice, j) => {
+        const herramienta = lado.herramientas[j];
+        if (herramienta) mapa.set(indice, herramienta);
+      });
+      return { ajustes, baldosa, aristas: aristasBaldosa(baldosa, AJUSTES.vecinos), herramientas: mapa, estados: new Map() };
     });
-    const conHerramienta = nodosConHerramienta(reposo.length, lado.herramientas.length);
-    // Al cambiar el tamaño se conserva el estado de los muelles: así no hay parpadeo.
-    const anteriores = lado.nodos;
-    lado.nodos = reposo.map((p, i) => {
-      const posicion = conHerramienta.indexOf(i);
-      const anterior = anteriores[i];
-      return {
-        reposo: p,
-        dx: anterior?.dx ?? muelle(),
-        dy: anterior?.dy ?? muelle(),
-        elevacion: anterior?.elevacion ?? muelle(),
-        brillo: anterior?.brillo ?? muelle(),
-        herramienta: posicion === -1 ? null : (lado.herramientas[posicion] ?? null),
-      };
-    });
-    lado.aristas = aristas(reposo, AJUSTES.vecinos);
   }
 
   /* ---------- Física ---------- */
 
-  /** Avanza un lado `dt` segundos. Devuelve true si algo sigue moviéndose. */
-  function avanzar(lado: Lado, dt: number): boolean {
-    const opciones: OpcionesMuelle = lado.cursor ? AJUSTES.muelleActivo : AJUSTES.muelleVuelta;
-    const actuales = lado.nodos.map((n) => ({ x: n.reposo.x + n.dx.valor, y: n.reposo.y + n.dy.valor }));
-    const resaltado = nodoMasCercano(actuales, lado.cursor, AJUSTES.radioResalte, (i) => lado.nodos[i]?.herramienta != null);
+  const desfaseDe = (capa: Capa): number =>
+    reducido ? 0 : desfaseParalaje(scrollY, capa.ajustes.factor, capa.baldosa.alto);
 
+  /** Posición de reposo de un nodo en la pantalla del lienzo. */
+  function reposoEnPantalla(capa: Capa, indice: number, desfase: number): Punto | null {
+    const nodo = capa.baldosa.nodos[indice];
+    if (!nodo) return null;
+    return { x: nodo.x, y: yEnPantalla(nodo.y, desfase, capa.baldosa.alto, AJUSTES.margenPantalla) };
+  }
+
+  /** Avanza la capa interactiva de un lado. Devuelve true si algo sigue moviéndose. */
+  function avanzar(lado: Lado, dt: number): boolean {
     let moviendose = false;
-    lado.nodos.forEach((nodo, i) => {
-      const objetivo = desplazamiento(nodo.reposo, lado.cursor, AJUSTES);
-      moviendose = pasoMuelle(nodo.dx, objetivo.dx, dt, opciones) || moviendose;
-      moviendose = pasoMuelle(nodo.dy, objetivo.dy, dt, opciones) || moviendose;
-      moviendose = pasoMuelle(nodo.elevacion, objetivo.elevacion * 10, dt, opciones) || moviendose;
-      moviendose = pasoMuelle(nodo.brillo, i === resaltado ? 10 : 0, dt, AJUSTES.muelleBrillo) || moviendose;
-    });
+    for (const capa of lado.capas) {
+      if (!capa.ajustes.interactiva) continue;
+      const desfase = desfaseDe(capa);
+      const cursor = lado.cursor;
+
+      // Solo los nodos cerca del cursor y los que aún se mueven
+      const candidatos = new Set<number>(capa.estados.keys());
+      if (cursor) {
+        const mundo = { x: cursor.x, y: yEnMundo(cursor.y, desfase, capa.baldosa.alto) };
+        for (const i of celdasCerca(capa.baldosa, mundo, AJUSTES.radio)) candidatos.add(i);
+      }
+
+      // Nodo con herramienta más cercano al cursor: se recalcula también cuando es el fondo el
+      // que se mueve bajo un cursor quieto (scroll)
+      const resaltado = nodoMasCercanoBaldosa(capa.baldosa, cursor, desfase, AJUSTES.radioResalte, (i) =>
+        capa.herramientas.has(i),
+      );
+      if (resaltado !== null) candidatos.add(resaltado);
+
+      const opciones: OpcionesMuelle = cursor ? AJUSTES.muelleActivo : AJUSTES.muelleVuelta;
+      for (const i of candidatos) {
+        const reposo = reposoEnPantalla(capa, i, desfase);
+        if (!reposo) continue;
+        const objetivo = desplazamiento(reposo, cursor, AJUSTES);
+        const brillo = i === resaltado ? 10 : 0;
+        let estado = capa.estados.get(i);
+        if (!estado) {
+          if (objetivo.elevacion === 0 && brillo === 0) continue;
+          estado = nuevoEstado();
+          capa.estados.set(i, estado);
+        }
+        let mueve = pasoMuelle(estado.dx, objetivo.dx, dt, opciones);
+        mueve = pasoMuelle(estado.dy, objetivo.dy, dt, opciones) || mueve;
+        mueve = pasoMuelle(estado.elevacion, objetivo.elevacion * 10, dt, opciones) || mueve;
+        mueve = pasoMuelle(estado.brillo, brillo, dt, AJUSTES.muelleBrillo) || mueve;
+        if (mueve) moviendose = true;
+        else if (quieto(estado)) capa.estados.delete(i);
+      }
+    }
     return moviendose;
   }
 
@@ -212,7 +288,7 @@ export function iniciarMalla(consulta: MediaQueryList): void {
 
   const mezcla = ([reposo, maximo]: readonly [number, number], t: number): number => reposo + (maximo - reposo) * t;
   /** Elevación y brillo se animan de 0 a 10 (más resolución para el muelle); aquí, de 0 a 1. */
-  const unidad = (m: Muelle): number => Math.min(Math.max(m.valor / 10, 0), 1);
+  const unidad = (m: Muelle | undefined): number => (m ? Math.min(Math.max(m.valor / 10, 0), 1) : 0);
 
   function dibujar(lado: Lado): void {
     const { ctx, lienzo } = lado;
@@ -220,48 +296,75 @@ export function iniciarMalla(consulta: MediaQueryList): void {
     ctx.clearRect(0, 0, lienzo.width, lienzo.height);
     if (lado.ancho < 1 || lado.alto < 1) return;
     ctx.setTransform(lienzo.width / lado.ancho, 0, 0, lienzo.height / lado.alto, 0, 0);
+    for (const capa of lado.capas) dibujarCapa(lado, capa);
+    ctx.globalAlpha = 1;
+  }
 
-    const pos = lado.nodos.map((n) => ({ x: n.reposo.x + n.dx.valor, y: n.reposo.y + n.dy.valor }));
+  function dibujarCapa(lado: Lado, capa: Capa): void {
+    const { ctx } = lado;
+    const { baldosa, ajustes, estados } = capa;
+    const desfase = desfaseDe(capa);
+    const alto = lado.alto;
+    const m = AJUSTES.margenPantalla;
 
-    // Líneas: finas, del color del texto secundario y casi transparentes en reposo.
+    // Posición en pantalla (con desplazamiento) de cada nodo
+    const pos: Punto[] = baldosa.nodos.map((nodo, i) => {
+      const estado = estados.get(i);
+      return {
+        x: nodo.x + (estado?.dx.valor ?? 0),
+        y: yEnPantalla(nodo.y, desfase, baldosa.alto, m) + (estado?.dy.valor ?? 0),
+      };
+    });
+
+    // Líneas (solo las que tocan la ventana)
     ctx.lineWidth = 1;
     ctx.lineCap = 'round';
     ctx.strokeStyle = colores.linea;
-    for (const [a, b] of lado.aristas) {
-      const na = lado.nodos[a];
-      const nb = lado.nodos[b];
+    for (const { a, b, salto } of capa.aristas) {
       const pa = pos[a];
-      const pb = pos[b];
-      if (!na || !nb || !pa || !pb) continue;
+      const pbBase = pos[b];
+      const na = baldosa.nodos[a];
+      const nb = baldosa.nodos[b];
+      if (!pa || !pbBase || !na || !nb) continue;
+      // b colocado en la copia de la baldosa que toca vista desde a
+      const deltaReposo = nb.y + salto * baldosa.alto - na.y;
+      const vueltas = Math.round((pa.y + deltaReposo - pbBase.y) / baldosa.alto);
+      const pb = { x: pbBase.x, y: pbBase.y + vueltas * baldosa.alto };
+      if (Math.min(pa.y, pb.y) > alto || Math.max(pa.y, pb.y) < 0) continue;
+
       const largo = Math.hypot(pb.x - pa.x, pb.y - pa.y);
       if (largo < 1) continue;
       const ux = (pb.x - pa.x) / largo;
       const uy = (pb.y - pa.y) / largo;
-      const cortaA = na.herramienta ? AJUSTES.holguraIcono : 0;
-      const cortaB = nb.herramienta ? AJUSTES.holguraIcono : 0;
+      const cortaA = capa.herramientas.has(a) ? AJUSTES.holguraIcono : 0;
+      const cortaB = capa.herramientas.has(b) ? AJUSTES.holguraIcono : 0;
       if (cortaA + cortaB >= largo) continue;
-      ctx.globalAlpha = mezcla(AJUSTES.alfaLinea, (unidad(na.elevacion) + unidad(nb.elevacion)) / 2);
+      const elevacion = (unidad(estados.get(a)?.elevacion) + unidad(estados.get(b)?.elevacion)) / 2;
+      ctx.globalAlpha = mezcla(AJUSTES.alfaLinea, elevacion) * ajustes.intensidad;
       ctx.beginPath();
       ctx.moveTo(pa.x + ux * cortaA, pa.y + uy * cortaA);
       ctx.lineTo(pb.x - ux * cortaB, pb.y - uy * cortaB);
       ctx.stroke();
     }
 
-    // Nodos
-    lado.nodos.forEach((nodo, i) => {
-      const p = pos[i];
-      if (!p) return;
-      const elevacion = unidad(nodo.elevacion);
-      const brillo = unidad(nodo.brillo);
+    // Nodos anónimos visibles
+    ctx.fillStyle = colores.linea;
+    pos.forEach((p, i) => {
+      if (p.y < -10 || p.y > alto + 10 || capa.herramientas.has(i)) return;
+      const elevacion = unidad(estados.get(i)?.elevacion);
+      ctx.globalAlpha = mezcla(AJUSTES.alfaNodo, elevacion) * ajustes.intensidad;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, AJUSTES.radioNodo * ajustes.tamano * (1 + 0.6 * elevacion), 0, Math.PI * 2);
+      ctx.fill();
+    });
 
-      if (!nodo.herramienta) {
-        ctx.globalAlpha = mezcla(AJUSTES.alfaNodo, elevacion);
-        ctx.fillStyle = colores.linea;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, AJUSTES.radioNodo * (1 + 0.6 * elevacion), 0, Math.PI * 2);
-        ctx.fill();
-        return;
-      }
+    // Nodos con herramienta visibles
+    for (const [i, herramienta] of capa.herramientas) {
+      const p = pos[i];
+      if (!p || p.y < -30 || p.y > alto + 30) continue;
+      const estado = estados.get(i);
+      const elevacion = unidad(estado?.elevacion);
+      const brillo = unidad(estado?.brillo);
 
       // Halo cian con degradado suave, solo en el nodo resaltado
       if (brillo > 0.01) {
@@ -275,7 +378,7 @@ export function iniciarMalla(consulta: MediaQueryList): void {
         ctx.fill();
       }
 
-      const ruta = rutas.get(nodo.herramienta.icono);
+      const ruta = rutas.get(herramienta.icono);
       if (ruta) {
         const escala = AJUSTES.tamIcono / LADO_ICONO;
         ctx.save();
@@ -298,14 +401,13 @@ export function iniciarMalla(consulta: MediaQueryList): void {
       if (brillo > 0.01) {
         ctx.font = `${AJUSTES.tamTexto}px ${colores.fuente}`;
         ctx.textBaseline = 'top';
-        const ancho = ctx.measureText(nodo.herramienta.nombre).width;
+        const ancho = ctx.measureText(herramienta.nombre).width;
         const x = Math.min(Math.max(p.x - ancho / 2, 4), lado.ancho - ancho - 4);
         ctx.globalAlpha = brillo;
         ctx.fillStyle = colores.texto;
-        ctx.fillText(nodo.herramienta.nombre, x, p.y + AJUSTES.tamIcono / 2 + 6);
+        ctx.fillText(herramienta.nombre, x, p.y + AJUSTES.tamIcono / 2 + 6);
       }
-    });
-    ctx.globalAlpha = 1;
+    }
   }
 
   /* ---------- Bucle ---------- */
@@ -317,17 +419,20 @@ export function iniciarMalla(consulta: MediaQueryList): void {
     fotogramaPendiente = 0;
     const dt = ultimo ? (ahora - ultimo) / 1000 : 1 / 60;
     ultimo = ahora;
+    const hayScroll = scrollY !== scrollPintado;
     let moviendose = false;
-    for (const lado of lados) {
-      moviendose = avanzar(lado, dt) || moviendose;
-      dibujar(lado);
+    for (const lado of lados) moviendose = avanzar(lado, dt) || moviendose;
+    if (moviendose || hayScroll) {
+      for (const lado of lados) dibujar(lado);
+      scrollPintado = scrollY;
     }
-    if (moviendose && !document.hidden) fotogramaPendiente = requestAnimationFrame(fotograma);
+    // Sigue mientras haya scroll o movimiento; en cuanto todo está quieto, no pide más.
+    if ((moviendose || hayScroll) && !document.hidden) fotogramaPendiente = requestAnimationFrame(fotograma);
     else ultimo = 0;
   }
 
   function despertar(): void {
-    if (reducido || fotogramaPendiente || document.hidden) return;
+    if (reducido || fotogramaPendiente || document.hidden || !consulta.matches) return;
     fotogramaPendiente = requestAnimationFrame(fotograma);
   }
 
@@ -339,6 +444,7 @@ export function iniciarMalla(consulta: MediaQueryList): void {
 
   function redibujarTodo(): void {
     for (const lado of lados) dibujar(lado);
+    scrollPintado = scrollY;
   }
 
   /** Último cursor conocido, para recolocarlo si la malla se rehace con el ratón quieto. */
@@ -388,7 +494,7 @@ export function iniciarMalla(consulta: MediaQueryList): void {
     espera = window.setTimeout(rehacer, AJUSTES.espera);
   };
 
-  // Tamaño exacto en píxeles físicos, cuando el navegador lo da
+  // Tamaño exacto en píxeles físicos, cuando el navegador lo da (si no, ver tamanoInterno)
   if ('ResizeObserver' in window) {
     const observador = new ResizeObserver((entradas) => {
       for (const entrada of entradas) {
@@ -409,9 +515,17 @@ export function iniciarMalla(consulta: MediaQueryList): void {
   window.addEventListener('resize', rehacerConEspera, { passive: true });
   consulta.addEventListener('change', rehacer);
 
-  // Con movimiento reducido: la red queda quieta y no se escucha al ratón.
+  // Con movimiento reducido: la red queda quieta y no se escucha ni el scroll ni el ratón.
   if (reducido) return;
 
+  window.addEventListener(
+    'scroll',
+    () => {
+      scrollY = window.scrollY;
+      despertar();
+    },
+    { passive: true },
+  );
   window.addEventListener(
     'pointermove',
     (evento) => {
@@ -422,11 +536,7 @@ export function iniciarMalla(consulta: MediaQueryList): void {
     },
     { passive: true },
   );
-  document.documentElement.addEventListener(
-    'pointerleave',
-    () => ponerCursor(null),
-    { passive: true },
-  );
+  document.documentElement.addEventListener('pointerleave', () => ponerCursor(null), { passive: true });
   document.addEventListener(
     'visibilitychange',
     () => {
