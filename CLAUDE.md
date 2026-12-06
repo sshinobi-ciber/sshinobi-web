@@ -43,11 +43,13 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - `[DECIDIR]`: decisión abierta del dueño de la marca.
 - `[PENDIENTE]`: dato que falta (por ejemplo, fiscal o legal). Se toma de `src/config/` y se muestra tal cual.
 - `[REVISAR]`: texto o dato que ha dado el dueño y que tiene que revisar él. Va en un comentario de `src/content/`, no en la web.
+- El build busca las marcas en el HTML generado (`src/integraciones/comprobar-marcas.ts`, reglas en `src/lib/comprobar-marcas.ts`): falla si una página muestra `[REVISAR]`, `[PROVISIONAL]`, `[AÑOS]` o `[DECIDIR]`, y con `[PENDIENTE]` solo avisa. Las marcas de los comentarios no llegan al HTML.
 - `**negrita**`: en los textos de `src/content/sobre-mi.ts` se marca así y se pinta con `<strong>` (`src/lib/negritas.ts`, sin `set:html`). Solo en lo clave. Una negrita sin cerrar hace fallar los tests y el build.
 
 ## Estética
 
 - Estilo «Cercano oscuro» con detalles de «Consola sobria»: aire, esquinas de unos 12px, bordes de 1px y micro-etiquetas en fuente mono (`// 01 · situación`).
+- La separación vertical entre bloques de todas las páginas sale de un solo token, `--e-seccion` (`tokens.css`): unos 49 px en móvil y 82 px a 1280 px, con un tope de 88 px.
 - Paleta (tokens en `src/styles/tokens.css`):
   - fondo `#0E1013`
   - superficie `#161A1F`
@@ -109,7 +111,7 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - `/sobre-mi`: presentación contada por etapas. Los textos están en `src/content/sobre-mi.ts` y la lógica en `src/lib/sobre-mi.ts`, con tests.
   - Cabecera «Soy Ángel Ochoa y esto es SSHinobi.», con foto opcional (`src/assets/foto.jpg`; si no existe, no se pinta nada).
   - «Mi recorrido»: 5 etapas en una línea vertical (`<ol>`). Cada una lleva etiqueta `// 0N · etapa`, años, título, texto y, opcionalmente, enlace, tarjetas y cierre. `solapaConAnterior` añade la etiqueta «// en paralelo con la etapa N» bajo los años (2 y 3 se solapan en 2023).
-  - Efecto de scroll solo con CSS (`animation-timeline: view()`) como mejora progresiva: los años, el título y la etiqueta del solape entran deslizándose sin bajar la opacidad y se desvanecen al salir por arriba. La línea se rellena en cian hasta el centro de la pantalla y los nodos se encienden al llegar su etapa, con un halo en la actual. Entre etapas hay un separador corto. Con `prefers-reduced-motion` o sin soporte, todo se ve estático, con la línea completa y los nodos encendidos. Se escriben propiedades sueltas, no el atajo `animation`, porque el minificador lo rompe; se comprueba siempre con el build.
+  - Efecto de scroll solo con CSS (`animation-timeline: view()`) como mejora progresiva: los años, el título y la etiqueta del solape entran deslizándose sin bajar la opacidad y se desvanecen al salir por arriba. La línea se rellena hasta el centro de la pantalla y los nodos se encienden al llegar al centro, los dos con el mismo color opaco (`--c-linea`). El halo marca la etapa actual: se apaga cuando el nodo siguiente llega al centro o cuando el propio nodo sube hacia el borde de arriba (en las etapas largas), y nunca brillan dos a la vez. Entre etapas hay un separador corto. Con `prefers-reduced-motion` o sin soporte, todo se ve estático, con la línea completa y los nodos encendidos. Se escriben propiedades sueltas, no el atajo `animation`, porque el minificador lo rompe; se comprueba siempre con el build.
   - «Lo que sé hacer», «Inspiraciones», «Fuera del teclado» y el código de honor.
   - «Inspiraciones»: hueco para 4 personas, cada una con avatar redondo (`src/assets/inspiraciones/<id>.*`; sin foto, sus iniciales), nombre y una frase. Solo frases reales y literales: si falta, `[PENDIENTE]`. En el terminal, `inspiraciones.txt` solo con las completas.
   - «Dónde practico» agrupa la tarjeta de retos (solo si `publicar` es `true`) y los perfiles con URL. Si no hay ninguna de las dos cosas, no aparece.
@@ -118,6 +120,9 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - `/contacto`: canal configurable, qué contarme, qué pasa después y zona (Pamplona y Navarra, presencial).
 - Las tarjetas de situación llevan a `/contacto?situacion=<id>`; el id se valida contra la lista cerrada de `inicio.ts`.
 - `/retos`: estadísticas de Hack The Box (perfil de labs, máquinas por dificultad, challenges por categoría, perfil de CTF, eventos CTF, fecha de actualización y enlace al perfil oficial).
+  - Perfil de labs: avatar redondo opcional (`src/assets/retos/avatar.*`; sin foto, las iniciales) con «<usuario> · Hack The Box» y una ficha compacta. Lo principal es el sistema de XP (`rango` y `nivel`). `rangoClasico` es opcional: si tiene valor, sale en pequeño como «Rango clásico».
+  - «En números» lleva solo máquinas y challenges. Los puntos de CTF están en el perfil de CTF.
+  - Las cajas de cifras miden lo mismo, con el contenido centrado; de 1 a 8 se reparten solas (`columnasMural`). Los totales tienen recuento animado (`Contador.astro`): CSS con `@property` y un script propio que solo pone clases. El número real está siempre en el HTML y, sin soporte o con movimiento reducido, se ve el valor final.
   - El perfil de CTF es otro perfil de HTB con sus propias resoluciones (`perfilCtf`: pwns, puntos y CTF totales, categoría más resuelta y las 3 más jugadas). Sus cifras se copian tal cual, no se calculan. Los eventos no llevan puntos.
   - **Solo cifras y nombres**: nunca pasos, pistas ni resoluciones de contenido activo.
   - `null` se muestra como `[PENDIENTE]`; un total solo se calcula si todos sus datos existen. No se inventan cifras.
@@ -171,7 +176,7 @@ Analítica, mascota o minijuego, talleres y bot de contacto. (El modo terminal y
 
 ## Estado actual (6 de diciembre de 2026)
 
-Todo está fusionado en `main` y subido a GitHub. No quedan ramas de trabajo abiertas.
+`main` está subido a GitHub. Rama local `ajustes-visuales` (sin subir ni fusionar): separaciones, línea de `/sobre-mi`, cifras y perfil de `/retos`, y comprobación de marcas en el build.
 
 Hecho:
 
@@ -179,16 +184,16 @@ Hecho:
 - Modo terminal (`/terminal` y diálogo desde la cabecera), «de verdad»: contenido en archivos, `echo`, `id`, `hostname`, `uname` y huevos de pascua dirigidos por datos.
 - Blog en Markdown (`/blog`, `/blog/<slug>`, RSS), oculto mientras no haya entradas publicadas. Solo hay una entrada de ejemplo en borrador.
 - `/sobre-mi` por etapas, con la animación de scroll, «Inspiraciones» (hueco para 4) y la carpeta `sobre-mi/` del terminal: `recorrido.txt`, `lo-que-se-hacer.txt`, `inspiraciones.txt` (solo con las completas), `fuera-del-teclado.txt`, `codigo-de-honor.txt` y `perfiles.txt`.
-- `/retos` **publicada** (`publicar: true`) con los datos reales de Hack The Box: perfil de labs, máquinas, challenges, perfil de CTF y eventos. La tarjeta «Puntos en CTF» no enlaza al perfil de CTF, porque no se puede compartir.
+- `/retos` **publicada** (`publicar: true`) con los datos reales de Hack The Box: perfil de labs, máquinas, challenges, perfil de CTF y eventos. Los puntos de CTF solo salen en el perfil de CTF, que no enlaza a HTB porque no se puede compartir.
 - Perfiles de GitHub y Hack The Box en `site.ts`.
-- 85 tests de la lógica pura con `node --test`.
+- 92 tests de la lógica pura con `node --test`.
 - `SEGURIDAD.md`: auditoría de seguridad (cero peticiones externas). Resueltos:
   - R1: `wrangler` 4.171.0, `npm audit` con 0 vulnerabilidades;
   - R2: comprobación de la CSP en el build;
   - R3: `manifest-src` a `'none'` y `connect-src` a `'self'` (primero fue `'none'`; se reabrió al propio dominio por Lighthouse);
   - R8: Dependabot.
 - `DECISIONES.md`: decisiones tomadas sin supervisión, con su motivo.
-- Lighthouse 12.8.2 y axe-core 4.14.1, en móvil y escritorio:
+- Lighthouse 12.8.2 y axe-core 4.14.1, en móvil y escritorio (medido de nuevo en `ajustes-visuales`):
   - 100 en las cuatro categorías en `/`, `/sobre-mi`, `/contacto` y `/retos`; `/terminal` da 99 en rendimiento en móvil (conocido);
   - axe sin infracciones, también con el terminal abierto.
 
@@ -197,6 +202,7 @@ Falta, a cargo del dueño:
 - `[PENDIENTE]` Comprobar en GitHub que el workflow pasa en `main` y confirmar si Cloudflare despliega desde `main`.
 - `[PENDIENTE]` «Inspiraciones» de `/sobre-mi`: la frase literal de Mario Alonso Puig, las otras 3 personas y los avatares en `src/assets/inspiraciones/`. Ahora se ven como `[PENDIENTE]`.
 - `[PENDIENTE]` Mantener al día `src/content/retos.json` (números sin comillas y fechas `AAAA-MM-DD`; si no, falla el build).
+- `[PENDIENTE]` Opcional en `/retos`: el avatar (`src/assets/retos/avatar.jpg`) y `perfil.rangoClasico` en `retos.json` (por ejemplo, `"Script Kiddie"`). Sin ellos salen las iniciales y no se muestra el rango clásico.
 - `[PENDIENTE]` Correo profesional en `src/config/seguridad.ts` (hasta entonces `security.txt` no se despliega).
 - `[DECIDIR]` Canal de contacto en `src/config/contacto.ts` (ahora `placeholder`).
 - `[PENDIENTE]` Datos de `src/config/legal.ts`, revisión del gestor y después `indexable: true`.

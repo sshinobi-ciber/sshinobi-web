@@ -146,3 +146,28 @@ Tomadas durante el trabajo:
 - **Terminal:** archivo nuevo `retos/perfil-ctf.txt`; `ctf.txt` lista los eventos sin puntos.
 - **Formato de los datos:** el `retos.json` que rellenaste traía los números entre comillas y las fechas como `21/10/2024`. Solo se ha cambiado el formato (números sin comillas y `2024-10-21`), sin tocar ningún valor.
 - **La tarjeta «Puntos en CTF» no lleva enlace.** El perfil de CTF no se puede compartir, así que la tarjeta solo muestra la cifra, sin botón para ir a él.
+
+## Ajustes visuales (rama `ajustes-visuales`, 6 de diciembre de 2026)
+
+- **Separación entre bloques: un solo token.** `--e-seccion` ya era el espacio común de secciones, cierres y pie en todas las páginas, así que basta con cambiar su valor. Pasa de `clamp(4rem, 3rem + 5vw, 7.5rem)` a `clamp(3rem, 2.25rem + 3.6vw, 5.5rem)`, un 26-27 % menos: de 66 a 49 px a 360 px, de 67 a 50 px a 390 px, de 112 a 82 px a 1280 px y de 120 a 88 px como máximo. No se toca el relleno interno de las tarjetas ni el hueco entre etapas del recorrido.
+- **Línea del recorrido (fallo A).** El «punto» que se ponía mucho más brillante era el nodo: se encendía en cian puro con un halo fuerte, mientras que la línea iba al 80 % de opacidad. Ahora la línea y los nodos usan el mismo color opaco, `--c-linea: #40adb9` (cian al 80 % ya mezclado con el fondo), y el halo es más suave. Es un valor fijo, no `color-mix()`, para que ningún navegador antiguo se quede sin línea. Sin `opacity` en la línea, el cian tampoco se mezcla con el carril gris.
+- **Halo de la etapa 2 (fallo B).** El cálculo era el mismo para todos los nodos, pero el halo duraba mientras la etapa cruzaba el centro. La etapa 2 es la más larga, así que su nodo salía por arriba todavía brillando y nunca se le veía apagarse. El solape de 2023 no tenía nada que ver. Ahora:
+  - el halo va en una capa propia (`::before` del nodo) y necesita dos condiciones, que se multiplican (`opacity` × `filter: opacity()`): que su etapa sea la actual y que el nodo no haya subido hacia el 20 % superior de la pantalla;
+  - la ventana de cada etapa se alarga el hueco entre etapas, así que el halo se apaga justo cuando el nodo siguiente cruza el centro;
+  - medido a 390 y a 1280 px, bajando y subiendo: nunca hay dos halos a la vez.
+- **Recuento animado: CSS y un script mínimo.** Con CSS solo no se puede pasar el valor final sin estilos en línea (`attr()` con tipo solo existe en Chromium) ni arrancar una animación por tiempo al entrar en pantalla. Por eso:
+  - cada dígito es un `<span class="digito digito--7">` y su `::before` cuenta de 0 a su valor con `@property --digito` (entero) y `counter()`, así que el separador de miles («74.600») se mantiene;
+  - `src/scripts/contador.ts` solo añade clases (con `IntersectionObserver`) y nunca cambia texto. El número real va en un `<span class="solo-lectores">` y los dígitos visibles llevan `aria-hidden`;
+  - los dígitos suben a la vez, cada uno hasta su valor, como un marcador, en lugar de recorrer todos los números intermedios;
+  - sin JavaScript, sin `@property`, al imprimir o con movimiento reducido, se ve el valor final.
+- **Recuento también en los totales del perfil de CTF** (pwns, puntos y CTF jugados), porque la petición original era animar los puntos de CTF, que ahora solo están ahí.
+- **«En números» sin puntos de CTF.** `perfilCtf.puntos` se sigue usando en el perfil de CTF, en el resumen de `/sobre-mi` y en `retos/perfil-ctf.txt`. El terminal quita la línea de `cifras.txt` para seguir a la página. El texto `cifras.ctf` desaparece porque ya no se usa. En el esquema no había ningún campo `puntosCtf`: es `perfilCtf.puntos`.
+- **Cajas iguales y de 1 a 8 sin huecos.** El mural usa flex con un ancho fijo por columna (`columnasMural`): hasta 4 cajas en una fila y, con más, dos filas parejas (5 → 3 + 2, 7 → 4 + 3). La fila incompleta se centra, así que no queda un hueco a un lado. El contenido va centrado; el desplegable de cada caja, alineado a la izquierda para leer la lista.
+- **Ficha del perfil de labs.**
+  - El usuario pasa al pie del avatar («SSHinobi · Hack The Box») y sale de la ficha.
+  - El nivel sigue sin mostrarse si es `null`, como antes.
+  - El avatar es opcional y decorativo (`alt=""`), en `src/assets/retos/avatar.*`; sin foto, las iniciales del usuario.
+  - `rangoClasico` no se ha añadido a `retos.json`: lo pone el dueño.
+- **Comprobación de marcas.** También falla con `[DECIDIR]`, que en una página sería tan visible como `[REVISAR]`. Mira texto y atributos, y los corchetes escapados como entidades.
+- **Marcas quitadas:** solo el `[PENDIENTE]` del comentario de `perfiles` en `site.ts`, porque los dos perfiles ya tienen URL. Las demás siguen abiertas.
+- **Commits sin la línea `Co-Authored-By`,** porque CLAUDE.md pide commits de una línea sin cuerpo.

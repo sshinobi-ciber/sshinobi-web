@@ -34,7 +34,8 @@ npm run iconos     # regenera favicon.ico y apple-touch-icon.png desde public/fa
 | `tests/blog/` | Borradores, orden, tiempo de lectura, fechas, RSS (y su escapado) y las fichas que recibe el terminal |
 | `tests/navegacion.test.ts` | Qué páginas salen en el menú según estén publicados `/retos` y el blog |
 | `tests/sitemap.test.ts` | Qué rutas quedan fuera del sitemap |
-| `tests/retos.test.ts` | Validación de `retos.json` (también el real, con el perfil de CTF), totales sin inventar y formatos |
+| `tests/retos.test.ts` | Validación de `retos.json` (también el real, con el perfil de CTF y el rango clásico opcional), totales sin inventar, formatos, reparto del mural de cajas (de 1 a 8) y dígitos del recuento animado |
+| `tests/comprobar-marcas.test.ts` | La comprobación de marcas del build: `[PENDIENTE]` avisa y `[REVISAR]`, `[PROVISIONAL]`, `[AÑOS]` y `[DECIDIR]` hacen fallar (también con los corchetes escapados) |
 | `tests/comprobar-csp.test.ts` | La comprobación de la CSP del build: qué cuenta como `<style>`, `style=""`, `on*=""` o `<script>` en línea y qué no (texto escapado, comentarios, scripts de datos) |
 | `tests/sobre-mi.test.ts` | `/sobre-mi`: perfiles visibles, tarjeta de retos solo con `publicar: true`, numeración de etapas, erratas en las etapas y en las inspiraciones y términos prohibidos |
 | `tests/negritas.test.ts` | El marcado `**negrita**` de los textos (y que falle si no se cierra) |
@@ -64,10 +65,12 @@ Para que `node` pueda cargarlos sin compilar, los módulos probados importan con
 | Entradas del blog                       | `src/content/blog/*.md` (ver «Blog»)       |
 | Textos de /blog y del feed RSS          | `src/content/blog.ts`                      |
 | Colores, tipografías, espaciados        | `src/styles/tokens.css`                    |
+| Separación entre bloques (todas las páginas) | `src/styles/tokens.css` → `--e-seccion` |
 | Fondo de pantallas anchas (≥1440 px)    | `src/styles/global.css` (al final)         |
 | Logo                                    | `src/assets/logo.svg` + `public/favicon.svg` (y `npm run iconos`) |
 | Foto de /sobre-mi (cabecera)            | coloca `src/assets/foto.jpg` (o `.png`/`.webp`) |
 | Avatares de «Inspiraciones»             | coloca `src/assets/inspiraciones/<id>.jpg` (o `.png`/`.webp`) |
+| Avatar del perfil de labs (/retos)      | coloca `src/assets/retos/avatar.jpg` (o `.png`/`.webp`) |
 | Imagen al compartir en redes            | `npm run og` → `public/og-image.png`       |
 
 ### Activar un canal de contacto
@@ -95,7 +98,8 @@ Todos los textos están en [`src/content/sobre-mi.ts`](src/content/sobre-mi.ts).
 - **Efecto de scroll:** solo con CSS (`animation-timeline`), sin JavaScript y sin tocar el scroll:
   - años, título y la etiqueta del solape entran deslizándose y se desvanecen al salir por arriba;
   - la línea vertical se rellena en cian hasta el centro de la pantalla a medida que bajas, y se vacía al subir. Lo que falta por recorrer queda en gris;
-  - cada nodo se enciende cuando su etapa llega al centro de la pantalla. El de la etapa que lo está cruzando lleva un halo suave;
+  - la línea y los nodos tienen el mismo color (`--c-linea`, cian al 80 % ya mezclado con el fondo), así que no cambia de tono en ningún punto;
+  - cada nodo se enciende cuando llega al centro de la pantalla y se queda encendido. El de la etapa actual lleva además un halo suave, que se apaga justo cuando el nodo siguiente llega al centro o, en una etapa larga, cuando su nodo sube hacia el borde de arriba (así se ve apagarse). Nunca brillan dos a la vez, ni bajando ni subiendo;
   - en navegadores sin soporte o con «reducir movimiento» activado, todo se ve quieto y completo: línea entera en cian y todos los nodos encendidos.
 - **Separadores:** una raya corta y tenue entre etapa y etapa, que empieza donde empieza el texto, lejos de la línea.
 - Si tocas la animación, compruébala con el build (`npm run build` y `npm run preview`), no solo con `npm run dev`. El minificador de CSS ya rompió una vez el atajo `animation`; por eso se usan propiedades sueltas.
@@ -120,6 +124,8 @@ Las cifras están en [`src/content/retos.json`](src/content/retos.json) y se edi
 
 - **`null` = dato pendiente**: se muestra `[PENDIENTE]`. Los totales de máquinas y de challenges se calculan solos, y solo si todos sus datos están rellenos. Si falta uno, el total sale como `[PENDIENTE]`; nunca se inventa una cifra.
 - **`publicar`**: mientras sea `false`, `/retos` lleva `noindex` y no aparece en el menú, en el sitemap ni en `/sobre-mi` (tarjeta resumen y botón). Al poner `true`, aparece en los cuatro sitios sin tocar nada más.
+- **`perfil`**: el perfil de labs. `rango` y `nivel` son los del sistema de XP, que es el principal (por ejemplo, `"Apprentice"` y `"21"`). `rangoClasico` es **opcional**: el rango del sistema clásico (por ejemplo, `"Script Kiddie"`). Si tiene valor, sale en pequeño con la etiqueta «Rango clásico»; si es `null` o no está, no se muestra.
+  - Avatar de la tarjeta: `src/assets/retos/avatar.jpg` (o `.jpeg`/`.png`/`.webp`), cuadrado y de al menos 192 px. Puede ser tu foto o la de Hack The Box. Si no existe, salen las iniciales del usuario.
 - **`actualizado`**: fecha de la última actualización, en formato `AAAA-MM-DD`.
 - **Números sin comillas** (`6`, no `"6"`) y **fechas como `AAAA-MM-DD`** (`2024-10-21`, no `21/10/2024`). Si no, el build falla.
 - Puedes añadir o quitar dificultades, categorías de challenges y eventos CTF. Cada evento lleva `nombre`, `fecha` y `puesto` (sin puntos: Hack The Box no los da por evento).
@@ -127,10 +133,12 @@ Las cifras están en [`src/content/retos.json`](src/content/retos.json) y se edi
   - `pwns` (Total Pwns), `puntos` (Total Points) y `ctfs` (Total CTFs);
   - `categoriaMasResuelta` (Most Solved Category): `nombre`, `flags` y `puntos`;
   - `categoriasMasJugadas` (Most Played Categories): hasta 3, con `nombre` y `flags`.
-  - Los «Puntos en CTF» de la tarjeta de cifras y del resumen de `/sobre-mi` son `perfilCtf.puntos`.
+  - `perfilCtf.puntos` sale en el perfil de CTF, en el resumen de `/sobre-mi` y en `retos/perfil-ctf.txt` del terminal. Ya no está en «En números», que solo lleva máquinas y challenges.
 - El enlace al perfil oficial es `perfiles.hackTheBox` en `src/config/site.ts` (el mismo que usa `/sobre-mi`).
 - Si algo está mal escrito (un número negativo, una fecha con otro formato…), el build falla y dice qué campo es. VS Code también avisa mientras editas, gracias a [`retos.schema.json`](src/content/retos.schema.json).
 - Los desplegables son `<details>`, un elemento nativo de HTML: funcionan con teclado y sin JavaScript.
+- **Cajas de cifras:** todas las de un mural miden lo mismo y llevan el contenido centrado. De 1 a 8 cajas se reparten solas (`columnasMural` en `src/lib/retos.ts`): hasta 4 en una fila y, con más, en dos filas parejas, con la incompleta centrada.
+- **Recuento animado** ([`Contador.astro`](src/components/Contador.astro)): los totales suben desde 0 al entrar en pantalla. Cada dígito sube con CSS (`@property` con un entero y `counter()`), así que el separador de miles se mantiene. Un script mínimo propio (`src/scripts/contador.ts`, sin código en línea) solo pone las clases que lo arrancan. El número real está siempre en el HTML y es lo único que leen los lectores de pantalla. Sin JavaScript, sin soporte, al imprimir o con «reducir movimiento» se ve el valor final.
 
 **Sincronización automática (preparada, no implementada).** La web solo lee `retos.json` a través de [`src/lib/retos.ts`](src/lib/retos.ts), que lo valida. Un futuro script solo tendría que escribir ese mismo archivo, con `"fuente": "sincronizacion"`, y no habría que tocar ningún componente. Ideas para cuando se haga:
 
@@ -347,6 +355,13 @@ El JSON-LD (`<script type="application/ld+json">`) no choca con la CSP: el naveg
 - `<script>` ejecutables sin `src`. Solo se permiten sin `src` los de datos: `application/json` y `application/ld+json`.
 
 Así, una entrada del blog con HTML en bruto o un componente nuevo no se publica roto sin aviso.
+
+**El build comprueba también las marcas de contenido.** La integración [`src/integraciones/comprobar-marcas.ts`](src/integraciones/comprobar-marcas.ts) busca las marcas en todo el HTML de `dist/` y las lista por página. Las reglas están en `src/lib/comprobar-marcas.ts`, con tests:
+
+- `[REVISAR]`, `[PROVISIONAL]`, `[AÑOS]` o `[DECIDIR]` en una página → **el build falla**, con archivo y línea;
+- `[PENDIENTE]` → solo un aviso, porque las páginas legales y los datos que faltan la muestran a propósito.
+
+Las marcas de los comentarios del código no llegan al HTML, así que no cuentan.
 
 ### Strict-Transport-Security (HSTS)
 
