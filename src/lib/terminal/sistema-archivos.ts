@@ -20,7 +20,7 @@ import type { Retos } from '../retos.ts';
 import { PENDIENTE } from '../pendiente.ts';
 import { fechaLegible, rutaEntrada, type EntradaTerminal } from '../blog.ts';
 import { sinMarcas } from '../negritas.ts';
-import { etiquetaEtapa, perfilesVisibles } from '../sobre-mi.ts';
+import { etiquetaEtapa, inspiracionesCompletas, perfilesVisibles } from '../sobre-mi.ts';
 import { enlace, tenue, texto, titulo, vacia, type Linea } from './salida.ts';
 
 // --- Árbol ---------------------------------------------------------------------
@@ -105,7 +105,7 @@ export interface FuentesSistema {
   inicio: Pick<typeof TextosInicio, 'fraseDelDia' | 'situaciones' | 'comoTrabajo' | 'hablemos'>;
   /** Frase del día ya elegida (src/lib/frase.ts), según la fecha del dispositivo. */
   frase: string;
-  sobreMi: Pick<typeof TextosSobreMi, 'recorrido' | 'loQueSeHacer' | 'fueraDelTeclado' | 'codigoHonor' | 'perfiles'>;
+  sobreMi: Pick<typeof TextosSobreMi, 'recorrido' | 'loQueSeHacer' | 'inspiraciones' | 'fueraDelTeclado' | 'codigoHonor' | 'perfiles'>;
   perfiles: Perfiles;
   contacto: Pick<typeof TextosContacto, 'canal' | 'queContarme' | 'despues' | 'zona'>;
   canal: Contacto;
@@ -172,8 +172,9 @@ function carpetaInicio(f: FuentesSistema): Carpeta {
 }
 
 function carpetaSobreMi(f: FuentesSistema): Carpeta {
-  const { recorrido, loQueSeHacer, fueraDelTeclado, codigoHonor, perfiles } = f.sobreMi;
+  const { recorrido, loQueSeHacer, inspiraciones, fueraDelTeclado, codigoHonor, perfiles } = f.sobreMi;
   const nombres = f.terminal.archivos.sobreMi;
+  const completas = inspiracionesCompletas(inspiraciones.personas);
   const hijos: [string, Nodo][] = [
     [
       nombres.recorrido,
@@ -203,6 +204,15 @@ function carpetaSobreMi(f: FuentesSistema): Carpeta {
         ]),
       ]),
     ],
+    // inspiraciones.txt solo con las completas (nombre y frase): el terminal no enseña huecos [PENDIENTE].
+    ...(completas.length === 0
+      ? []
+      : [
+          [
+            nombres.inspiraciones,
+            archivo([...cabecera(inspiraciones.titulo), texto(inspiraciones.entradilla), ...completas.flatMap((p) => [vacia(), titulo(`## ${p.nombre}`), texto(`«${p.frase}»`)])]),
+          ] satisfies [string, Nodo],
+        ]),
     [nombres.fueraDelTeclado, archivo([...cabecera(fueraDelTeclado.titulo), texto(fueraDelTeclado.texto), ...fueraDelTeclado.aficiones.map((a) => texto(`- ${a}`))])],
     [
       nombres.codigoHonor,

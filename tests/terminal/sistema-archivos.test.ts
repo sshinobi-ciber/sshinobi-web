@@ -61,6 +61,22 @@ test('perfiles.txt solo existe si hay algún perfil', () => {
   assert.equal(buscar(raiz, ['sobre-mi', 'perfiles.txt'])?.tipo, 'archivo');
 });
 
+test('inspiraciones.txt solo existe si alguna tiene nombre y frase, y sin huecos', () => {
+  const conHuecos = { ...fuentes().sobreMi, inspiraciones: { ...fuentes().sobreMi.inspiraciones, personas: [{ id: 'a', nombre: 'Ana Pérez', frase: null }] } };
+  assert.equal(buscar(construirSistema(fuentes({ sobreMi: conHuecos })), ['sobre-mi', 'inspiraciones.txt']), null);
+  const personas = [
+    { id: 'a', nombre: 'Ana Pérez', frase: 'Una frase de prueba.' },
+    { id: 'b', nombre: null, frase: null },
+  ];
+  const completa = { ...fuentes().sobreMi, inspiraciones: { ...fuentes().sobreMi.inspiraciones, personas } };
+  const archivo = buscar(construirSistema(fuentes({ sobreMi: completa })), ['sobre-mi', 'inspiraciones.txt']);
+  assert.ok(archivo?.tipo === 'archivo');
+  const textos = archivo.lineas.map((l) => ('texto' in l ? l.texto : ''));
+  assert.ok(textos.includes('## Ana Pérez'));
+  assert.ok(textos.includes('«Una frase de prueba.»'));
+  assert.ok(textos.every((t) => !t.includes('[PENDIENTE]')));
+});
+
 test('el contenido sale de src/content, sin copiarlo', () => {
   const raiz = construirSistema(fuentes());
   const recorrido = buscar(raiz, ['sobre-mi', 'recorrido.txt']);
