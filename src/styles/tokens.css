@@ -42,7 +42,9 @@
   --e-6: 2rem;
   --e-7: 3rem;
   --e-8: 4rem;
-  --e-seccion: clamp(4rem, 3rem + 5vw, 7.5rem);
+  /* Separación vertical entre bloques de todas las páginas (secciones, cierre y pie):
+     unos 49 px en móvil y 82 px a 1280 px, con un tope de 88 px */
+  --e-seccion: clamp(3rem, 2.25rem + 3.6vw, 5.5rem);
 
   /* Maquetación */
   --ancho-max: 72rem;
