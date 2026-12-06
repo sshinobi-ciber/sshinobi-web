@@ -113,6 +113,13 @@ if (problemas.length > 0) throw new Error(`Etapas de /sobre-mi mal escritas:\n- 
     bottom: 0;
     left: calc((var(--punto) - 1px) / 2);
     width: 1px;
+    /*
+      Capa propia desde el principio. Con el escalado de pantalla de Windows (125 %, 150 %…),
+      una línea de 1 px cae entre dos píxeles físicos: el navegador la pintaba difuminada (más
+      apagada) y, al primer scroll, pasaba la animación a la GPU y se veía nítida (más brillante).
+      Con la capa ya creada se pinta siempre igual.
+    */
+    will-change: transform;
   }
 
   .recorrido::before {
