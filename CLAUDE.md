@@ -76,7 +76,8 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
   - `wrangler` va fijado a una versión exacta (ahora 4.171.0). Se actualiza a mano o con el PR de Dependabot, después de pasar `npm audit`, el build y `wrangler dev`.
   - GitHub Actions (`.github/workflows/comprobar.yml`) comprueba tipos, tests y build en cada push, con acciones fijadas por hash y sin secretos.
   - Dependabot (`.github/dependabot.yml`) propone cada lunes las actualizaciones de npm y de las acciones, con 7 días de espera para las versiones nuevas. Ningún PR se fusiona sin revisarlo.
-- Cero trackers, analítica, scripts de terceros, CDNs y fuentes externas. Sin cookies.
+- Cero trackers, analítica de terceros, scripts de terceros, CDNs y fuentes externas. Sin cookies.
+- Medición: solo **propia** (decidido), en el propio dominio, sin cookies ni almacenamiento en el navegador, sin terceros, sin guardar la IP ni identificadores y solo con datos agregados (página, procedencia, país, tipo de dispositivo y navegador, y eventos de una lista cerrada). Todavía no está implementada: `src/config/medicion.ts` (`activa: false`). Al activarla, la política de privacidad muestra su apartado. Requisitos técnicos en `SEGURIDAD.md` (R12).
 - CSP estricta sin `'unsafe-inline'`:
   - no se usan `<style>` ni `<script>` ejecutables dentro del HTML, ni atributos `style=""` u `on*=""`;
   - el JS va en `src/scripts/` o en `<script>` procesados por Astro, que salen a un archivo propio;
@@ -105,6 +106,7 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 - `src/config/contacto.ts`: canal de contacto activo (`placeholder` | `email` | `formulario` | `enlace`). Cambiar de canal **no** debe exigir tocar componentes.
 - `src/config/legal.ts`: datos del titular para las páginas legales. Si un valor es `null`, se muestra `[PENDIENTE]`.
 - `src/config/seguridad.ts`: contacto de `/.well-known/security.txt`. Mientras sea `null`, el archivo no se publica en el build de Cloudflare.
+- `src/config/medicion.ts`: medición propia. Mientras `activa` sea `false`, no se mide nada y `/privacidad` dice que no hay analítica.
 - `src/content/`: un archivo de textos por página (`inicio.ts`, `sobre-mi.ts`, `contacto.ts`, `retos.ts`, `terminal.ts`, `blog.ts`, `no-encontrada.ts`) y `frases.json`.
 - `src/content/blog/*.md`: entradas del blog (colección de Astro, esquema en `src/content.config.ts`).
 - `src/content/retos.json`: cifras de Hack The Box, editadas a mano. Se leen solo a través de `src/lib/retos.ts`, que las valida (esquema en `retos.schema.json`).
@@ -174,7 +176,7 @@ Reglas para cualquiera (persona o IA) que trabaje en este repositorio. Si algo d
 
 ## Fuera de alcance en la fase 1 (estructura preparada)
 
-Analítica, mascota o minijuego, talleres y bot de contacto. (El modo terminal y el blog ya están hechos: ver arriba.)
+Medición propia (decidida, sin implementar), mascota o minijuego, talleres y bot de contacto. (El modo terminal y el blog ya están hechos: ver arriba.)
 
 - Una sección nueva = un componente en `src/components/sections/<página>/`, sus textos en `src/content/<página>.ts` y, si es una página, su entrada en la navegación de `site.ts`.
 - No se publican rutas vacías.

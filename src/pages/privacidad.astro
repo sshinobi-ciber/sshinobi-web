@@ -6,6 +6,7 @@
 import LegalLayout from '../layouts/LegalLayout.astro';
 import Dato from '../components/Dato.astro';
 import { legal } from '../config/legal';
+import { medicion } from '../config/medicion';
 import { site } from '../config/site';
 ---
 
@@ -19,7 +20,19 @@ import { site } from '../config/site';
   </dl>
 
   <h2>2. Qué datos se tratan</h2>
-  <p>Este sitio web no usa cookies, analítica ni herramientas de seguimiento, y no incluye recursos de terceros.</p>
+  {
+    medicion.activa ? (
+      <p>
+        Este sitio web no usa cookies ni herramientas de seguimiento, y no incluye recursos de terceros. Para saber cuántas
+        visitas recibe cada página y de dónde llegan, hace una medición propia, sin guardar nada en tu navegador: se
+        registran de forma agregada la página visitada, la web de procedencia, el país y el tipo de dispositivo y de
+        navegador. No se guarda tu dirección IP ni ningún identificador, así que con estos datos no se puede saber quién
+        eres. <span class="pendiente">[PENDIENTE: base jurídica, plazo de conservación y proveedor de infraestructura, con gestor]</span>
+      </p>
+    ) : (
+      <p>Este sitio web no usa cookies, analítica ni herramientas de seguimiento, y no incluye recursos de terceros.</p>
+    )
+  }
   <p>Si te pones en contacto, se tratarán los datos que tú facilites (por ejemplo, nombre, correo electrónico y el contenido de tu mensaje). <span class="pendiente">[PENDIENTE: ajustar al canal de contacto definitivo]</span></p>
 
   <h2>3. Finalidad</h2>
